@@ -79,7 +79,7 @@ Sadakat saatte 1 artar.
 - [x] Veritabanı yedeği ve geri yükleme denemesi (yerel yayın yığınında).
 - [x] Uçtan uca testler (Playwright: kayıt, inşaat, saldırı, harita).
 - [ ] Küçük bir grupla deneme ([liste](YAYIN.md#8-küçük-grupla-deneme)).
-- [x] Görsel kullanım hakkı: teyit edilemedi; yayında eski görsel yok.
+- [ ] Görsel kullanım hakkı teyidi. Teyit edilemedi; repoda eski görsel olmadığı için yayını engellemiyor.
 
 **Bitti:** oyun dışarıdan erişilebilir ve yedekten geri dönülebildiği denenmiştir.
 

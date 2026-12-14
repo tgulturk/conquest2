@@ -195,12 +195,14 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 
 ## Açık kalanlar
 
-- **Yayın:** sunucu, alan adı ve SMTP servisi alınacak.
+- **Yayın:** sunucu, alan adı ve SMTP servisi alınacak; aşama dalları `main` ile birleştirilip push edilecek.
+- **Görsel kullanım hakkı** (4.3): teyit edilemedi. Yayını engellemiyor, çünkü repoda eski görsel yok.
+- **Demirci araştırma süreleri** geçici ([değerler](ESKI-KURAL-DUZELTMELERI.md#demirci-araştırması)); ölçülünce güncellenecek.
 
 - **Docker sürümü:** bu makinedeki Docker Engine 23 eski; güncellenene kadar konteyner testi `DOCKER_API_VERSION=1.42` ister.
 - **Doğrulanmamış hesaplar** kullanıcı adını ve haritada bir kareyi tutuyor; silinme süresi belirlenecek.
 - **E-posta sıklığı:** doğrulama ve sıfırlama istekleri yalnızca IP başına sınırlı; adres başına sınır yok.
 - **Kayıt formu** bir e-posta adresinin kayıtlı olup olmadığını söylüyor (`DuplicateEmail`); istenmiyorsa değiştirilecek.
 - **Hesap kilidi:** 5 hatalı parolada hesap 5 dakika kilitleniyor. Kullanıcı adını bilen biri rakibini bilerek kilitli tutabilir; kilidi kaldırıp yalnızca IP sınırına güvenmek değerlendirilecek.
-- **Olay işleyici** tek kopya çalışmalı: birden fazla API örneği açılırsa olayların zaman sırası garanti edilmez.
-- **Yayında canlı bildirim:** hub, sayfa adresini `Email:PublicUrl` ile karşılaştırıyor; bu ayar yanlışsa bildirimler sessizce kesilir, ekran yalnızca geri sayımla yenilenir.
+- **Olay işleyici** tek kopya çalışmalı: birden fazla API örneği açılırsa olayların zaman sırası garanti edilmez. (`deploy/compose.yml` tek `api` çalıştırıyor.)
+- **Yayında canlı bildirim:** hub, sayfa adresini `Email:PublicUrl` ile karşılaştırıyor; bu ayar yanlışsa bildirimler sessizce kesilir, ekran yalnızca geri sayımla yenilenir. (Uçtan uca test, Caddy arkasında bildirimin geldiğini doğruluyor.)

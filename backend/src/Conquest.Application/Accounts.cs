@@ -2,6 +2,9 @@ namespace Conquest.Application;
 
 public interface IAccountService
 {
+    /// <summary>Removes accounts that were never confirmed, with their villages. Returns how many.</summary>
+    Task<int> DeleteUnconfirmedAsync(CancellationToken cancellationToken);
+
     Task<AccountResult> RegisterAsync(string userName, string email, string password, CancellationToken cancellationToken);
     Task<AccountResult> ConfirmEmailAsync(Guid userId, string token);
     Task ResendConfirmationAsync(string email, CancellationToken cancellationToken);
@@ -44,5 +47,4 @@ public enum SignInOutcome
     Success,
     InvalidCredentials,
     EmailNotConfirmed,
-    LockedOut,
 }

@@ -208,7 +208,6 @@ export const tr = {
     InvalidToken: 'Bağlantı geçersiz veya süresi dolmuş.',
     InvalidCredentials: 'Kullanıcı adı veya parola yanlış.',
     EmailNotConfirmed: 'Önce e-posta adresini doğrulamalısın.',
-    LockedOut: 'Çok fazla hatalı deneme. Birkaç dakika sonra yeniden dene.',
     TooManyRequests: 'Çok fazla istek. Bir dakika sonra yeniden dene.',
     InvalidUnit: 'Böyle bir asker yok.',
     InvalidCount: 'Asker sayısı sıfır veya daha büyük olmalı.',

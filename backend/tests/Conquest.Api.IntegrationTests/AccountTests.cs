@@ -1,6 +1,8 @@
+using Conquest.Application;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Conquest.Api.IntegrationTests;
 
@@ -56,9 +58,9 @@ public sealed class AccountTests : ApiTest
         await Fails(
             Post(client, "/api/auth/register", new RegisterRequest("Deniz", "other@example.test", Password)),
             HttpStatusCode.BadRequest, "DuplicateUserName");
-        await Fails(
-            Post(client, "/api/auth/register", new RegisterRequest("Other", "deniz@example.test", Password)),
-            HttpStatusCode.BadRequest, "DuplicateEmail");
+        // A taken address is answered like a free one; only its owner is told, by e-mail.
+        await Succeeds(
+            Post(client, "/api/auth/register", new RegisterRequest("Other", "deniz@example.test", Password)));
 
         await Db(async db => Assert.Equal((1, 1), (await db.Users.CountAsync(), await db.Villages.CountAsync())));
     }
@@ -77,6 +79,90 @@ public sealed class AccountTests : ApiTest
             Assert.Equal(4, await db.Users.CountAsync());
             Assert.Equal(4, await db.Villages.Select(v => new { v.X, v.Y }).Distinct().CountAsync());
         });
+    }
+
+    [Fact]
+    public async Task Registering_a_confirmed_address_again_only_writes_to_its_owner()
+    {
+        var client = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+        var confirmation = await LastLink("Deniz@example.test");
+        await Succeeds(Post(client, "/api/auth/confirm-email", new ConfirmEmailRequest(confirmation.UserId, confirmation.Token)));
+
+        await Succeeds(
+            Post(client, "/api/auth/register", new RegisterRequest("Other", "deniz@example.test", Password)));
+
+        await Db(async db =>
+        {
+            var last = await db.OutboxEmails.OrderBy(e => e.Id).LastAsync();
+            Assert.Equal("Deniz@example.test", last.To);
+            Assert.Contains("parolami-unuttum", last.Body);
+            Assert.Equal(1, await db.Users.CountAsync());
+        });
+    }
+
+    [Fact]
+    public async Task An_address_gets_at_most_three_account_emails_an_hour()
+    {
+        var client = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+        for (var i = 0; i < 4; i++)
+        {
+            await Succeeds(Post(client, "/api/auth/resend-confirmation", new EmailRequest("DENIZ@example.test")));
+        }
+
+        await Db(async db => Assert.Equal(3, await db.OutboxEmails.CountAsync()));
+
+        Clock.Advance(TimeSpan.FromMinutes(61));
+        await Succeeds(Post(client, "/api/auth/forgot-password", new EmailRequest("deniz@example.test")));
+        await Db(async db => Assert.Equal(4, await db.OutboxEmails.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Wrong_passwords_do_not_lock_the_account()
+    {
+        var client = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+        var confirmation = await LastLink("Deniz@example.test");
+        await Succeeds(Post(client, "/api/auth/confirm-email", new ConfirmEmailRequest(confirmation.UserId, confirmation.Token)));
+
+        for (var i = 0; i < 8; i++)
+        {
+            await Fails(Login(client, "Deniz", "wrong password"), HttpStatusCode.Unauthorized, "InvalidCredentials");
+        }
+
+        await Succeeds(Login(client, "Deniz"));
+    }
+
+    [Fact]
+    public async Task Accounts_left_unconfirmed_for_two_days_are_deleted_with_their_villages()
+    {
+        var client = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+        await Succeeds(Register(client, "Kaya"));
+        var confirmation = await LastLink("Kaya@example.test");
+        await Succeeds(Post(client, "/api/auth/confirm-email", new ConfirmEmailRequest(confirmation.UserId, confirmation.Token)));
+
+        async Task<int> Cleanup()
+        {
+            await using var scope = _factory.Services.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IAccountService>()
+                .DeleteUnconfirmedAsync(CancellationToken.None);
+        }
+
+        Clock.Advance(TimeSpan.FromHours(47));
+        Assert.Equal(0, await Cleanup());
+
+        Clock.Advance(TimeSpan.FromHours(2));
+        Assert.Equal(1, await Cleanup());
+        await Db(async db =>
+        {
+            Assert.Equal("Kaya", (await db.Users.SingleAsync()).UserName);
+            Assert.Equal(1, await db.Villages.CountAsync());
+        });
+
+        // The name is free again.
+        await Succeeds(Register(client, "Deniz"));
     }
 
     [Fact]

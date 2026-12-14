@@ -9,6 +9,7 @@ public static class DependencyInjection
     {
         services.AddHostedService<EventWorker>();
         services.AddHostedService<OutboxWorker>();
+        services.AddHostedService<AccountCleanupWorker>();
         return services;
     }
 }

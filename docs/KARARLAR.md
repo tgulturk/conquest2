@@ -193,6 +193,13 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 - **Dağıtım:** Caddy HTTPS ve statik dosyaları sunar, `/api` ve `/hubs` isteklerini API'ye iletir; migration ayrı bir adımda uygulanır. Adımlar: [YAYIN.md](YAYIN.md).
 - **Gerçek cihazda dokunma:** küçük grupla denemede, HTTPS adresinde denenecek.
 
+## Hesap güvenliği kararları (2026-12-14)
+
+- **Doğrulanmamış hesaplar** 48 saat sonra köyüyle birlikte silinir. Köye giden bir ordu veya tüccar varsa silme onun varmasını bekler.
+- **Hesap e-postaları** (doğrulama, sıfırlama, adres değişikliği) adres başına saatte en fazla 3 tanedir; fazlası sessizce gönderilmez.
+- **Kayıt formu** bir adresin kayıtlı olup olmadığını söylemez; o adrese bilgi e-postası gider. Kalan iz: kayıt yeni bir adresle yapılmışsa kullanıcı adı alınmış görünür, kayıtlı bir adresle yapılmışsa görünmez. Ayarlardaki adres değiştirme (giriş ve parola ister) "bu adres kullanılıyor" demeye devam eder.
+- **Hesap kilidi yok.** Parola denemesini yalnızca IP başına istek sınırı yavaşlatır; çok sayıda IP'den denemeye karşı koruma zayıftır.
+
 ## Açık kalanlar
 
 - **Yayın:** sunucu, alan adı ve SMTP servisi alınacak; aşama dalları `main` ile birleştirilip push edilecek.
@@ -200,9 +207,5 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 - **Demirci araştırma süreleri** geçici ([değerler](ESKI-KURAL-DUZELTMELERI.md#demirci-araştırması)); ölçülünce güncellenecek.
 
 - **Docker sürümü:** bu makinedeki Docker Engine 23 eski; güncellenene kadar konteyner testi `DOCKER_API_VERSION=1.42` ister.
-- **Doğrulanmamış hesaplar** kullanıcı adını ve haritada bir kareyi tutuyor; silinme süresi belirlenecek.
-- **E-posta sıklığı:** doğrulama ve sıfırlama istekleri yalnızca IP başına sınırlı; adres başına sınır yok.
-- **Kayıt formu** bir e-posta adresinin kayıtlı olup olmadığını söylüyor (`DuplicateEmail`); istenmiyorsa değiştirilecek.
-- **Hesap kilidi:** 5 hatalı parolada hesap 5 dakika kilitleniyor. Kullanıcı adını bilen biri rakibini bilerek kilitli tutabilir; kilidi kaldırıp yalnızca IP sınırına güvenmek değerlendirilecek.
 - **Olay işleyici** tek kopya çalışmalı: birden fazla API örneği açılırsa olayların zaman sırası garanti edilmez. (`deploy/compose.yml` tek `api` çalıştırıyor.)
 - **Yayında canlı bildirim:** hub, sayfa adresini `Email:PublicUrl` ile karşılaştırıyor; bu ayar yanlışsa bildirimler sessizce kesilir, ekran yalnızca geri sayımla yenilenir. (Uçtan uca test, Caddy arkasında bildirimin geldiğini doğruluyor.)

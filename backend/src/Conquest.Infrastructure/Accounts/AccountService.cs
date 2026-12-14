@@ -7,6 +7,7 @@ using Conquest.Infrastructure.Email;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using Npgsql;
@@ -24,6 +25,11 @@ internal sealed class AccountService(
 {
     private const int MinUserNameLength = 3;
     private const int MaxUserNameLength = 20;
+
+    /// <summary>Account e-mails one address can receive in an hour, whoever asks for them.</summary>
+    private const int EmailsPerHour = 3;
+
+    private static readonly TimeSpan UnconfirmedLifetime = TimeSpan.FromHours(48);
 
     public async Task<AccountResult> RegisterAsync(
         string userName, string emailAddress, string password, CancellationToken cancellationToken)
@@ -56,14 +62,19 @@ internal sealed class AccountService(
             var created = await users.CreateAsync(user, password);
             if (!created.Succeeded)
             {
-                return Failed(created);
+                // The form must not tell whether an address has an account, so that error is never returned.
+                var errors = created.Errors.Select(error => error.Code).Where(code => code != "DuplicateEmail").ToList();
+                return errors.Count > 0
+                    ? new AccountResult(errors)
+                    : await TellOwnerAsync(transaction, emailAddress, cancellationToken);
             }
         }
         catch (DbUpdateException exception) when (
             exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } violation)
         {
-            return AccountResult.Failed(
-                violation.ConstraintName == ConquestDbContext.EmailIndex ? "DuplicateEmail" : "DuplicateUserName");
+            return violation.ConstraintName == ConquestDbContext.EmailIndex
+                ? await TellOwnerAsync(transaction, emailAddress, cancellationToken)
+                : AccountResult.Failed("DuplicateUserName");
         }
 
         if (!await founder.FoundAsync(user.Id, userName, cancellationToken))
@@ -71,11 +82,71 @@ internal sealed class AccountService(
             return AccountResult.Failed("MapFull");
         }
 
-        await QueueConfirmationAsync(user);
+        await QueueConfirmationAsync(user, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         return AccountResult.Success;
+    }
+
+    // Someone registered with an address that already has an account: only its owner learns that, by e-mail.
+    private async Task<AccountResult> TellOwnerAsync(
+        IDbContextTransaction transaction, string emailAddress, CancellationToken cancellationToken)
+    {
+        await transaction.RollbackAsync(cancellationToken);
+        db.ChangeTracker.Clear();
+
+        if (await users.FindByEmailAsync(emailAddress) is { } owner)
+        {
+            if (owner.EmailConfirmed)
+            {
+                var link = $"{email.Value.PublicUrl.TrimEnd('/')}/parolami-unuttum";
+                await QueueAsync(owner.Email!, EmailTexts.AlreadyRegistered(owner.UserName!, link), cancellationToken);
+            }
+            else
+            {
+                await QueueConfirmationAsync(owner, cancellationToken);
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return AccountResult.Success;
+    }
+
+    public async Task<int> DeleteUnconfirmedAsync(CancellationToken cancellationToken)
+    {
+        var limit = time.GetUtcNow() - UnconfirmedLifetime;
+        var stale = await db.Users
+            .Where(u => !u.EmailConfirmed && u.CreatedAt < limit)
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+        var deleted = 0;
+
+        foreach (var id in stale)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            var villages = await db.Villages.Where(v => v.OwnerId == id).Select(v => v.Id).ToListAsync(cancellationToken);
+
+            // An army or merchant on its way there must arrive first; a later run takes the account.
+            if (await db.Movements.AnyAsync(m => villages.Contains(m.TargetVillageId), cancellationToken)
+                || await db.Trades.AnyAsync(t => villages.Contains(t.TargetVillageId), cancellationToken))
+            {
+                continue;
+            }
+
+            // Confirmed in the meantime: nothing is deleted.
+            if (await db.Users.Where(u => u.Id == id && !u.EmailConfirmed).ExecuteDeleteAsync(cancellationToken) == 0)
+            {
+                continue;
+            }
+
+            await db.Villages.Where(v => villages.Contains(v.Id)).ExecuteDeleteAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            deleted++;
+        }
+
+        return deleted;
     }
 
     public async Task<AccountResult> ConfirmEmailAsync(Guid userId, string token)
@@ -95,7 +166,7 @@ internal sealed class AccountService(
         var user = await users.FindByEmailAsync(emailAddress.Trim());
         if (user is { EmailConfirmed: false })
         {
-            await QueueConfirmationAsync(user);
+            await QueueConfirmationAsync(user, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
         }
     }
@@ -132,12 +203,13 @@ internal sealed class AccountService(
         // An account that never confirmed gets the confirmation link again instead.
         if (!user.EmailConfirmed)
         {
-            await QueueConfirmationAsync(user);
+            await QueueConfirmationAsync(user, cancellationToken);
         }
         else
         {
             var token = Encode(await users.GeneratePasswordResetTokenAsync(user));
-            Queue(user, EmailTexts.ResetPassword(user.UserName!, Link("parola-sifirla", user.Id, token)));
+            var link = Link("parola-sifirla", user.Id, token);
+            await QueueAsync(user.Email!, EmailTexts.ResetPassword(user.UserName!, link), cancellationToken);
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -157,8 +229,6 @@ internal sealed class AccountService(
             return Failed(result);
         }
 
-        await users.SetLockoutEndDateAsync(user, null);
-        await users.ResetAccessFailedCountAsync(user);
         return AccountResult.Success;
     }
 
@@ -221,7 +291,7 @@ internal sealed class AccountService(
 
         var token = Encode(await users.GenerateChangeEmailTokenAsync(user, emailAddress));
         var link = $"{Link("e-posta-degistir", user.Id, token)}&email={Uri.EscapeDataString(emailAddress)}";
-        Queue(emailAddress, EmailTexts.ChangeEmail(user.UserName!, link));
+        await QueueAsync(emailAddress, EmailTexts.ChangeEmail(user.UserName!, link), cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         return AccountResult.Success;
@@ -300,7 +370,8 @@ internal sealed class AccountService(
         return AccountResult.Success;
     }
 
-    // Asks for the password again before a change to the account, with the same lockout as signing in.
+    // Asks for the password again before a change to the account. No lockout, here or at sign-in: anyone
+    // who knows a name could keep a rival locked out. The per-address rate limit slows guessing.
     private async Task<(User? User, AccountResult? Refused)> ConfirmAsync(Guid userId, string password)
     {
         var user = await users.FindByIdAsync(userId.ToString());
@@ -309,10 +380,8 @@ internal sealed class AccountService(
             return (null, AccountResult.Failed("NotFound"));
         }
 
-        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
-        return result.Succeeded
-            ? (user, null)
-            : (null, AccountResult.Failed(result.IsLockedOut ? "LockedOut" : "PasswordMismatch"));
+        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: false);
+        return result.Succeeded ? (user, null) : (null, AccountResult.Failed("PasswordMismatch"));
     }
 
     private static bool IsAddress(string address) =>
@@ -321,16 +390,11 @@ internal sealed class AccountService(
 
     private async Task<SignInOutcome> CheckAsync(User user, string password)
     {
-        var result = await signIn.PasswordSignInAsync(user, password, isPersistent: true, lockoutOnFailure: true);
+        var result = await signIn.PasswordSignInAsync(user, password, isPersistent: true, lockoutOnFailure: false);
 
         if (result.Succeeded)
         {
             return SignInOutcome.Success;
-        }
-
-        if (result.IsLockedOut)
-        {
-            return SignInOutcome.LockedOut;
         }
 
         // Identity refuses unconfirmed accounts before looking at the password. Only someone who knows
@@ -340,17 +404,26 @@ internal sealed class AccountService(
             : SignInOutcome.InvalidCredentials;
     }
 
-    private async Task QueueConfirmationAsync(User user)
+    private async Task QueueConfirmationAsync(User user, CancellationToken cancellationToken)
     {
         var token = Encode(await users.GenerateEmailConfirmationTokenAsync(user));
-        Queue(user, EmailTexts.ConfirmEmail(user.UserName!, Link("e-posta-dogrula", user.Id, token)));
+        var link = Link("e-posta-dogrula", user.Id, token);
+        await QueueAsync(user.Email!, EmailTexts.ConfirmEmail(user.UserName!, link), cancellationToken);
     }
 
-    private void Queue(User user, (string Subject, string Body) message) => Queue(user.Email!, message);
-
-    private void Queue(string to, (string Subject, string Body) message)
+    // Past the limit the message is dropped without telling the caller, who may not own the address.
+    private async Task QueueAsync(
+        string to, (string Subject, string Body) message, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
+        var since = now - TimeSpan.FromHours(1);
+        var address = to.ToLowerInvariant();
+        if (await db.OutboxEmails.CountAsync(
+                e => e.To.ToLower() == address && e.CreatedAt > since, cancellationToken) >= EmailsPerHour)
+        {
+            return;
+        }
+
         db.OutboxEmails.Add(new OutboxEmail
         {
             To = to,

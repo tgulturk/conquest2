@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using Conquest.Application;
 using Conquest.Domain.Villages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Conquest.Api.IntegrationTests;
 
@@ -65,6 +67,40 @@ public sealed class BattleTests : ConstructionTest
         Assert.Equal(
             raid.AttackerUnits[2] - raid.AttackerLosses[2],
             after.Units.Single(u => u.Id == UnitIds.Axeman).Home);
+    }
+
+    [Fact]
+    public async Task An_unconfirmed_account_is_not_deleted_while_an_army_is_on_its_way_there()
+    {
+        var (deniz, home) = await Player("Deniz");
+        await Garrison(home, (UnitIds.Axeman, 10));
+        await Succeeds(Register(_factory.CreateClient(), "Kaya"));
+        var target = default((int X, int Y));
+        await Db(async db =>
+        {
+            var village = await db.Villages.SingleAsync(v => v.Name != "" && v.Id != home.Id);
+            target = (village.X, village.Y);
+        });
+        await Succeeds(Post(
+            deniz, $"/api/villages/{home.Id}/attacks",
+            new AttackRequest(target.X, target.Y, Army.Of((UnitIds.Axeman, 10)))));
+
+        async Task<int> Cleanup()
+        {
+            await using var scope = _factory.Services.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IAccountService>()
+                .DeleteUnconfirmedAsync(CancellationToken.None);
+        }
+
+        Clock.Advance(TimeSpan.FromHours(49));
+        Assert.Equal(0, await Cleanup());
+
+        // Once the army has arrived and come home, a later run removes the account.
+        await ProcessEvents();
+        Clock.Advance(TimeSpan.FromHours(12));
+        await ProcessEvents();
+        Assert.Equal(1, await Cleanup());
+        await Db(async db => Assert.Equal(1, await db.Villages.CountAsync()));
     }
 
     [Fact]

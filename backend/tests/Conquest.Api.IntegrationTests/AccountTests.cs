@@ -166,6 +166,29 @@ public sealed class AccountTests : ApiTest
     }
 
     [Fact]
+    public async Task A_resent_link_keeps_the_unconfirmed_account_until_it_expires()
+    {
+        var client = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+
+        async Task<int> Cleanup()
+        {
+            await using var scope = _factory.Services.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<IAccountService>()
+                .DeleteUnconfirmedAsync(CancellationToken.None);
+        }
+
+        Clock.Advance(TimeSpan.FromHours(30));
+        await Succeeds(Post(client, "/api/auth/resend-confirmation", new EmailRequest("Deniz@example.test")));
+
+        Clock.Advance(TimeSpan.FromHours(19));
+        Assert.Equal(0, await Cleanup());
+
+        Clock.Advance(TimeSpan.FromHours(6));
+        Assert.Equal(1, await Cleanup());
+    }
+
+    [Fact]
     public async Task A_forgotten_password_can_be_reset_by_e_mail()
     {
         var client = _factory.CreateClient();

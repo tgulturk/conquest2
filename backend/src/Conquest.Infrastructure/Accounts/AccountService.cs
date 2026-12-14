@@ -116,9 +116,13 @@ internal sealed class AccountService(
 
     public async Task<int> DeleteUnconfirmedAsync(CancellationToken cancellationToken)
     {
-        var limit = time.GetUtcNow() - UnconfirmedLifetime;
+        var now = time.GetUtcNow();
+        var limit = now - UnconfirmedLifetime;
+        // A link sent in the last day still works, so its account stays until it has expired.
+        var linkSent = now - TimeSpan.FromDays(1);
         var stale = await db.Users
-            .Where(u => !u.EmailConfirmed && u.CreatedAt < limit)
+            .Where(u => !u.EmailConfirmed && u.CreatedAt < limit
+                && !db.OutboxEmails.Any(e => e.To == u.Email && e.CreatedAt > linkSent))
             .Select(u => u.Id)
             .ToListAsync(cancellationToken);
         var deleted = 0;

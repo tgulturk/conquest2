@@ -195,8 +195,8 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 
 ## Hesap güvenliği kararları (2026-12-14)
 
-- **Doğrulanmamış hesaplar** 48 saat sonra köyüyle birlikte silinir. Köye giden bir ordu veya tüccar varsa silme onun varmasını bekler.
-- **Hesap e-postaları** (doğrulama, sıfırlama, adres değişikliği) adres başına saatte en fazla 3 tanedir; fazlası sessizce gönderilmez.
+- **Doğrulanmamış hesaplar** 48 saat sonra köyüyle birlikte silinir. Son 24 saatte doğrulama bağlantısı gönderildiyse silme bağlantının süresi dolana kadar bekler. Köye giden bir ordu veya tüccar varsa silme onun varmasını bekler.
+- **Hesap e-postaları** (doğrulama, sıfırlama, adres değişikliği) adres başına saatte en fazla 3 tanedir; fazlası sessizce gönderilmez. Bedeli: bir başkası, adresi bilerek saatte 3 sıfırlama isteyip o kişinin parola sıfırlamasını geciktirebilir (giriş etkilenmez).
 - **Kayıt formu** bir adresin kayıtlı olup olmadığını söylemez; o adrese bilgi e-postası gider. Kalan iz: kayıt yeni bir adresle yapılmışsa kullanıcı adı alınmış görünür, kayıtlı bir adresle yapılmışsa görünmez. Ayarlardaki adres değiştirme (giriş ve parola ister) "bu adres kullanılıyor" demeye devam eder.
 - **Hesap kilidi yok.** Parola denemesini yalnızca IP başına istek sınırı yavaşlatır; çok sayıda IP'den denemeye karşı koruma zayıftır.
 

@@ -202,7 +202,7 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 
 ## Açık kalanlar
 
-- **Yayın:** sunucu, alan adı ve SMTP servisi alınacak; aşama dalları `main` ile birleştirilip push edilecek.
+- **Yayın:** sunucu, alan adı ve SMTP servisi alınacak. Kod GitHub'da (herkese açık repo): `main` ve aşama dalları push edildi.
 - **Görsel kullanım hakkı** (4.3): teyit edilemedi. Yayını engellemiyor, çünkü repoda eski görsel yok.
 - **Demirci araştırma süreleri** geçici ([değerler](ESKI-KURAL-DUZELTMELERI.md#demirci-araştırması)); ölçülünce güncellenecek.
 

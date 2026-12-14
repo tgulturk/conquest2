@@ -20,7 +20,7 @@ Sıra, her aşama sonunda çalışan ve denenebilir bir şey olacak şekilde kur
 - [x] Docker Compose: PostgreSQL 18, Seq 2026.2.
 - [x] Serilog, OpenTelemetry (iz ve metrikler Seq'e), OpenAPI'den TypeScript tipi üretimi.
 - [x] GitHub Actions dosyası yazıldı.
-- [ ] CI'nin GitHub'da yeşil olduğu görülecek (push gerekli).
+- [x] CI GitHub'da yeşil (2026-12-14, `main` = `7e6d0c7`).
 - [x] Oyun verisi `Conquest.Domain` içine alındı, Next.js dosyaları kaldırıldı. Eski motor kodu Aşama 3'te referans için: `git show cb06c9a:src/game/engine.ts`.
 
 **Bitti:** `./dev.ps1` ile yerelde ayağa kalkar, örnek istek Seq'te görünür, CI yeşildir.

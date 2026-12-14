@@ -23,10 +23,10 @@ Parolaları ve API anahtarlarını yalnızca sunucudaki `deploy/.env` dosyasına
 1. SSH'ı anahtarla kullanın, parola ile girişi kapatın, root olmayan bir kullanıcı açın.
 2. Güvenlik duvarında yalnızca 22, 80 ve 443 açık olsun.
 3. Docker Engine ve Compose eklentisini [resmi adımlarla](https://docs.docker.com/engine/install/ubuntu/) kurun; kullanıcıyı `docker` grubuna ekleyin.
-4. Kodu alın. İlk kurulumdan önce aşama dalları `main` ile birleştirilip GitHub'a push edilmiş olmalı (ya da klondan sonra `git checkout asama-7` için dal push edilmeli). Repo özelse sunucuya salt okunur bir [deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys) tanımlayın:
+4. Kodu alın (`main` dalı). Repo herkese açık olduğu için sunucuda anahtar gerekmez:
 
 ```bash
-git clone git@github.com:tgulturk/conquest2.git
+git clone https://github.com/tgulturk/conquest2.git
 ```
 
 5. Ayarları doldurun:

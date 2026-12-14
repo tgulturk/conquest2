@@ -3,6 +3,7 @@ import { getReports, type Report } from './api/client'
 import { errorText } from './errorText'
 import { amounts, army } from './format'
 import { tr } from './i18n/tr'
+import TradeReports from './TradeReports'
 
 /** Fetched again together with the villages, which change whenever a battle is fought. */
 export default function Reports({ loadedAt }: { loadedAt: number | undefined }) {
@@ -25,18 +26,21 @@ export default function Reports({ loadedAt }: { loadedAt: number | undefined }) 
   }, [loadedAt])
 
   return (
-    <section>
-      <h2>{tr.reports}</h2>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {reports?.length === 0 && <p>{tr.noReports}</p>}
-      {reports?.map((report) => (
-        <ReportView key={report.id} report={report} />
-      ))}
-    </section>
+    <>
+      <section>
+        <h2>{tr.reports}</h2>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {reports?.length === 0 && <p>{tr.noReports}</p>}
+        {reports?.map((report) => (
+          <ReportView key={report.id} report={report} />
+        ))}
+      </section>
+      <TradeReports loadedAt={loadedAt} />
+    </>
   )
 }
 

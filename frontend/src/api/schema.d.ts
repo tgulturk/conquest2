@@ -20,6 +20,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MapState"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trade-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TradeReportResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports": {
         parameters: {
             query?: never;
@@ -895,6 +965,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/villages/{villageId}/trades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TradeRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/villages/{villageId}/trades/{tripId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                    tripId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -950,6 +1131,34 @@ export interface components {
         LoginRequest: {
             userNameOrEmail: string;
             password: string;
+        };
+        MapState: {
+            /** Format: int32 */
+            size: number | string;
+            villages: components["schemas"]["MapVillage"][];
+        };
+        MapVillage: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            x: number | string;
+            /** Format: int32 */
+            y: number | string;
+            owner: null | string;
+            own: boolean;
+            /** Format: int32 */
+            points: number | string;
+        };
+        MerchantsResponse: {
+            /** Format: int32 */
+            free: number | string;
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            capacity: number | string;
+            /** Format: double */
+            secondsPerField: number | string;
         };
         MeResponse: {
             userName: string;
@@ -1040,6 +1249,45 @@ export interface components {
             /** Format: double */
             iron: number | string;
         };
+        TradeReportResponse: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: date-time */
+            at: string;
+            sent: boolean;
+            sender: components["schemas"]["ReportVillageResponse"];
+            receiver: components["schemas"]["ReportVillageResponse"];
+            goods: components["schemas"]["ResourcesResponse"];
+        };
+        TradeRequest: {
+            /** Format: int32 */
+            x: number | string;
+            /** Format: int32 */
+            y: number | string;
+            /** Format: int32 */
+            wood: number | string;
+            /** Format: int32 */
+            clay: number | string;
+            /** Format: int32 */
+            iron: number | string;
+        };
+        TradeResponse: {
+            /** Format: int64 */
+            id: number | string;
+            kind: string;
+            villageName: string;
+            /** Format: int32 */
+            x: number | string;
+            /** Format: int32 */
+            y: number | string;
+            cargo: components["schemas"]["ResourcesResponse"];
+            /** Format: int32 */
+            merchants: number | string;
+            /** Format: double */
+            secondsLeft: number | string;
+            /** Format: double */
+            recallSecondsLeft: number | string;
+        };
         TrainingResponse: {
             /** Format: int64 */
             id: number | string;
@@ -1110,6 +1358,8 @@ export interface components {
             training: components["schemas"]["TrainingResponse"][];
             movements: components["schemas"]["MovementResponse"][];
             research: null | components["schemas"]["ResearchOrderResponse"];
+            merchants: components["schemas"]["MerchantsResponse"];
+            trades: components["schemas"]["TradeResponse"][];
         };
     };
     responses: never;

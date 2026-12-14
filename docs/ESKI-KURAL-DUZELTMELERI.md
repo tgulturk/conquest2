@@ -131,6 +131,24 @@ Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
 
 **Aşama 6'ya kalan:** misyoner yalnız gönderilirse saldırı gücü olmadığı için ölmüyor; sadakat düşürme eklenirken ele alınmalı.
 
+## Aşama 5'te netleşen pazar kuralları
+
+**Eski oyundan aynen**
+
+- Yalnızca kaynak gönderme vardır; teklif ve takas yoktur.
+- Tüccar sayısı Pazar seviyesine göre `MarketMerchants` tablosundadır; her tüccar 1000 kaynak taşır.
+- Yol her alan için 90 saniyedir, yukarı yuvarlanır. Tüccarlar aynı sürede geri döner ve dönene kadar meşguldür.
+- Kendi diğer köylerine ve haydut köylerine gönderilebilir; aynı köye gönderilemez.
+- Teslimatta gönderene ve alana ticaret raporu düşer. Gelen tüccarın yükü alıcıya görünür.
+- Geri çağrılan tüccar, o ana kadar yürüdüğü sürede yüküyle döner.
+
+**Sapmalar**
+
+- Geri çağırma yalnızca sahibine, ilk 10 dakikada ve teslimattan önce açıktır (A4, C5).
+- Teslimat ve geri dönen yük depo kapasitesini aşmaz; sığmayan kaybolur (B3). Rapor gönderilen miktarı gösterir.
+- Toplamı sıfır olan gönderim reddedilir (eskide kabul ediliyordu).
+- Dünya hızı tüccarın yol süresini de böler.
+
 ## Demirci araştırması
 
 Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranından alındı.

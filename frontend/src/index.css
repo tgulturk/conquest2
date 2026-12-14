@@ -111,3 +111,65 @@ dd {
   border-bottom: 1px solid GrayText;
   padding: 0.5rem 0;
 }
+
+.tabs {
+  flex-direction: row;
+  margin: 0 0 0.5rem;
+}
+
+.tabs a {
+  flex: 1;
+  padding: 0.6rem;
+  text-align: center;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tabs a.active {
+  font-weight: 600;
+  border-color: currentcolor;
+}
+
+/* The map takes the drag and the pinch itself, instead of scrolling the page. */
+.map {
+  height: 65vh;
+  min-height: 18rem;
+  overflow: hidden;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.map canvas {
+  display: block;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.toolbar button {
+  min-width: 2.75rem;
+}
+
+button[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.legend span::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.3em;
+  background: var(--colour);
+  border-radius: 2px;
+}

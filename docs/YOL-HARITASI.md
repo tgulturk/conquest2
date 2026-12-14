@@ -55,8 +55,8 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 
 ## Aşama 5: Harita ve pazar
 
-- [ ] Canvas harita (PixiJS), haritadan saldırı ve kaynak gönderme.
-- [ ] Pazar ve tüccarlar.
+- [x] Canvas harita (PixiJS), haritadan saldırı ve kaynak gönderme.
+- [x] Pazar ve tüccarlar.
 
 **Bitti:** harita masaüstü ve mobilde akıcı kayar; kaynak gönderilip teslim alınır.
 

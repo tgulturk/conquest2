@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { attack, recall, type Village } from './api/client'
+import { recall, type Village } from './api/client'
+import AttackForm from './AttackForm'
 import { amounts, army, duration } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
@@ -14,16 +14,6 @@ const kinds: Record<string, string> = { Outgoing: tr.outgoing, Returning: tr.ret
 
 export default function MarchSection({ village, elapsed, reload }: Props) {
   const { error, busy, run } = useAction(reload)
-  const [x, setX] = useState('')
-  const [y, setY] = useState('')
-  const [counts, setCounts] = useState<Record<number, string>>({})
-
-  const available = village.units.filter((unit) => Number(unit.home) > 0)
-  const chosen = village.units.map((unit) => Number(counts[Number(unit.id)] ?? 0))
-  // The army walks with its slowest unit. For display only; the server computes the real time.
-  const slowest = Math.max(0, ...village.units.map((unit, i) => (chosen[i] > 0 ? Number(unit.secondsPerField) : 0)))
-  const distance = Math.hypot(Number(x) - Number(village.x), Number(y) - Number(village.y))
-
   return (
     <>
       <h3>{tr.movements}</h3>
@@ -60,52 +50,10 @@ export default function MarchSection({ village, elapsed, reload }: Props) {
         </ul>
       )}
 
-      {available.length > 0 && (
+      {village.units.some((unit) => Number(unit.home) > 0) && (
         <>
           <h3>{tr.attack}</h3>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              void run(async () => {
-                await attack(village.id, { x: Number(x), y: Number(y), units: chosen })
-                setCounts({})
-              })
-            }}
-          >
-            <div className="fields">
-              <label>
-                X
-                <input type="number" min="0" max="49" required value={x} onChange={(e) => setX(e.target.value)} />
-              </label>
-              <label>
-                Y
-                <input type="number" min="0" max="49" required value={y} onChange={(e) => setY(e.target.value)} />
-              </label>
-              {available.map((unit) => {
-                const id = Number(unit.id)
-                return (
-                  <label key={id}>
-                    {tr.unitNames[id]} ({unit.home})
-                    <input
-                      type="number"
-                      min="0"
-                      max={Number(unit.home)}
-                      value={counts[id] ?? ''}
-                      onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
-                    />
-                  </label>
-                )
-              })}
-            </div>
-            {slowest > 0 && x !== '' && y !== '' && distance > 0 && (
-              <p>
-                {tr.travelTime}: {duration(Math.ceil(distance * slowest))}
-              </p>
-            )}
-            <button type="submit" disabled={busy}>
-              {tr.send}
-            </button>
-          </form>
+          <AttackForm village={village} reload={reload} />
         </>
       )}
     </>

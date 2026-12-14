@@ -3,6 +3,9 @@ import type { components } from './schema'
 type Schemas = components['schemas']
 export type Village = Schemas['VillageResponse']
 export type Report = Schemas['ReportResponse']
+export type TradeReport = Schemas['TradeReportResponse']
+export type MapState = Schemas['MapState']
+export type MapVillage = Schemas['MapVillage']
 
 export class ApiError extends Error {
   readonly codes: string[]
@@ -73,3 +76,9 @@ export const attack = (villageId: string, request: Schemas['AttackRequest']) =>
   post(`/api/villages/${villageId}/attacks`, request)
 export const recall = (villageId: string, movementId: number) =>
   send('DELETE', `/api/villages/${villageId}/attacks/${movementId}`)
+export const getMap = async () => read<MapState>(await fetch('/api/map'))
+export const getTradeReports = async () => read<TradeReport[]>(await fetch('/api/trade-reports'))
+export const sendResources = (villageId: string, request: Schemas['TradeRequest']) =>
+  post(`/api/villages/${villageId}/trades`, request)
+export const recallTrade = (villageId: string, tripId: number) =>
+  send('DELETE', `/api/villages/${villageId}/trades/${tripId}`)

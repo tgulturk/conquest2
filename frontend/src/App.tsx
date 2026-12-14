@@ -29,8 +29,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* One route for both tabs, so that switching keeps the villages and the live connection. */}
         <Route
-          path="/"
+          path="/:page?"
           element={
             signedIn ? (
               <VillagePage

@@ -3,15 +3,18 @@ import ArmySection from './ArmySection'
 import { duration, resources } from './format'
 import { tr } from './i18n/tr'
 import MarchSection from './MarchSection'
+import MarketSection from './MarketSection'
 import { useAction } from './useAction'
 
 interface Props {
   village: Village
+  /** The player's other villages. */
+  others: Village[]
   elapsed: number
   reload: () => Promise<void>
 }
 
-export default function VillageView({ village, elapsed, reload }: Props) {
+export default function VillageView({ village, others, elapsed, reload }: Props) {
   const { error, busy, run } = useAction(reload)
   const capacity = Number(village.capacity)
 
@@ -49,6 +52,7 @@ export default function VillageView({ village, elapsed, reload }: Props) {
 
       <MarchSection village={village} elapsed={elapsed} reload={reload} />
       <ArmySection village={village} elapsed={elapsed} reload={reload} />
+      <MarketSection village={village} others={others} elapsed={elapsed} reload={reload} />
 
       <h3>{tr.construction}</h3>
       {error && (

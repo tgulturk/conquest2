@@ -23,6 +23,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<MerchantTrip> Trades => Set<MerchantTrip>();
     public DbSet<TradeReport> TradeReports => Set<TradeReport>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<NewsItem> News => Set<NewsItem>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

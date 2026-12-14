@@ -325,6 +325,11 @@ public class RaidTests
         Assert.Equal(41, _target.LoyaltyAt(Now.AddMinutes(60), 1));
         Assert.Equal(42, _target.LoyaltyAt(Now.AddHours(1), 2));
         Assert.Equal(100, _target.LoyaltyAt(Now.AddDays(30), 1));
+
+        // A second missionary half way into an hour leaves that half standing.
+        _target.Sway(10, _home.OwnerId!.Value, Now.AddMinutes(90), 1);
+        Assert.Equal(31, _target.LoyaltyAt(Now.AddMinutes(90), 1));
+        Assert.Equal(32, _target.LoyaltyAt(Now.AddMinutes(120), 1));
     }
 }
 

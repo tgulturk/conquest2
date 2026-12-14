@@ -24,6 +24,9 @@ public sealed record MailItem(long Id, string? Other, string Subject, string Bod
 
 public interface IPlayerService
 {
+    /// <summary>The newest announcements, for anyone.</summary>
+    Task<IReadOnlyList<NewsItem>> NewsAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Ranking>> RankingsAsync(CancellationToken cancellationToken);
 
     Task<PlayerProfile?> ProfileAsync(string name, CancellationToken cancellationToken);

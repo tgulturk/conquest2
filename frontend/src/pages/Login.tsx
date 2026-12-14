@@ -4,6 +4,7 @@ import { login, resendConfirmation } from '../api/client'
 import AuthForm from '../AuthForm'
 import { errorText } from '../errorText'
 import { tr } from '../i18n/tr'
+import News from '../News'
 
 export default function Login({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
   const [notice, setNotice] = useState('')
@@ -43,6 +44,7 @@ export default function Login({ onSignedIn }: { onSignedIn: () => Promise<void> 
     >
       <Link to="/kayit">{tr.register}</Link>
       <Link to="/parolami-unuttum">{tr.forgotPassword}</Link>
+      <News />
     </AuthForm>
   )
 }

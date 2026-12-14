@@ -140,6 +140,7 @@ export const tr = {
     15: 'Gizli Depo',
   } as Record<number, string>,
 
+  news: 'Haberler',
   overview: 'Genel bakış',
   messages: 'Mesajlar',
   rankings: 'Sıralama',

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Conquest.Application;
+using Conquest.Domain;
 using Conquest.Domain.Villages;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,6 +59,22 @@ public sealed class PlayerTests : ConstructionTest
         Assert.Single(await Box(deniz, "Outbox"));
         await Succeeds(Ids(deniz, "/api/messages/Outbox/delete", received.Id));
         Assert.Empty(await Box(deniz, "Outbox"));
+    }
+
+    [Fact]
+    public async Task News_is_readable_without_signing_in_newest_first()
+    {
+        var client = _factory.CreateClient();
+        await Db(async db =>
+        {
+            db.News.Add(new NewsItem { Date = new DateOnly(2026, 1, 1), Text = "eski" });
+            db.News.Add(new NewsItem { Date = new DateOnly(2026, 2, 1), Text = "yeni" });
+            await db.SaveChangesAsync();
+        });
+
+        var news = (await client.GetFromJsonAsync<List<NewsItem>>("/api/news"))!;
+
+        Assert.Equal(["yeni", "eski"], news.Select(n => n.Text));
     }
 
     [Fact]

@@ -11,6 +11,9 @@ public static class PlayerEndpoints
 {
     public static IEndpointRouteBuilder MapPlayers(this IEndpointRouteBuilder app)
     {
+        app.MapGet("/api/news", async (IPlayerService players, CancellationToken ct) =>
+            TypedResults.Ok(await players.NewsAsync(ct)));
+
         var api = app.MapGroup("/api").RequireAuthorization();
 
         api.MapGet("/rankings", async (IPlayerService players, CancellationToken ct) =>

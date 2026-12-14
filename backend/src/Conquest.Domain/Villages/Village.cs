@@ -218,8 +218,11 @@ public sealed partial class Village
     /// </summary>
     public bool Sway(int drop, Guid newOwnerId, DateTimeOffset at, double speed)
     {
-        var left = LoyaltyAt(at, speed) - drop;
-        LoyaltyChangedAt = at;
+        var current = LoyaltyAt(at, speed);
+        var left = current - drop;
+        // The part of an hour already on its way to the next point is kept.
+        var points = Math.Max(0, (at - LoyaltyChangedAt).TotalHours) * speed;
+        LoyaltyChangedAt = current < MaxLoyalty ? at.AddHours((Math.Floor(points) - points) / speed) : at;
         if (left > 0)
         {
             Loyalty = left;
@@ -228,6 +231,7 @@ public sealed partial class Village
 
         OwnerId = newOwnerId;
         Loyalty = ConqueredLoyalty;
+        LoyaltyChangedAt = at;
         Units = Army.None();
         return true;
     }

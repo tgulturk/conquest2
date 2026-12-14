@@ -184,4 +184,4 @@ Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranı
 - Raporlar taraf başına okunur ve silinir; en yeni 50 savaş ve 50 ticaret raporu gösterilir. Gelen ve giden kutusu en yeni 100 mesajı gösterir.
 - Başka oyuncunun e-posta adresi gösterilmez (eski sıralama sayfası gösteriyordu).
 - "Arkadaş olarak ekle" bağlantısı eski oyunda çalışmıyordu; yapılmadı.
-- Giriş sayfasındaki haber listesi yapılmadı: haber girecek bir yönetim ekranı yok.
+- Giriş sayfasında en yeni 10 haber görünür. Eskisi gibi haber yazma ekranı yoktur; `News` tablosuna elle eklenir.

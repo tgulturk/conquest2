@@ -92,6 +92,7 @@ export const recallTrade = (villageId: string, tripId: number) =>
 
 const get = async <T>(url: string) => read<T>(await fetch(url))
 
+export const getNews = () => get<Schemas['NewsItem'][]>('/api/news')
 export const getRankings = () => get<Ranking[]>('/api/rankings')
 export const getPlayer = (name: string) => get<PlayerProfile>(`/api/players/${encodeURIComponent(name)}`)
 export const getNotices = () => get<Notices>('/api/notices')

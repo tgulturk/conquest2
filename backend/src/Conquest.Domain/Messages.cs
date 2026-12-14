@@ -1,5 +1,16 @@
 namespace Conquest.Domain;
 
+/// <summary>
+/// An announcement on the sign-in page. As in the legacy game there is no screen for writing one:
+/// rows are added in the database.
+/// </summary>
+public sealed class NewsItem
+{
+    public long Id { get; set; }
+    public DateOnly Date { get; set; }
+    public required string Text { get; set; }
+}
+
 /// <summary>Where the recipient has put a message.</summary>
 public enum MessageFolder
 {

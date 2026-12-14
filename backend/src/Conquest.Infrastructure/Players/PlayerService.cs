@@ -11,8 +11,14 @@ internal sealed class PlayerService(
 {
     private const int MailCount = 100;
 
-    // ponytail: every ranking is computed from all villages, a few thousand rows at the planned size.
-    // Cache it (HybridCache) if the query shows up in the traces.
+    public async Task<IReadOnlyList<NewsItem>> NewsAsync(CancellationToken cancellationToken) =>
+        await db.News.AsNoTracking()
+            .OrderByDescending(n => n.Date).ThenByDescending(n => n.Id)
+            .Take(10)
+            .ToListAsync(cancellationToken);
+
+    // Every ranking is computed from all villages, a few thousand rows at the planned size. Cache it
+    // (HybridCache) if the query shows up in the traces.
     public async Task<IReadOnlyList<Ranking>> RankingsAsync(CancellationToken cancellationToken)
     {
         var villages = await db.Villages

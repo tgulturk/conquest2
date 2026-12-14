@@ -1,0 +1,66 @@
+# Eski Kurallarda Düzeltilecekler (madde 1.1)
+
+Kaynaklar:
+
+- Canlı veritabanı tanımları: [eski-db/tanimlar.sql](eski-db/tanimlar.sql) (`(localdb)\MSSQLLocalDB`, `Conquest`). Aşağıda `db:satır` olarak geçer.
+- Oyun verisi: [eski-db/oyun-verisi.json](eski-db/oyun-verisi.json).
+- Uygulama kodu: `C:\GIT\conquest`.
+
+Repodaki `binakontrol.sql` eskidir; kurallar için canlı veritabanı esas alınır.
+
+## A. Sunucu doğrulamasıyla çözülecekler (karar gerektirmez)
+
+| No | Eski davranış | Yer | Sorun | Yeni projede |
+| --- | --- | --- | --- | --- |
+| A1 | Asker yetiştirmede yalnızca toplam maliyet kontrol ediliyor | `Conquest1/barracks.aspx.cs:52-80` | Tek bir birime negatif sayı yazılabiliyor; negatif maliyet kaynak ekler | Her sayı sıfır veya pozitif olmalı |
+| A2 | Saldırıda yalnızca "mevcuttan fazla mı" bakılıyor | `Conquest1/commandcenter.aspx.cs:78-85` | Negatif asker gönderilebiliyor | Aynı kural |
+| A3 | Kontrol ve kaynak düşme ayrı adımlar | `Conquest1/DbConnection.cs:1696` | Aynı kaynak iki kez harcanabilir | Tek transaction |
+| A4 | Saldırı ve pazar iptalinde işlemin durumu ve sahibi kontrol edilmiyor | `Conquest1/DbConnection.cs:2813`, `:2836` | Varıştan sonra iptal dönüş süresini bozar | Durum ve sahiplik kontrolü |
+| A5 | SQL metinleri birleştirilerek kuruluyor | `Conquest1/DbConnection.cs` | SQL injection riski | Parametreli sorgu (EF Core) |
+
+## B. Açık kural hataları (düzeltilecek)
+
+| No | Eski davranış | Yer | Sorun | Düzeltme |
+| --- | --- | --- | --- | --- |
+| B3 | Pazar teslimatı ve yağma dönüşü depo kapasitesine bakmıyor | `db:451`, `db:732` | Kapasite aşılabilir | Kapasiteyle sınırla |
+| B4 | Yürüme hızları uygulamada sabit yazılmış | `Conquest1/commandcenter.aspx.cs:67` | `uSpeed / 6` ile uyuşmuyor: kılıç 70 / 71,7; baltacı 50 / 56,7; hafif atlı 18 / 21,7; ağır atlı 30 / 28,3 | Tek kaynak: birim verisi |
+| B5 | İnşaat iptalinde sonraki işler, iptal edilen işin bitişine kalan süre kadar öne çekiliyor | `db:1263-1272` | Yalnızca sıradaki ilk iş iptal edilirse doğru. Örnek: A 10., B 20., C 30. dakikada bitiyor; B hemen iptal edilirse C 10. dakikaya gelir (20 olmalı) | Sıra yeniden hesaplanır |
+
+Canlı veritabanında zaten çözülmüş olduğu için listeden çıkanlar: B1 (asker üretiminde süre kaybı; `db:479`). B2 (Gizli Depo) C10'a taşındı.
+
+## C. Denge ve tasarım kararları
+
+| No | Canlı oyundaki davranış | Karar |
+| --- | --- | --- |
+| C1 | Şans savunmayı yalnızca düşürüyor (%0 ile %50 arası) (`db:503`) | -%25 ile +%25 arası |
+| C2 | Savaş formülünde güç oranı %100 civarında sıçrama (`db:545-553`) | Eski formül aynen kalacak |
+| C3 | Yağmada boş kalan taşıma kapasitesi diğer kaynaklardan dolduruluyor (`db:606-627`) | Aynı (eski davranışla uyumlu) |
+| C4 | Sadakat 0'ın altına inince köy alınıyor, sadakat 20 oluyor (`db:644-646`) | 0 veya altında alınır, 20 olur |
+| C5 | İnşaat ve asker iptalinde **%75** iade, sıra öne çekiliyor (trigger'lar, `db:1192-1279`) | İnşaat ve asker iptalinde %75 iade (eski oyunla aynı); saldırı ve pazar ilk 10 dakikada iptal |
+| C6 | İnşaat sırası 3 (`Conquest1/main.aspx.cs:78`) | 2 |
+| C7 | Atölye ve Şahmerdan veride var; sayfası ve savaş etkisi yok | İlk sürüm dışı |
+| C8 | Ele geçirilen köyün sıraları için kural yok | Sıralar iadesiz silinir; dışarıdaki askerler dağılır |
+| C9 | Kendi köyüne saldırı serbest | Yasak |
+| C10 | Gizli Depo canlı veritabanında **yok**; yalnızca `conquest2` içindeki `static-data.json` dosyasında var (Mancınık da öyle) | Eklenecek: Gizli Depo yağmadan kaynak korur (veri `static-data.json` içinden) |
+| C11 | Saldıran tamamen yenilince hayatta kalan casuslar yol süresi beklemeden eve dönüyor (`db:723-725`, trigger) | Casus mekaniği eski oyunda yanlış; sonradan baştan ele alınacak |
+| C12 | Kışla ve ahır için süre kısaltma verisi (`TimeReduce`) var ama asker yetiştirmede kullanılmıyor | Kışla ve ahır seviyesi yetiştirme süresini kısaltacak (`TimeReduce`) |
+
+## Canlı veritabanından korunacak kurallar
+
+- Yeni köy: her kaynaktan 750, sadakat 100, 1–7 numaralı binalar 1. seviye, diğerleri 0; boş koordinatlardan rastgele biri (`db:252-384`). `engine.ts` 800 kullanıyor; 750 esas alınır.
+- Harita 50×50 (0–49).
+- Oyuncunun son köyü ele geçirilemez (`db:636-637`).
+- Sadakat düşüşü saldırı başına 20–30; yalnızca köy alındığında bir misyoner harcanır (`db:637-648`).
+- İnşaat süresi ana bina seviyesine göre kısalır (`AdjustTime`, `db:184`).
+- Hesap silinince köyler "Haydut Köyü" olarak sahipsiz kalır (`db:765-778`).
+
+## Oyun verisi karşılaştırması
+
+`static-data.json` canlı veritabanıyla aynı. Fazlası yalnızca Gizli Depo (bina 15 ve ilgili tablolar) ile Mancınık (asker 9).
+
+## Üretim ve sadakat (kullanıcıdan)
+
+Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
+
+- Kaynak üretimi tablodaki saatlik değerlerdir: saatte `ResourceIncrement.Increment × 360` (ekranda gösterilen değer; 1. seviyede yaklaşık 130).
+- Sadakat saatte 1 artar (üst sınır 100 kabul edildi).

@@ -1,0 +1,35 @@
+# Dependencies and build output (large, generated)
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Local tool and editor state
+.vercel/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs and backups
+*.log
+npm-debug.log*
+*.bak
+*.backup.json
+
+# Lock file: large, rarely needed for reasoning (keep package.json readable)
+package-lock.json
+
+# Note: src/game/data/static-data.json is intentionally NOT ignored; the game engine reads it.

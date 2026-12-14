@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Conquest.Api/Conquest.Api.csproj" />
+    <Project Path="src/Conquest.Application/Conquest.Application.csproj" />
+    <Project Path="src/Conquest.Domain/Conquest.Domain.csproj" />
+    <Project Path="src/Conquest.Infrastructure/Conquest.Infrastructure.csproj" />
+    <Project Path="src/Conquest.Worker/Conquest.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Conquest.Api.IntegrationTests/Conquest.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Conquest.Domain.Tests/Conquest.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

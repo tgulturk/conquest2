@@ -1,0 +1,10402 @@
+{
+ "BuildingPoints": [
+  {
+   "bID": 1,
+   "bLevel": 1,
+   "Point": 10
+  },
+  {
+   "bID": 2,
+   "bLevel": 1,
+   "Point": 6
+  },
+  {
+   "bID": 3,
+   "bLevel": 1,
+   "Point": 6
+  },
+  {
+   "bID": 4,
+   "bLevel": 1,
+   "Point": 6
+  },
+  {
+   "bID": 5,
+   "bLevel": 1,
+   "Point": 5
+  },
+  {
+   "bID": 6,
+   "bLevel": 1,
+   "Point": 0
+  },
+  {
+   "bID": 7,
+   "bLevel": 1,
+   "Point": 6
+  },
+  {
+   "bID": 8,
+   "bLevel": 1,
+   "Point": 16
+  },
+  {
+   "bID": 9,
+   "bLevel": 1,
+   "Point": 20
+  },
+  {
+   "bID": 10,
+   "bLevel": 1,
+   "Point": 19
+  },
+  {
+   "bID": 11,
+   "bLevel": 1,
+   "Point": 8
+  },
+  {
+   "bID": 12,
+   "bLevel": 1,
+   "Point": 10
+  },
+  {
+   "bID": 13,
+   "bLevel": 1,
+   "Point": 512
+  },
+  {
+   "bID": 1,
+   "bLevel": 2,
+   "Point": 12
+  },
+  {
+   "bID": 2,
+   "bLevel": 2,
+   "Point": 7
+  },
+  {
+   "bID": 3,
+   "bLevel": 2,
+   "Point": 7
+  },
+  {
+   "bID": 4,
+   "bLevel": 2,
+   "Point": 7
+  },
+  {
+   "bID": 5,
+   "bLevel": 2,
+   "Point": 6
+  },
+  {
+   "bID": 14,
+   "bLevel": 1,
+   "Point": 24
+  },
+  {
+   "bID": 7,
+   "bLevel": 2,
+   "Point": 7
+  },
+  {
+   "bID": 8,
+   "bLevel": 2,
+   "Point": 19
+  },
+  {
+   "bID": 9,
+   "bLevel": 2,
+   "Point": 24
+  },
+  {
+   "bID": 10,
+   "bLevel": 2,
+   "Point": 23
+  },
+  {
+   "bID": 11,
+   "bLevel": 2,
+   "Point": 10
+  },
+  {
+   "bID": 12,
+   "bLevel": 2,
+   "Point": 12
+  },
+  {
+   "bID": 14,
+   "bLevel": 2,
+   "Point": 5
+  },
+  {
+   "bID": 1,
+   "bLevel": 3,
+   "Point": 14
+  },
+  {
+   "bID": 2,
+   "bLevel": 3,
+   "Point": 9
+  },
+  {
+   "bID": 3,
+   "bLevel": 3,
+   "Point": 9
+  },
+  {
+   "bID": 4,
+   "bLevel": 3,
+   "Point": 9
+  },
+  {
+   "bID": 5,
+   "bLevel": 3,
+   "Point": 7
+  },
+  {
+   "bID": 14,
+   "bLevel": 3,
+   "Point": 6
+  },
+  {
+   "bID": 7,
+   "bLevel": 3,
+   "Point": 9
+  },
+  {
+   "bID": 8,
+   "bLevel": 3,
+   "Point": 23
+  },
+  {
+   "bID": 9,
+   "bLevel": 3,
+   "Point": 29
+  },
+  {
+   "bID": 10,
+   "bLevel": 3,
+   "Point": 27
+  },
+  {
+   "bID": 11,
+   "bLevel": 3,
+   "Point": 12
+  },
+  {
+   "bID": 12,
+   "bLevel": 3,
+   "Point": 14
+  },
+  {
+   "bID": 14,
+   "bLevel": 4,
+   "Point": 6
+  },
+  {
+   "bID": 1,
+   "bLevel": 4,
+   "Point": 17
+  },
+  {
+   "bID": 2,
+   "bLevel": 4,
+   "Point": 10
+  },
+  {
+   "bID": 3,
+   "bLevel": 4,
+   "Point": 10
+  },
+  {
+   "bID": 4,
+   "bLevel": 4,
+   "Point": 10
+  },
+  {
+   "bID": 5,
+   "bLevel": 4,
+   "Point": 9
+  },
+  {
+   "bID": 14,
+   "bLevel": 5,
+   "Point": 9
+  },
+  {
+   "bID": 7,
+   "bLevel": 4,
+   "Point": 10
+  },
+  {
+   "bID": 8,
+   "bLevel": 4,
+   "Point": 28
+  },
+  {
+   "bID": 9,
+   "bLevel": 4,
+   "Point": 35
+  },
+  {
+   "bID": 10,
+   "bLevel": 4,
+   "Point": 33
+  },
+  {
+   "bID": 11,
+   "bLevel": 4,
+   "Point": 14
+  },
+  {
+   "bID": 12,
+   "bLevel": 4,
+   "Point": 17
+  },
+  {
+   "bID": 14,
+   "bLevel": 6,
+   "Point": 10
+  },
+  {
+   "bID": 1,
+   "bLevel": 5,
+   "Point": 21
+  },
+  {
+   "bID": 2,
+   "bLevel": 5,
+   "Point": 12
+  },
+  {
+   "bID": 3,
+   "bLevel": 5,
+   "Point": 12
+  },
+  {
+   "bID": 4,
+   "bLevel": 5,
+   "Point": 12
+  },
+  {
+   "bID": 5,
+   "bLevel": 5,
+   "Point": 10
+  },
+  {
+   "bID": 14,
+   "bLevel": 7,
+   "Point": 12
+  },
+  {
+   "bID": 7,
+   "bLevel": 5,
+   "Point": 12
+  },
+  {
+   "bID": 8,
+   "bLevel": 5,
+   "Point": 33
+  },
+  {
+   "bID": 9,
+   "bLevel": 5,
+   "Point": 41
+  },
+  {
+   "bID": 10,
+   "bLevel": 5,
+   "Point": 39
+  },
+  {
+   "bID": 11,
+   "bLevel": 5,
+   "Point": 17
+  },
+  {
+   "bID": 12,
+   "bLevel": 5,
+   "Point": 21
+  },
+  {
+   "bID": 14,
+   "bLevel": 8,
+   "Point": 14
+  },
+  {
+   "bID": 1,
+   "bLevel": 6,
+   "Point": 25
+  },
+  {
+   "bID": 2,
+   "bLevel": 6,
+   "Point": 15
+  },
+  {
+   "bID": 3,
+   "bLevel": 6,
+   "Point": 15
+  },
+  {
+   "bID": 4,
+   "bLevel": 6,
+   "Point": 15
+  },
+  {
+   "bID": 5,
+   "bLevel": 6,
+   "Point": 12
+  },
+  {
+   "bID": 14,
+   "bLevel": 9,
+   "Point": 17
+  },
+  {
+   "bID": 7,
+   "bLevel": 6,
+   "Point": 15
+  },
+  {
+   "bID": 8,
+   "bLevel": 6,
+   "Point": 40
+  },
+  {
+   "bID": 9,
+   "bLevel": 6,
+   "Point": 50
+  },
+  {
+   "bID": 10,
+   "bLevel": 6,
+   "Point": 47
+  },
+  {
+   "bID": 11,
+   "bLevel": 6,
+   "Point": 20
+  },
+  {
+   "bID": 12,
+   "bLevel": 6,
+   "Point": 25
+  },
+  {
+   "bID": 14,
+   "bLevel": 10,
+   "Point": 21
+  },
+  {
+   "bID": 1,
+   "bLevel": 7,
+   "Point": 30
+  },
+  {
+   "bID": 2,
+   "bLevel": 7,
+   "Point": 18
+  },
+  {
+   "bID": 3,
+   "bLevel": 7,
+   "Point": 18
+  },
+  {
+   "bID": 4,
+   "bLevel": 7,
+   "Point": 18
+  },
+  {
+   "bID": 5,
+   "bLevel": 7,
+   "Point": 15
+  },
+  {
+   "bID": 14,
+   "bLevel": 11,
+   "Point": 25
+  },
+  {
+   "bID": 7,
+   "bLevel": 7,
+   "Point": 18
+  },
+  {
+   "bID": 8,
+   "bLevel": 7,
+   "Point": 48
+  },
+  {
+   "bID": 9,
+   "bLevel": 7,
+   "Point": 60
+  },
+  {
+   "bID": 10,
+   "bLevel": 7,
+   "Point": 57
+  },
+  {
+   "bID": 11,
+   "bLevel": 7,
+   "Point": 24
+  },
+  {
+   "bID": 12,
+   "bLevel": 7,
+   "Point": 30
+  },
+  {
+   "bID": 14,
+   "bLevel": 12,
+   "Point": 29
+  },
+  {
+   "bID": 1,
+   "bLevel": 8,
+   "Point": 36
+  },
+  {
+   "bID": 2,
+   "bLevel": 8,
+   "Point": 21
+  },
+  {
+   "bID": 3,
+   "bLevel": 8,
+   "Point": 21
+  },
+  {
+   "bID": 4,
+   "bLevel": 8,
+   "Point": 21
+  },
+  {
+   "bID": 5,
+   "bLevel": 8,
+   "Point": 18
+  },
+  {
+   "bID": 14,
+   "bLevel": 13,
+   "Point": 36
+  },
+  {
+   "bID": 7,
+   "bLevel": 8,
+   "Point": 21
+  },
+  {
+   "bID": 8,
+   "bLevel": 8,
+   "Point": 57
+  },
+  {
+   "bID": 9,
+   "bLevel": 8,
+   "Point": 72
+  },
+  {
+   "bID": 10,
+   "bLevel": 8,
+   "Point": 68
+  },
+  {
+   "bID": 11,
+   "bLevel": 8,
+   "Point": 29
+  },
+  {
+   "bID": 12,
+   "bLevel": 8,
+   "Point": 36
+  },
+  {
+   "bID": 14,
+   "bLevel": 14,
+   "Point": 43
+  },
+  {
+   "bID": 1,
+   "bLevel": 9,
+   "Point": 43
+  },
+  {
+   "bID": 2,
+   "bLevel": 9,
+   "Point": 26
+  },
+  {
+   "bID": 3,
+   "bLevel": 9,
+   "Point": 26
+  },
+  {
+   "bID": 4,
+   "bLevel": 9,
+   "Point": 26
+  },
+  {
+   "bID": 5,
+   "bLevel": 9,
+   "Point": 21
+  },
+  {
+   "bID": 14,
+   "bLevel": 15,
+   "Point": 51
+  },
+  {
+   "bID": 7,
+   "bLevel": 9,
+   "Point": 26
+  },
+  {
+   "bID": 8,
+   "bLevel": 9,
+   "Point": 69
+  },
+  {
+   "bID": 9,
+   "bLevel": 9,
+   "Point": 86
+  },
+  {
+   "bID": 10,
+   "bLevel": 9,
+   "Point": 82
+  },
+  {
+   "bID": 11,
+   "bLevel": 9,
+   "Point": 34
+  },
+  {
+   "bID": 12,
+   "bLevel": 9,
+   "Point": 43
+  },
+  {
+   "bID": 15,
+   "bLevel": 1,
+   "Point": 5
+  },
+  {
+   "bID": 1,
+   "bLevel": 10,
+   "Point": 52
+  },
+  {
+   "bID": 2,
+   "bLevel": 10,
+   "Point": 31
+  },
+  {
+   "bID": 3,
+   "bLevel": 10,
+   "Point": 31
+  },
+  {
+   "bID": 4,
+   "bLevel": 10,
+   "Point": 31
+  },
+  {
+   "bID": 5,
+   "bLevel": 10,
+   "Point": 26
+  },
+  {
+   "bID": 15,
+   "bLevel": 2,
+   "Point": 1
+  },
+  {
+   "bID": 7,
+   "bLevel": 10,
+   "Point": 31
+  },
+  {
+   "bID": 8,
+   "bLevel": 10,
+   "Point": 83
+  },
+  {
+   "bID": 9,
+   "bLevel": 10,
+   "Point": 103
+  },
+  {
+   "bID": 10,
+   "bLevel": 10,
+   "Point": 98
+  },
+  {
+   "bID": 11,
+   "bLevel": 10,
+   "Point": 41
+  },
+  {
+   "bID": 12,
+   "bLevel": 10,
+   "Point": 52
+  },
+  {
+   "bID": 15,
+   "bLevel": 3,
+   "Point": 1
+  },
+  {
+   "bID": 1,
+   "bLevel": 11,
+   "Point": 62
+  },
+  {
+   "bID": 2,
+   "bLevel": 11,
+   "Point": 37
+  },
+  {
+   "bID": 3,
+   "bLevel": 11,
+   "Point": 37
+  },
+  {
+   "bID": 4,
+   "bLevel": 11,
+   "Point": 37
+  },
+  {
+   "bID": 5,
+   "bLevel": 11,
+   "Point": 31
+  },
+  {
+   "bID": 15,
+   "bLevel": 4,
+   "Point": 2
+  },
+  {
+   "bID": 7,
+   "bLevel": 11,
+   "Point": 37
+  },
+  {
+   "bID": 8,
+   "bLevel": 11,
+   "Point": 99
+  },
+  {
+   "bID": 9,
+   "bLevel": 11,
+   "Point": 124
+  },
+  {
+   "bID": 10,
+   "bLevel": 11,
+   "Point": 118
+  },
+  {
+   "bID": 11,
+   "bLevel": 11,
+   "Point": 50
+  },
+  {
+   "bID": 12,
+   "bLevel": 11,
+   "Point": 62
+  },
+  {
+   "bID": 15,
+   "bLevel": 5,
+   "Point": 1
+  },
+  {
+   "bID": 1,
+   "bLevel": 12,
+   "Point": 74
+  },
+  {
+   "bID": 2,
+   "bLevel": 12,
+   "Point": 45
+  },
+  {
+   "bID": 3,
+   "bLevel": 12,
+   "Point": 45
+  },
+  {
+   "bID": 4,
+   "bLevel": 12,
+   "Point": 45
+  },
+  {
+   "bID": 5,
+   "bLevel": 12,
+   "Point": 37
+  },
+  {
+   "bID": 15,
+   "bLevel": 6,
+   "Point": 2
+  },
+  {
+   "bID": 7,
+   "bLevel": 12,
+   "Point": 45
+  },
+  {
+   "bID": 8,
+   "bLevel": 12,
+   "Point": 119
+  },
+  {
+   "bID": 9,
+   "bLevel": 12,
+   "Point": 149
+  },
+  {
+   "bID": 10,
+   "bLevel": 12,
+   "Point": 141
+  },
+  {
+   "bID": 11,
+   "bLevel": 12,
+   "Point": 59
+  },
+  {
+   "bID": 12,
+   "bLevel": 12,
+   "Point": 74
+  },
+  {
+   "bID": 15,
+   "bLevel": 7,
+   "Point": 3
+  },
+  {
+   "bID": 1,
+   "bLevel": 13,
+   "Point": 89
+  },
+  {
+   "bID": 2,
+   "bLevel": 13,
+   "Point": 53
+  },
+  {
+   "bID": 3,
+   "bLevel": 13,
+   "Point": 53
+  },
+  {
+   "bID": 4,
+   "bLevel": 13,
+   "Point": 53
+  },
+  {
+   "bID": 5,
+   "bLevel": 13,
+   "Point": 45
+  },
+  {
+   "bID": 15,
+   "bLevel": 8,
+   "Point": 3
+  },
+  {
+   "bID": 7,
+   "bLevel": 13,
+   "Point": 53
+  },
+  {
+   "bID": 8,
+   "bLevel": 13,
+   "Point": 143
+  },
+  {
+   "bID": 9,
+   "bLevel": 13,
+   "Point": 178
+  },
+  {
+   "bID": 10,
+   "bLevel": 13,
+   "Point": 169
+  },
+  {
+   "bID": 11,
+   "bLevel": 13,
+   "Point": 71
+  },
+  {
+   "bID": 12,
+   "bLevel": 13,
+   "Point": 89
+  },
+  {
+   "bID": 15,
+   "bLevel": 9,
+   "Point": 3
+  },
+  {
+   "bID": 1,
+   "bLevel": 14,
+   "Point": 107
+  },
+  {
+   "bID": 2,
+   "bLevel": 14,
+   "Point": 64
+  },
+  {
+   "bID": 3,
+   "bLevel": 14,
+   "Point": 64
+  },
+  {
+   "bID": 4,
+   "bLevel": 14,
+   "Point": 64
+  },
+  {
+   "bID": 5,
+   "bLevel": 14,
+   "Point": 53
+  },
+  {
+   "bID": 15,
+   "bLevel": 10,
+   "Point": 5
+  },
+  {
+   "bID": 7,
+   "bLevel": 14,
+   "Point": 64
+  },
+  {
+   "bID": 8,
+   "bLevel": 14,
+   "Point": 171
+  },
+  {
+   "bID": 9,
+   "bLevel": 14,
+   "Point": 214
+  },
+  {
+   "bID": 10,
+   "bLevel": 14,
+   "Point": 203
+  },
+  {
+   "bID": 11,
+   "bLevel": 14,
+   "Point": 86
+  },
+  {
+   "bID": 12,
+   "bLevel": 14,
+   "Point": 107
+  },
+  {
+   "bID": 1,
+   "bLevel": 15,
+   "Point": 128
+  },
+  {
+   "bID": 2,
+   "bLevel": 15,
+   "Point": 77
+  },
+  {
+   "bID": 3,
+   "bLevel": 15,
+   "Point": 77
+  },
+  {
+   "bID": 4,
+   "bLevel": 15,
+   "Point": 77
+  },
+  {
+   "bID": 5,
+   "bLevel": 15,
+   "Point": 64
+  },
+  {
+   "bID": 7,
+   "bLevel": 15,
+   "Point": 77
+  },
+  {
+   "bID": 8,
+   "bLevel": 15,
+   "Point": 205
+  },
+  {
+   "bID": 9,
+   "bLevel": 15,
+   "Point": 257
+  },
+  {
+   "bID": 10,
+   "bLevel": 15,
+   "Point": 244
+  },
+  {
+   "bID": 11,
+   "bLevel": 15,
+   "Point": 103
+  },
+  {
+   "bID": 12,
+   "bLevel": 15,
+   "Point": 128
+  },
+  {
+   "bID": 1,
+   "bLevel": 16,
+   "Point": 154
+  },
+  {
+   "bID": 2,
+   "bLevel": 16,
+   "Point": 92
+  },
+  {
+   "bID": 3,
+   "bLevel": 16,
+   "Point": 92
+  },
+  {
+   "bID": 4,
+   "bLevel": 16,
+   "Point": 92
+  },
+  {
+   "bID": 5,
+   "bLevel": 16,
+   "Point": 77
+  },
+  {
+   "bID": 7,
+   "bLevel": 16,
+   "Point": 92
+  },
+  {
+   "bID": 8,
+   "bLevel": 16,
+   "Point": 247
+  },
+  {
+   "bID": 9,
+   "bLevel": 16,
+   "Point": 308
+  },
+  {
+   "bID": 10,
+   "bLevel": 16,
+   "Point": 293
+  },
+  {
+   "bID": 11,
+   "bLevel": 16,
+   "Point": 123
+  },
+  {
+   "bID": 12,
+   "bLevel": 16,
+   "Point": 154
+  },
+  {
+   "bID": 1,
+   "bLevel": 17,
+   "Point": 185
+  },
+  {
+   "bID": 2,
+   "bLevel": 17,
+   "Point": 111
+  },
+  {
+   "bID": 3,
+   "bLevel": 17,
+   "Point": 111
+  },
+  {
+   "bID": 4,
+   "bLevel": 17,
+   "Point": 111
+  },
+  {
+   "bID": 5,
+   "bLevel": 17,
+   "Point": 92
+  },
+  {
+   "bID": 7,
+   "bLevel": 17,
+   "Point": 111
+  },
+  {
+   "bID": 8,
+   "bLevel": 17,
+   "Point": 296
+  },
+  {
+   "bID": 9,
+   "bLevel": 17,
+   "Point": 370
+  },
+  {
+   "bID": 10,
+   "bLevel": 17,
+   "Point": 351
+  },
+  {
+   "bID": 11,
+   "bLevel": 17,
+   "Point": 148
+  },
+  {
+   "bID": 12,
+   "bLevel": 17,
+   "Point": 185
+  },
+  {
+   "bID": 1,
+   "bLevel": 18,
+   "Point": 222
+  },
+  {
+   "bID": 2,
+   "bLevel": 18,
+   "Point": 133
+  },
+  {
+   "bID": 3,
+   "bLevel": 18,
+   "Point": 133
+  },
+  {
+   "bID": 4,
+   "bLevel": 18,
+   "Point": 133
+  },
+  {
+   "bID": 5,
+   "bLevel": 18,
+   "Point": 111
+  },
+  {
+   "bID": 7,
+   "bLevel": 18,
+   "Point": 133
+  },
+  {
+   "bID": 8,
+   "bLevel": 18,
+   "Point": 355
+  },
+  {
+   "bID": 9,
+   "bLevel": 18,
+   "Point": 444
+  },
+  {
+   "bID": 10,
+   "bLevel": 18,
+   "Point": 422
+  },
+  {
+   "bID": 11,
+   "bLevel": 18,
+   "Point": 177
+  },
+  {
+   "bID": 12,
+   "bLevel": 18,
+   "Point": 222
+  },
+  {
+   "bID": 1,
+   "bLevel": 19,
+   "Point": 266
+  },
+  {
+   "bID": 2,
+   "bLevel": 19,
+   "Point": 160
+  },
+  {
+   "bID": 3,
+   "bLevel": 19,
+   "Point": 160
+  },
+  {
+   "bID": 4,
+   "bLevel": 19,
+   "Point": 160
+  },
+  {
+   "bID": 5,
+   "bLevel": 19,
+   "Point": 133
+  },
+  {
+   "bID": 7,
+   "bLevel": 19,
+   "Point": 160
+  },
+  {
+   "bID": 8,
+   "bLevel": 19,
+   "Point": 426
+  },
+  {
+   "bID": 9,
+   "bLevel": 19,
+   "Point": 532
+  },
+  {
+   "bID": 10,
+   "bLevel": 19,
+   "Point": 506
+  },
+  {
+   "bID": 11,
+   "bLevel": 19,
+   "Point": 213
+  },
+  {
+   "bID": 12,
+   "bLevel": 19,
+   "Point": 266
+  },
+  {
+   "bID": 1,
+   "bLevel": 20,
+   "Point": 319
+  },
+  {
+   "bID": 2,
+   "bLevel": 20,
+   "Point": 192
+  },
+  {
+   "bID": 3,
+   "bLevel": 20,
+   "Point": 192
+  },
+  {
+   "bID": 4,
+   "bLevel": 20,
+   "Point": 192
+  },
+  {
+   "bID": 5,
+   "bLevel": 20,
+   "Point": 160
+  },
+  {
+   "bID": 7,
+   "bLevel": 20,
+   "Point": 192
+  },
+  {
+   "bID": 8,
+   "bLevel": 20,
+   "Point": 511
+  },
+  {
+   "bID": 9,
+   "bLevel": 20,
+   "Point": 639
+  },
+  {
+   "bID": 10,
+   "bLevel": 20,
+   "Point": 607
+  },
+  {
+   "bID": 11,
+   "bLevel": 20,
+   "Point": 256
+  },
+  {
+   "bID": 12,
+   "bLevel": 20,
+   "Point": 319
+  },
+  {
+   "bID": 1,
+   "bLevel": 21,
+   "Point": 383
+  },
+  {
+   "bID": 2,
+   "bLevel": 21,
+   "Point": 230
+  },
+  {
+   "bID": 3,
+   "bLevel": 21,
+   "Point": 230
+  },
+  {
+   "bID": 4,
+   "bLevel": 21,
+   "Point": 230
+  },
+  {
+   "bID": 5,
+   "bLevel": 21,
+   "Point": 192
+  },
+  {
+   "bID": 7,
+   "bLevel": 21,
+   "Point": 230
+  },
+  {
+   "bID": 8,
+   "bLevel": 21,
+   "Point": 613
+  },
+  {
+   "bID": 12,
+   "bLevel": 21,
+   "Point": 383
+  },
+  {
+   "bID": 1,
+   "bLevel": 22,
+   "Point": 460
+  },
+  {
+   "bID": 2,
+   "bLevel": 22,
+   "Point": 276
+  },
+  {
+   "bID": 3,
+   "bLevel": 22,
+   "Point": 276
+  },
+  {
+   "bID": 4,
+   "bLevel": 22,
+   "Point": 276
+  },
+  {
+   "bID": 5,
+   "bLevel": 22,
+   "Point": 230
+  },
+  {
+   "bID": 7,
+   "bLevel": 22,
+   "Point": 276
+  },
+  {
+   "bID": 8,
+   "bLevel": 22,
+   "Point": 736
+  },
+  {
+   "bID": 12,
+   "bLevel": 22,
+   "Point": 460
+  },
+  {
+   "bID": 1,
+   "bLevel": 23,
+   "Point": 552
+  },
+  {
+   "bID": 2,
+   "bLevel": 23,
+   "Point": 331
+  },
+  {
+   "bID": 3,
+   "bLevel": 23,
+   "Point": 331
+  },
+  {
+   "bID": 4,
+   "bLevel": 23,
+   "Point": 331
+  },
+  {
+   "bID": 5,
+   "bLevel": 23,
+   "Point": 276
+  },
+  {
+   "bID": 7,
+   "bLevel": 23,
+   "Point": 331
+  },
+  {
+   "bID": 8,
+   "bLevel": 23,
+   "Point": 883
+  },
+  {
+   "bID": 12,
+   "bLevel": 23,
+   "Point": 552
+  },
+  {
+   "bID": 1,
+   "bLevel": 24,
+   "Point": 662
+  },
+  {
+   "bID": 2,
+   "bLevel": 24,
+   "Point": 397
+  },
+  {
+   "bID": 3,
+   "bLevel": 24,
+   "Point": 397
+  },
+  {
+   "bID": 4,
+   "bLevel": 24,
+   "Point": 397
+  },
+  {
+   "bID": 5,
+   "bLevel": 24,
+   "Point": 331
+  },
+  {
+   "bID": 7,
+   "bLevel": 24,
+   "Point": 397
+  },
+  {
+   "bID": 8,
+   "bLevel": 24,
+   "Point": 1060
+  },
+  {
+   "bID": 12,
+   "bLevel": 24,
+   "Point": 662
+  },
+  {
+   "bID": 1,
+   "bLevel": 25,
+   "Point": 795
+  },
+  {
+   "bID": 2,
+   "bLevel": 25,
+   "Point": 477
+  },
+  {
+   "bID": 3,
+   "bLevel": 25,
+   "Point": 477
+  },
+  {
+   "bID": 4,
+   "bLevel": 25,
+   "Point": 477
+  },
+  {
+   "bID": 5,
+   "bLevel": 25,
+   "Point": 397
+  },
+  {
+   "bID": 7,
+   "bLevel": 25,
+   "Point": 477
+  },
+  {
+   "bID": 8,
+   "bLevel": 25,
+   "Point": 1272
+  },
+  {
+   "bID": 12,
+   "bLevel": 25,
+   "Point": 795
+  },
+  {
+   "bID": 1,
+   "bLevel": 26,
+   "Point": 954
+  },
+  {
+   "bID": 2,
+   "bLevel": 26,
+   "Point": 572
+  },
+  {
+   "bID": 3,
+   "bLevel": 26,
+   "Point": 572
+  },
+  {
+   "bID": 4,
+   "bLevel": 26,
+   "Point": 572
+  },
+  {
+   "bID": 5,
+   "bLevel": 26,
+   "Point": 477
+  },
+  {
+   "bID": 7,
+   "bLevel": 26,
+   "Point": 572
+  },
+  {
+   "bID": 1,
+   "bLevel": 27,
+   "Point": 1145
+  },
+  {
+   "bID": 2,
+   "bLevel": 27,
+   "Point": 687
+  },
+  {
+   "bID": 3,
+   "bLevel": 27,
+   "Point": 687
+  },
+  {
+   "bID": 4,
+   "bLevel": 27,
+   "Point": 687
+  },
+  {
+   "bID": 5,
+   "bLevel": 27,
+   "Point": 572
+  },
+  {
+   "bID": 7,
+   "bLevel": 27,
+   "Point": 687
+  },
+  {
+   "bID": 1,
+   "bLevel": 28,
+   "Point": 1374
+  },
+  {
+   "bID": 2,
+   "bLevel": 28,
+   "Point": 824
+  },
+  {
+   "bID": 3,
+   "bLevel": 28,
+   "Point": 824
+  },
+  {
+   "bID": 4,
+   "bLevel": 28,
+   "Point": 824
+  },
+  {
+   "bID": 5,
+   "bLevel": 28,
+   "Point": 687
+  },
+  {
+   "bID": 7,
+   "bLevel": 28,
+   "Point": 824
+  },
+  {
+   "bID": 1,
+   "bLevel": 29,
+   "Point": 1648
+  },
+  {
+   "bID": 2,
+   "bLevel": 29,
+   "Point": 989
+  },
+  {
+   "bID": 3,
+   "bLevel": 29,
+   "Point": 989
+  },
+  {
+   "bID": 4,
+   "bLevel": 29,
+   "Point": 989
+  },
+  {
+   "bID": 5,
+   "bLevel": 29,
+   "Point": 824
+  },
+  {
+   "bID": 7,
+   "bLevel": 29,
+   "Point": 989
+  },
+  {
+   "bID": 1,
+   "bLevel": 30,
+   "Point": 1978
+  },
+  {
+   "bID": 2,
+   "bLevel": 30,
+   "Point": 1187
+  },
+  {
+   "bID": 3,
+   "bLevel": 30,
+   "Point": 1187
+  },
+  {
+   "bID": 4,
+   "bLevel": 30,
+   "Point": 1187
+  },
+  {
+   "bID": 5,
+   "bLevel": 30,
+   "Point": 989
+  },
+  {
+   "bID": 7,
+   "bLevel": 30,
+   "Point": 1187
+  }
+ ],
+ "BuildingPrices": [
+  {
+   "bID": 1,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 90
+  },
+  {
+   "bID": 1,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 80
+  },
+  {
+   "bID": 1,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 70
+  },
+  {
+   "bID": 2,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 50
+  },
+  {
+   "bID": 2,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 60
+  },
+  {
+   "bID": 2,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 40
+  },
+  {
+   "bID": 3,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 65
+  },
+  {
+   "bID": 3,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 50
+  },
+  {
+   "bID": 3,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 40
+  },
+  {
+   "bID": 4,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 75
+  },
+  {
+   "bID": 4,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 65
+  },
+  {
+   "bID": 4,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 70
+  },
+  {
+   "bID": 5,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 45
+  },
+  {
+   "bID": 5,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 40
+  },
+  {
+   "bID": 5,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 30
+  },
+  {
+   "bID": 6,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 10
+  },
+  {
+   "bID": 6,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 40
+  },
+  {
+   "bID": 6,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 30
+  },
+  {
+   "bID": 7,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 60
+  },
+  {
+   "bID": 7,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 50
+  },
+  {
+   "bID": 7,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 40
+  },
+  {
+   "bID": 8,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 200
+  },
+  {
+   "bID": 8,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 170
+  },
+  {
+   "bID": 8,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 90
+  },
+  {
+   "bID": 9,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 270
+  },
+  {
+   "bID": 9,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 240
+  },
+  {
+   "bID": 9,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 260
+  },
+  {
+   "bID": 10,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 220
+  },
+  {
+   "bID": 10,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 180
+  },
+  {
+   "bID": 10,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 240
+  },
+  {
+   "bID": 11,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 50
+  },
+  {
+   "bID": 11,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 100
+  },
+  {
+   "bID": 11,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 20
+  },
+  {
+   "bID": 12,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 100
+  },
+  {
+   "bID": 12,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 100
+  },
+  {
+   "bID": 12,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 100
+  },
+  {
+   "bID": 13,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 15000
+  },
+  {
+   "bID": 13,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 25000
+  },
+  {
+   "bID": 13,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 10000
+  },
+  {
+   "bID": 1,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 113
+  },
+  {
+   "bID": 1,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 102
+  },
+  {
+   "bID": 1,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 88
+  },
+  {
+   "bID": 2,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 63
+  },
+  {
+   "bID": 2,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 77
+  },
+  {
+   "bID": 2,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 50
+  },
+  {
+   "bID": 3,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 83
+  },
+  {
+   "bID": 3,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 63
+  },
+  {
+   "bID": 3,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 50
+  },
+  {
+   "bID": 4,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 94
+  },
+  {
+   "bID": 4,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 83
+  },
+  {
+   "bID": 4,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 87
+  },
+  {
+   "bID": 5,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 59
+  },
+  {
+   "bID": 5,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 53
+  },
+  {
+   "bID": 5,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 39
+  },
+  {
+   "bID": 14,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 300
+  },
+  {
+   "bID": 14,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 240
+  },
+  {
+   "bID": 14,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 260
+  },
+  {
+   "bID": 7,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 76
+  },
+  {
+   "bID": 7,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 64
+  },
+  {
+   "bID": 7,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 50
+  },
+  {
+   "bID": 8,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 252
+  },
+  {
+   "bID": 8,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 218
+  },
+  {
+   "bID": 8,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 113
+  },
+  {
+   "bID": 9,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 340
+  },
+  {
+   "bID": 9,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 307
+  },
+  {
+   "bID": 9,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 328
+  },
+  {
+   "bID": 10,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 277
+  },
+  {
+   "bID": 10,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 230
+  },
+  {
+   "bID": 10,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 302
+  },
+  {
+   "bID": 11,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 63
+  },
+  {
+   "bID": 11,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 128
+  },
+  {
+   "bID": 11,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 25
+  },
+  {
+   "bID": 12,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 126
+  },
+  {
+   "bID": 12,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 128
+  },
+  {
+   "bID": 12,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 126
+  },
+  {
+   "bID": 14,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 378
+  },
+  {
+   "bID": 14,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 307
+  },
+  {
+   "bID": 14,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 328
+  },
+  {
+   "bID": 1,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 143
+  },
+  {
+   "bID": 1,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 130
+  },
+  {
+   "bID": 1,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 111
+  },
+  {
+   "bID": 2,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 78
+  },
+  {
+   "bID": 2,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 98
+  },
+  {
+   "bID": 2,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 62
+  },
+  {
+   "bID": 3,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 105
+  },
+  {
+   "bID": 3,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 80
+  },
+  {
+   "bID": 3,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 62
+  },
+  {
+   "bID": 4,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 118
+  },
+  {
+   "bID": 4,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 106
+  },
+  {
+   "bID": 4,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 108
+  },
+  {
+   "bID": 5,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 76
+  },
+  {
+   "bID": 5,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 70
+  },
+  {
+   "bID": 5,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 50
+  },
+  {
+   "bID": 14,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 476
+  },
+  {
+   "bID": 14,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 393
+  },
+  {
+   "bID": 14,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 413
+  },
+  {
+   "bID": 7,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 96
+  },
+  {
+   "bID": 7,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 81
+  },
+  {
+   "bID": 7,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 62
+  },
+  {
+   "bID": 8,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 318
+  },
+  {
+   "bID": 8,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 279
+  },
+  {
+   "bID": 8,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 143
+  },
+  {
+   "bID": 9,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 429
+  },
+  {
+   "bID": 9,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 393
+  },
+  {
+   "bID": 9,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 413
+  },
+  {
+   "bID": 10,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 349
+  },
+  {
+   "bID": 10,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 293
+  },
+  {
+   "bID": 10,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 381
+  },
+  {
+   "bID": 11,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 79
+  },
+  {
+   "bID": 11,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 163
+  },
+  {
+   "bID": 11,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 32
+  },
+  {
+   "bID": 12,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 159
+  },
+  {
+   "bID": 12,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 163
+  },
+  {
+   "bID": 12,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 159
+  },
+  {
+   "bID": 14,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 600
+  },
+  {
+   "bID": 14,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 503
+  },
+  {
+   "bID": 14,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 520
+  },
+  {
+   "bID": 1,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 180
+  },
+  {
+   "bID": 1,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 166
+  },
+  {
+   "bID": 1,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 140
+  },
+  {
+   "bID": 2,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 98
+  },
+  {
+   "bID": 2,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 124
+  },
+  {
+   "bID": 2,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 77
+  },
+  {
+   "bID": 3,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 133
+  },
+  {
+   "bID": 3,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 101
+  },
+  {
+   "bID": 3,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 76
+  },
+  {
+   "bID": 4,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 147
+  },
+  {
+   "bID": 4,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 135
+  },
+  {
+   "bID": 4,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 133
+  },
+  {
+   "bID": 5,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 99
+  },
+  {
+   "bID": 5,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 92
+  },
+  {
+   "bID": 5,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 64
+  },
+  {
+   "bID": 14,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 756
+  },
+  {
+   "bID": 14,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 644
+  },
+  {
+   "bID": 14,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 655
+  },
+  {
+   "bID": 7,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 121
+  },
+  {
+   "bID": 7,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 102
+  },
+  {
+   "bID": 7,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 77
+  },
+  {
+   "bID": 8,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 400
+  },
+  {
+   "bID": 8,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 357
+  },
+  {
+   "bID": 8,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 180
+  },
+  {
+   "bID": 9,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 540
+  },
+  {
+   "bID": 9,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 503
+  },
+  {
+   "bID": 9,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 520
+  },
+  {
+   "bID": 10,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 440
+  },
+  {
+   "bID": 10,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 373
+  },
+  {
+   "bID": 10,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 480
+  },
+  {
+   "bID": 11,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 100
+  },
+  {
+   "bID": 11,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 207
+  },
+  {
+   "bID": 11,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 40
+  },
+  {
+   "bID": 12,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 200
+  },
+  {
+   "bID": 12,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 207
+  },
+  {
+   "bID": 12,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 200
+  },
+  {
+   "bID": 14,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 953
+  },
+  {
+   "bID": 14,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 825
+  },
+  {
+   "bID": 14,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 826
+  },
+  {
+   "bID": 1,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 227
+  },
+  {
+   "bID": 1,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 211
+  },
+  {
+   "bID": 1,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 176
+  },
+  {
+   "bID": 2,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 122
+  },
+  {
+   "bID": 2,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 159
+  },
+  {
+   "bID": 2,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 96
+  },
+  {
+   "bID": 3,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 169
+  },
+  {
+   "bID": 3,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 128
+  },
+  {
+   "bID": 3,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 95
+  },
+  {
+   "bID": 4,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 184
+  },
+  {
+   "bID": 4,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 172
+  },
+  {
+   "bID": 4,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 165
+  },
+  {
+   "bID": 5,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 129
+  },
+  {
+   "bID": 5,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 121
+  },
+  {
+   "bID": 5,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 83
+  },
+  {
+   "bID": 14,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 1200
+  },
+  {
+   "bID": 14,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 1056
+  },
+  {
+   "bID": 14,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 1040
+  },
+  {
+   "bID": 7,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 154
+  },
+  {
+   "bID": 7,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 130
+  },
+  {
+   "bID": 7,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 96
+  },
+  {
+   "bID": 8,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 504
+  },
+  {
+   "bID": 8,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 456
+  },
+  {
+   "bID": 8,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 227
+  },
+  {
+   "bID": 9,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 681
+  },
+  {
+   "bID": 9,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 644
+  },
+  {
+   "bID": 9,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 655
+  },
+  {
+   "bID": 10,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 555
+  },
+  {
+   "bID": 10,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 476
+  },
+  {
+   "bID": 10,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 605
+  },
+  {
+   "bID": 11,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 126
+  },
+  {
+   "bID": 11,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 264
+  },
+  {
+   "bID": 11,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 50
+  },
+  {
+   "bID": 12,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 252
+  },
+  {
+   "bID": 12,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 264
+  },
+  {
+   "bID": 12,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 252
+  },
+  {
+   "bID": 14,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 1513
+  },
+  {
+   "bID": 14,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 1351
+  },
+  {
+   "bID": 14,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 1311
+  },
+  {
+   "bID": 1,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 286
+  },
+  {
+   "bID": 1,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 270
+  },
+  {
+   "bID": 1,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 222
+  },
+  {
+   "bID": 2,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 153
+  },
+  {
+   "bID": 2,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 202
+  },
+  {
+   "bID": 2,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 120
+  },
+  {
+   "bID": 3,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 215
+  },
+  {
+   "bID": 3,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 162
+  },
+  {
+   "bID": 3,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 117
+  },
+  {
+   "bID": 4,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 231
+  },
+  {
+   "bID": 4,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 219
+  },
+  {
+   "bID": 4,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 205
+  },
+  {
+   "bID": 5,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 167
+  },
+  {
+   "bID": 5,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 160
+  },
+  {
+   "bID": 5,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 107
+  },
+  {
+   "bID": 14,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 1906
+  },
+  {
+   "bID": 14,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 1729
+  },
+  {
+   "bID": 14,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 1652
+  },
+  {
+   "bID": 7,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 194
+  },
+  {
+   "bID": 7,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 165
+  },
+  {
+   "bID": 7,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 120
+  },
+  {
+   "bID": 8,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 635
+  },
+  {
+   "bID": 8,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 584
+  },
+  {
+   "bID": 8,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 286
+  },
+  {
+   "bID": 9,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 857
+  },
+  {
+   "bID": 9,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 825
+  },
+  {
+   "bID": 9,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 826
+  },
+  {
+   "bID": 10,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 699
+  },
+  {
+   "bID": 10,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 606
+  },
+  {
+   "bID": 10,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 762
+  },
+  {
+   "bID": 11,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 159
+  },
+  {
+   "bID": 11,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 337
+  },
+  {
+   "bID": 11,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 64
+  },
+  {
+   "bID": 12,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 318
+  },
+  {
+   "bID": 12,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 337
+  },
+  {
+   "bID": 12,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 318
+  },
+  {
+   "bID": 14,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 2401
+  },
+  {
+   "bID": 14,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 2214
+  },
+  {
+   "bID": 14,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 2081
+  },
+  {
+   "bID": 1,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 360
+  },
+  {
+   "bID": 1,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 344
+  },
+  {
+   "bID": 1,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 280
+  },
+  {
+   "bID": 2,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 191
+  },
+  {
+   "bID": 2,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 258
+  },
+  {
+   "bID": 2,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 149
+  },
+  {
+   "bID": 3,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 273
+  },
+  {
+   "bID": 3,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 205
+  },
+  {
+   "bID": 3,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 145
+  },
+  {
+   "bID": 4,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 289
+  },
+  {
+   "bID": 4,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 279
+  },
+  {
+   "bID": 4,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 254
+  },
+  {
+   "bID": 5,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 217
+  },
+  {
+   "bID": 5,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 212
+  },
+  {
+   "bID": 5,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 138
+  },
+  {
+   "bID": 14,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 3026
+  },
+  {
+   "bID": 14,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 2833
+  },
+  {
+   "bID": 14,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 2622
+  },
+  {
+   "bID": 7,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 246
+  },
+  {
+   "bID": 7,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 210
+  },
+  {
+   "bID": 7,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 149
+  },
+  {
+   "bID": 8,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 800
+  },
+  {
+   "bID": 8,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 748
+  },
+  {
+   "bID": 8,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 360
+  },
+  {
+   "bID": 9,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 1080
+  },
+  {
+   "bID": 9,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 1056
+  },
+  {
+   "bID": 9,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 1040
+  },
+  {
+   "bID": 10,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 880
+  },
+  {
+   "bID": 10,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 773
+  },
+  {
+   "bID": 10,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 960
+  },
+  {
+   "bID": 11,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 200
+  },
+  {
+   "bID": 11,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 430
+  },
+  {
+   "bID": 11,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 80
+  },
+  {
+   "bID": 12,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 400
+  },
+  {
+   "bID": 12,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 430
+  },
+  {
+   "bID": 12,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 400
+  },
+  {
+   "bID": 14,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 3812
+  },
+  {
+   "bID": 14,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 3627
+  },
+  {
+   "bID": 14,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 3304
+  },
+  {
+   "bID": 1,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 454
+  },
+  {
+   "bID": 1,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 438
+  },
+  {
+   "bID": 1,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 353
+  },
+  {
+   "bID": 2,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 238
+  },
+  {
+   "bID": 2,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 329
+  },
+  {
+   "bID": 2,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 185
+  },
+  {
+   "bID": 3,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 346
+  },
+  {
+   "bID": 3,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 259
+  },
+  {
+   "bID": 3,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 180
+  },
+  {
+   "bID": 4,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 362
+  },
+  {
+   "bID": 4,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 356
+  },
+  {
+   "bID": 4,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 316
+  },
+  {
+   "bID": 5,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 282
+  },
+  {
+   "bID": 5,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 279
+  },
+  {
+   "bID": 5,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 178
+  },
+  {
+   "bID": 14,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 4804
+  },
+  {
+   "bID": 14,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 4642
+  },
+  {
+   "bID": 14,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 4163
+  },
+  {
+   "bID": 7,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 311
+  },
+  {
+   "bID": 7,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 266
+  },
+  {
+   "bID": 7,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 185
+  },
+  {
+   "bID": 8,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 1008
+  },
+  {
+   "bID": 8,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 957
+  },
+  {
+   "bID": 8,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 454
+  },
+  {
+   "bID": 9,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 1360
+  },
+  {
+   "bID": 9,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 1351
+  },
+  {
+   "bID": 9,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 1311
+  },
+  {
+   "bID": 10,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 1109
+  },
+  {
+   "bID": 10,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 986
+  },
+  {
+   "bID": 10,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 1210
+  },
+  {
+   "bID": 11,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 252
+  },
+  {
+   "bID": 11,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 548
+  },
+  {
+   "bID": 11,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 101
+  },
+  {
+   "bID": 12,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 504
+  },
+  {
+   "bID": 12,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 548
+  },
+  {
+   "bID": 14,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 6053
+  },
+  {
+   "bID": 14,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 5942
+  },
+  {
+   "bID": 14,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 5246
+  },
+  {
+   "bID": 14,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 7626
+  },
+  {
+   "bID": 14,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 7606
+  },
+  {
+   "bID": 14,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 6609
+  },
+  {
+   "bID": 12,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 504
+  },
+  {
+   "bID": 15,
+   "bLevel": 1,
+   "rID": 1,
+   "Price": 50
+  },
+  {
+   "bID": 15,
+   "bLevel": 1,
+   "rID": 2,
+   "Price": 60
+  },
+  {
+   "bID": 15,
+   "bLevel": 1,
+   "rID": 3,
+   "Price": 50
+  },
+  {
+   "bID": 1,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 572
+  },
+  {
+   "bID": 1,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 559
+  },
+  {
+   "bID": 1,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 445
+  },
+  {
+   "bID": 2,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 298
+  },
+  {
+   "bID": 2,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 419
+  },
+  {
+   "bID": 2,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 231
+  },
+  {
+   "bID": 3,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 440
+  },
+  {
+   "bID": 3,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 328
+  },
+  {
+   "bID": 3,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 224
+  },
+  {
+   "bID": 4,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 453
+  },
+  {
+   "bID": 4,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 454
+  },
+  {
+   "bID": 4,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 391
+  },
+  {
+   "bID": 5,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 367
+  },
+  {
+   "bID": 5,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 369
+  },
+  {
+   "bID": 5,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 230
+  },
+  {
+   "bID": 15,
+   "bLevel": 2,
+   "rID": 1,
+   "Price": 63
+  },
+  {
+   "bID": 15,
+   "bLevel": 2,
+   "rID": 2,
+   "Price": 75
+  },
+  {
+   "bID": 15,
+   "bLevel": 2,
+   "rID": 3,
+   "Price": 63
+  },
+  {
+   "bID": 7,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 393
+  },
+  {
+   "bID": 7,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 338
+  },
+  {
+   "bID": 7,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 231
+  },
+  {
+   "bID": 8,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 1271
+  },
+  {
+   "bID": 8,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 1225
+  },
+  {
+   "bID": 8,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 572
+  },
+  {
+   "bID": 9,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 1715
+  },
+  {
+   "bID": 9,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 1729
+  },
+  {
+   "bID": 9,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 1652
+  },
+  {
+   "bID": 10,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 1398
+  },
+  {
+   "bID": 10,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 1257
+  },
+  {
+   "bID": 10,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 1525
+  },
+  {
+   "bID": 11,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 318
+  },
+  {
+   "bID": 11,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 698
+  },
+  {
+   "bID": 11,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 127
+  },
+  {
+   "bID": 12,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 635
+  },
+  {
+   "bID": 12,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 698
+  },
+  {
+   "bID": 12,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 635
+  },
+  {
+   "bID": 15,
+   "bLevel": 3,
+   "rID": 1,
+   "Price": 78
+  },
+  {
+   "bID": 15,
+   "bLevel": 3,
+   "rID": 2,
+   "Price": 94
+  },
+  {
+   "bID": 15,
+   "bLevel": 3,
+   "rID": 3,
+   "Price": 78
+  },
+  {
+   "bID": 1,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 720
+  },
+  {
+   "bID": 1,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 712
+  },
+  {
+   "bID": 1,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 560
+  },
+  {
+   "bID": 2,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 373
+  },
+  {
+   "bID": 2,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 537
+  },
+  {
+   "bID": 2,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 287
+  },
+  {
+   "bID": 3,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 559
+  },
+  {
+   "bID": 3,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 415
+  },
+  {
+   "bID": 3,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 277
+  },
+  {
+   "bID": 4,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 567
+  },
+  {
+   "bID": 4,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 576
+  },
+  {
+   "bID": 4,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 485
+  },
+  {
+   "bID": 5,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 477
+  },
+  {
+   "bID": 5,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 487
+  },
+  {
+   "bID": 5,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 297
+  },
+  {
+   "bID": 15,
+   "bLevel": 4,
+   "rID": 1,
+   "Price": 98
+  },
+  {
+   "bID": 15,
+   "bLevel": 4,
+   "rID": 2,
+   "Price": 117
+  },
+  {
+   "bID": 15,
+   "bLevel": 4,
+   "rID": 3,
+   "Price": 98
+  },
+  {
+   "bID": 7,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 498
+  },
+  {
+   "bID": 7,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 430
+  },
+  {
+   "bID": 7,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 287
+  },
+  {
+   "bID": 8,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 1601
+  },
+  {
+   "bID": 8,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 1568
+  },
+  {
+   "bID": 8,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 720
+  },
+  {
+   "bID": 9,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 2161
+  },
+  {
+   "bID": 9,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 2214
+  },
+  {
+   "bID": 9,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 2081
+  },
+  {
+   "bID": 10,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 1761
+  },
+  {
+   "bID": 10,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 1603
+  },
+  {
+   "bID": 10,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 1921
+  },
+  {
+   "bID": 11,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 400
+  },
+  {
+   "bID": 11,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 890
+  },
+  {
+   "bID": 11,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 160
+  },
+  {
+   "bID": 12,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 800
+  },
+  {
+   "bID": 12,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 890
+  },
+  {
+   "bID": 12,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 800
+  },
+  {
+   "bID": 15,
+   "bLevel": 5,
+   "rID": 1,
+   "Price": 122
+  },
+  {
+   "bID": 15,
+   "bLevel": 5,
+   "rID": 2,
+   "Price": 146
+  },
+  {
+   "bID": 15,
+   "bLevel": 5,
+   "rID": 3,
+   "Price": 122
+  },
+  {
+   "bID": 1,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 908
+  },
+  {
+   "bID": 1,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 908
+  },
+  {
+   "bID": 1,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 706
+  },
+  {
+   "bID": 2,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 466
+  },
+  {
+   "bID": 2,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 681
+  },
+  {
+   "bID": 2,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 358
+  },
+  {
+   "bID": 3,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 709
+  },
+  {
+   "bID": 3,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 525
+  },
+  {
+   "bID": 3,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 344
+  },
+  {
+   "bID": 4,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 710
+  },
+  {
+   "bID": 4,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 738
+  },
+  {
+   "bID": 4,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 602
+  },
+  {
+   "bID": 5,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 620
+  },
+  {
+   "bID": 5,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 642
+  },
+  {
+   "bID": 5,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 383
+  },
+  {
+   "bID": 15,
+   "bLevel": 6,
+   "rID": 1,
+   "Price": 153
+  },
+  {
+   "bID": 15,
+   "bLevel": 6,
+   "rID": 2,
+   "Price": 183
+  },
+  {
+   "bID": 15,
+   "bLevel": 6,
+   "rID": 3,
+   "Price": 153
+  },
+  {
+   "bID": 7,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 630
+  },
+  {
+   "bID": 7,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 546
+  },
+  {
+   "bID": 7,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 358
+  },
+  {
+   "bID": 8,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 2017
+  },
+  {
+   "bID": 8,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 2007
+  },
+  {
+   "bID": 8,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 908
+  },
+  {
+   "bID": 9,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 2723
+  },
+  {
+   "bID": 9,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 2833
+  },
+  {
+   "bID": 9,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 2622
+  },
+  {
+   "bID": 10,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 2219
+  },
+  {
+   "bID": 10,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 2043
+  },
+  {
+   "bID": 10,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 2421
+  },
+  {
+   "bID": 11,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 504
+  },
+  {
+   "bID": 11,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 1135
+  },
+  {
+   "bID": 11,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 202
+  },
+  {
+   "bID": 12,
+   "bLevel": 11,
+   "rID": 1,
+   "Price": 1009
+  },
+  {
+   "bID": 12,
+   "bLevel": 11,
+   "rID": 2,
+   "Price": 1135
+  },
+  {
+   "bID": 12,
+   "bLevel": 11,
+   "rID": 3,
+   "Price": 1009
+  },
+  {
+   "bID": 15,
+   "bLevel": 7,
+   "rID": 1,
+   "Price": 191
+  },
+  {
+   "bID": 15,
+   "bLevel": 7,
+   "rID": 2,
+   "Price": 229
+  },
+  {
+   "bID": 15,
+   "bLevel": 7,
+   "rID": 3,
+   "Price": 191
+  },
+  {
+   "bID": 1,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 1144
+  },
+  {
+   "bID": 1,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 1158
+  },
+  {
+   "bID": 1,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 890
+  },
+  {
+   "bID": 2,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 582
+  },
+  {
+   "bID": 2,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 868
+  },
+  {
+   "bID": 2,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 446
+  },
+  {
+   "bID": 3,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 901
+  },
+  {
+   "bID": 3,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 664
+  },
+  {
+   "bID": 3,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 426
+  },
+  {
+   "bID": 4,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 889
+  },
+  {
+   "bID": 4,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 941
+  },
+  {
+   "bID": 4,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 746
+  },
+  {
+   "bID": 5,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 806
+  },
+  {
+   "bID": 5,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 848
+  },
+  {
+   "bID": 5,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 494
+  },
+  {
+   "bID": 15,
+   "bLevel": 8,
+   "rID": 1,
+   "Price": 238
+  },
+  {
+   "bID": 15,
+   "bLevel": 8,
+   "rID": 2,
+   "Price": 286
+  },
+  {
+   "bID": 15,
+   "bLevel": 8,
+   "rID": 3,
+   "Price": 238
+  },
+  {
+   "bID": 7,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 796
+  },
+  {
+   "bID": 7,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 693
+  },
+  {
+   "bID": 7,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 446
+  },
+  {
+   "bID": 8,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 2542
+  },
+  {
+   "bID": 8,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 2569
+  },
+  {
+   "bID": 8,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 1144
+  },
+  {
+   "bID": 9,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 3431
+  },
+  {
+   "bID": 9,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 3627
+  },
+  {
+   "bID": 9,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 3304
+  },
+  {
+   "bID": 10,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 2796
+  },
+  {
+   "bID": 10,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 2605
+  },
+  {
+   "bID": 10,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 3050
+  },
+  {
+   "bID": 11,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 635
+  },
+  {
+   "bID": 11,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 1447
+  },
+  {
+   "bID": 11,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 254
+  },
+  {
+   "bID": 12,
+   "bLevel": 12,
+   "rID": 1,
+   "Price": 1271
+  },
+  {
+   "bID": 12,
+   "bLevel": 12,
+   "rID": 2,
+   "Price": 1447
+  },
+  {
+   "bID": 12,
+   "bLevel": 12,
+   "rID": 3,
+   "Price": 1271
+  },
+  {
+   "bID": 15,
+   "bLevel": 9,
+   "rID": 1,
+   "Price": 298
+  },
+  {
+   "bID": 15,
+   "bLevel": 9,
+   "rID": 2,
+   "Price": 358
+  },
+  {
+   "bID": 15,
+   "bLevel": 9,
+   "rID": 3,
+   "Price": 298
+  },
+  {
+   "bID": 1,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 1441
+  },
+  {
+   "bID": 1,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 1476
+  },
+  {
+   "bID": 1,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 1121
+  },
+  {
+   "bID": 2,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 728
+  },
+  {
+   "bID": 2,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 1117
+  },
+  {
+   "bID": 2,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 555
+  },
+  {
+   "bID": 3,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 1144
+  },
+  {
+   "bID": 3,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 840
+  },
+  {
+   "bID": 3,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 529
+  },
+  {
+   "bID": 4,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 1113
+  },
+  {
+   "bID": 4,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 1200
+  },
+  {
+   "bID": 4,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 925
+  },
+  {
+   "bID": 5,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 1048
+  },
+  {
+   "bID": 5,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 1119
+  },
+  {
+   "bID": 5,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 637
+  },
+  {
+   "bID": 15,
+   "bLevel": 10,
+   "rID": 1,
+   "Price": 373
+  },
+  {
+   "bID": 15,
+   "bLevel": 10,
+   "rID": 2,
+   "Price": 447
+  },
+  {
+   "bID": 15,
+   "bLevel": 10,
+   "rID": 3,
+   "Price": 373
+  },
+  {
+   "bID": 7,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 1007
+  },
+  {
+   "bID": 7,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 880
+  },
+  {
+   "bID": 7,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 555
+  },
+  {
+   "bID": 8,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 3202
+  },
+  {
+   "bID": 8,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 3288
+  },
+  {
+   "bID": 8,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 1441
+  },
+  {
+   "bID": 9,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 4323
+  },
+  {
+   "bID": 9,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 4642
+  },
+  {
+   "bID": 9,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 4163
+  },
+  {
+   "bID": 10,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 3523
+  },
+  {
+   "bID": 10,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 3322
+  },
+  {
+   "bID": 10,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 3843
+  },
+  {
+   "bID": 11,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 801
+  },
+  {
+   "bID": 11,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 1846
+  },
+  {
+   "bID": 11,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 320
+  },
+  {
+   "bID": 12,
+   "bLevel": 13,
+   "rID": 1,
+   "Price": 1601
+  },
+  {
+   "bID": 12,
+   "bLevel": 13,
+   "rID": 2,
+   "Price": 1846
+  },
+  {
+   "bID": 12,
+   "bLevel": 13,
+   "rID": 3,
+   "Price": 1601
+  },
+  {
+   "bID": 1,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 1816
+  },
+  {
+   "bID": 1,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 1882
+  },
+  {
+   "bID": 1,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 1412
+  },
+  {
+   "bID": 2,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 909
+  },
+  {
+   "bID": 2,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 1412
+  },
+  {
+   "bID": 2,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 691
+  },
+  {
+   "bID": 3,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 1453
+  },
+  {
+   "bID": 3,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 1062
+  },
+  {
+   "bID": 3,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 655
+  },
+  {
+   "bID": 4,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 1393
+  },
+  {
+   "bID": 4,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 1529
+  },
+  {
+   "bID": 4,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 1147
+  },
+  {
+   "bID": 5,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 1363
+  },
+  {
+   "bID": 5,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 1477
+  },
+  {
+   "bID": 5,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 822
+  },
+  {
+   "bID": 7,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 1274
+  },
+  {
+   "bID": 7,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 1118
+  },
+  {
+   "bID": 7,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 691
+  },
+  {
+   "bID": 8,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 4035
+  },
+  {
+   "bID": 8,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 4209
+  },
+  {
+   "bID": 8,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 1816
+  },
+  {
+   "bID": 9,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 5447
+  },
+  {
+   "bID": 9,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 5942
+  },
+  {
+   "bID": 9,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 5246
+  },
+  {
+   "bID": 10,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 4439
+  },
+  {
+   "bID": 10,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 4236
+  },
+  {
+   "bID": 10,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 4842
+  },
+  {
+   "bID": 11,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 1009
+  },
+  {
+   "bID": 11,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 2353
+  },
+  {
+   "bID": 11,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 404
+  },
+  {
+   "bID": 12,
+   "bLevel": 14,
+   "rID": 1,
+   "Price": 2018
+  },
+  {
+   "bID": 12,
+   "bLevel": 14,
+   "rID": 2,
+   "Price": 2353
+  },
+  {
+   "bID": 12,
+   "bLevel": 14,
+   "rID": 3,
+   "Price": 2018
+  },
+  {
+   "bID": 1,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 2288
+  },
+  {
+   "bID": 1,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 2400
+  },
+  {
+   "bID": 1,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 1779
+  },
+  {
+   "bID": 2,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 1137
+  },
+  {
+   "bID": 2,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 1800
+  },
+  {
+   "bID": 2,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 860
+  },
+  {
+   "bID": 3,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 1846
+  },
+  {
+   "bID": 3,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 1343
+  },
+  {
+   "bID": 3,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 813
+  },
+  {
+   "bID": 4,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 1744
+  },
+  {
+   "bID": 4,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 1950
+  },
+  {
+   "bID": 4,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 1422
+  },
+  {
+   "bID": 5,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 1772
+  },
+  {
+   "bID": 5,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 1950
+  },
+  {
+   "bID": 5,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 1060
+  },
+  {
+   "bID": 7,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 1612
+  },
+  {
+   "bID": 7,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 1420
+  },
+  {
+   "bID": 7,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 860
+  },
+  {
+   "bID": 8,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 5084
+  },
+  {
+   "bID": 8,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 5388
+  },
+  {
+   "bID": 8,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 2388
+  },
+  {
+   "bID": 9,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 6864
+  },
+  {
+   "bID": 9,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 7606
+  },
+  {
+   "bID": 9,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 6609
+  },
+  {
+   "bID": 10,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 5593
+  },
+  {
+   "bID": 10,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 5400
+  },
+  {
+   "bID": 10,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 6101
+  },
+  {
+   "bID": 11,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 1271
+  },
+  {
+   "bID": 11,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 3000
+  },
+  {
+   "bID": 11,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 508
+  },
+  {
+   "bID": 12,
+   "bLevel": 15,
+   "rID": 1,
+   "Price": 2542
+  },
+  {
+   "bID": 12,
+   "bLevel": 15,
+   "rID": 2,
+   "Price": 3000
+  },
+  {
+   "bID": 12,
+   "bLevel": 15,
+   "rID": 3,
+   "Price": 2542
+  },
+  {
+   "bID": 1,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 2883
+  },
+  {
+   "bID": 1,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 3060
+  },
+  {
+   "bID": 1,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 2242
+  },
+  {
+   "bID": 2,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 1421
+  },
+  {
+   "bID": 2,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 2295
+  },
+  {
+   "bID": 2,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 1071
+  },
+  {
+   "bID": 3,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 2344
+  },
+  {
+   "bID": 3,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 1700
+  },
+  {
+   "bID": 3,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 1008
+  },
+  {
+   "bID": 4,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 2183
+  },
+  {
+   "bID": 4,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 2486
+  },
+  {
+   "bID": 4,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 1764
+  },
+  {
+   "bID": 5,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 2303
+  },
+  {
+   "bID": 5,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 2574
+  },
+  {
+   "bID": 5,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 1368
+  },
+  {
+   "bID": 7,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 2039
+  },
+  {
+   "bID": 7,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 1803
+  },
+  {
+   "bID": 7,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 1071
+  },
+  {
+   "bID": 8,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 6406
+  },
+  {
+   "bID": 8,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 6898
+  },
+  {
+   "bID": 8,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 2883
+  },
+  {
+   "bID": 9,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 8648
+  },
+  {
+   "bID": 9,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 9736
+  },
+  {
+   "bID": 9,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 8328
+  },
+  {
+   "bID": 10,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 7047
+  },
+  {
+   "bID": 10,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 6885
+  },
+  {
+   "bID": 10,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 7687
+  },
+  {
+   "bID": 11,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 1602
+  },
+  {
+   "bID": 11,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 3825
+  },
+  {
+   "bID": 11,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 641
+  },
+  {
+   "bID": 12,
+   "bLevel": 16,
+   "rID": 1,
+   "Price": 3203
+  },
+  {
+   "bID": 12,
+   "bLevel": 16,
+   "rID": 2,
+   "Price": 3825
+  },
+  {
+   "bID": 12,
+   "bLevel": 16,
+   "rID": 3,
+   "Price": 3203
+  },
+  {
+   "bID": 1,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 3632
+  },
+  {
+   "bID": 1,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 3902
+  },
+  {
+   "bID": 1,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 2825
+  },
+  {
+   "bID": 2,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 1776
+  },
+  {
+   "bID": 2,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 2926
+  },
+  {
+   "bID": 2,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 1333
+  },
+  {
+   "bID": 3,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 2977
+  },
+  {
+   "bID": 3,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 2150
+  },
+  {
+   "bID": 3,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 1250
+  },
+  {
+   "bID": 4,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 2734
+  },
+  {
+   "bID": 4,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 3170
+  },
+  {
+   "bID": 4,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 2187
+  },
+  {
+   "bID": 5,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 2994
+  },
+  {
+   "bID": 5,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 3098
+  },
+  {
+   "bID": 5,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 1764
+  },
+  {
+   "bID": 7,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 2580
+  },
+  {
+   "bID": 7,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 2290
+  },
+  {
+   "bID": 7,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 1333
+  },
+  {
+   "bID": 8,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 8072
+  },
+  {
+   "bID": 8,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 8827
+  },
+  {
+   "bID": 8,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 3632
+  },
+  {
+   "bID": 9,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 10897
+  },
+  {
+   "bID": 9,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 12462
+  },
+  {
+   "bID": 9,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 10493
+  },
+  {
+   "bID": 10,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 8879
+  },
+  {
+   "bID": 10,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 8779
+  },
+  {
+   "bID": 10,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 9686
+  },
+  {
+   "bID": 11,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 2018
+  },
+  {
+   "bID": 11,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 4877
+  },
+  {
+   "bID": 11,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 807
+  },
+  {
+   "bID": 12,
+   "bLevel": 17,
+   "rID": 1,
+   "Price": 4036
+  },
+  {
+   "bID": 12,
+   "bLevel": 17,
+   "rID": 2,
+   "Price": 4877
+  },
+  {
+   "bID": 12,
+   "bLevel": 17,
+   "rID": 3,
+   "Price": 4036
+  },
+  {
+   "bID": 1,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 4577
+  },
+  {
+   "bID": 1,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 4975
+  },
+  {
+   "bID": 1,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 3560
+  },
+  {
+   "bID": 2,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 2220
+  },
+  {
+   "bID": 2,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 3731
+  },
+  {
+   "bID": 2,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 1659
+  },
+  {
+   "bID": 3,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 3781
+  },
+  {
+   "bID": 3,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 2720
+  },
+  {
+   "bID": 3,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 1550
+  },
+  {
+   "bID": 4,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 3422
+  },
+  {
+   "bID": 4,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 4042
+  },
+  {
+   "bID": 4,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 2712
+  },
+  {
+   "bID": 5,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 3893
+  },
+  {
+   "bID": 5,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 4486
+  },
+  {
+   "bID": 5,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 2276
+  },
+  {
+   "bID": 7,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 3264
+  },
+  {
+   "bID": 7,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 2908
+  },
+  {
+   "bID": 7,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 1659
+  },
+  {
+   "bID": 8,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 10170
+  },
+  {
+   "bID": 8,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 11298
+  },
+  {
+   "bID": 8,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 4577
+  },
+  {
+   "bID": 9,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 13730
+  },
+  {
+   "bID": 9,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 15951
+  },
+  {
+   "bID": 9,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 13221
+  },
+  {
+   "bID": 10,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 11187
+  },
+  {
+   "bID": 10,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 11193
+  },
+  {
+   "bID": 10,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 12204
+  },
+  {
+   "bID": 11,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 2543
+  },
+  {
+   "bID": 11,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 6218
+  },
+  {
+   "bID": 11,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 1017
+  },
+  {
+   "bID": 12,
+   "bLevel": 18,
+   "rID": 1,
+   "Price": 5085
+  },
+  {
+   "bID": 12,
+   "bLevel": 18,
+   "rID": 2,
+   "Price": 6218
+  },
+  {
+   "bID": 12,
+   "bLevel": 18,
+   "rID": 3,
+   "Price": 5085
+  },
+  {
+   "bID": 1,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 5767
+  },
+  {
+   "bID": 1,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 6343
+  },
+  {
+   "bID": 1,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 4485
+  },
+  {
+   "bID": 2,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 2776
+  },
+  {
+   "bID": 2,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 4757
+  },
+  {
+   "bID": 2,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 2066
+  },
+  {
+   "bID": 3,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 4802
+  },
+  {
+   "bID": 3,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 3440
+  },
+  {
+   "bID": 3,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 1922
+  },
+  {
+   "bID": 4,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 4285
+  },
+  {
+   "bID": 4,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 5153
+  },
+  {
+   "bID": 4,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 3363
+  },
+  {
+   "bID": 5,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 5060
+  },
+  {
+   "bID": 5,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 5921
+  },
+  {
+   "bID": 5,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 2936
+  },
+  {
+   "bID": 7,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 4128
+  },
+  {
+   "bID": 7,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 3693
+  },
+  {
+   "bID": 7,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 2066
+  },
+  {
+   "bID": 8,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 12814
+  },
+  {
+   "bID": 8,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 14462
+  },
+  {
+   "bID": 8,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 5767
+  },
+  {
+   "bID": 9,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 17300
+  },
+  {
+   "bID": 9,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 20417
+  },
+  {
+   "bID": 9,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 16659
+  },
+  {
+   "bID": 10,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 14096
+  },
+  {
+   "bID": 10,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 14271
+  },
+  {
+   "bID": 10,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 15377
+  },
+  {
+   "bID": 11,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 3204
+  },
+  {
+   "bID": 11,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 7928
+  },
+  {
+   "bID": 11,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 1281
+  },
+  {
+   "bID": 12,
+   "bLevel": 19,
+   "rID": 1,
+   "Price": 6407
+  },
+  {
+   "bID": 12,
+   "bLevel": 19,
+   "rID": 2,
+   "Price": 7928
+  },
+  {
+   "bID": 12,
+   "bLevel": 19,
+   "rID": 3,
+   "Price": 6407
+  },
+  {
+   "bID": 1,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 7266
+  },
+  {
+   "bID": 1,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 8087
+  },
+  {
+   "bID": 1,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 5651
+  },
+  {
+   "bID": 2,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 3469
+  },
+  {
+   "bID": 2,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 6065
+  },
+  {
+   "bID": 2,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 2572
+  },
+  {
+   "bID": 3,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 6098
+  },
+  {
+   "bID": 3,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 4352
+  },
+  {
+   "bID": 3,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 2383
+  },
+  {
+   "bID": 4,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 5365
+  },
+  {
+   "bID": 4,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 6571
+  },
+  {
+   "bID": 4,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 4170
+  },
+  {
+   "bID": 5,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 6579
+  },
+  {
+   "bID": 5,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 7816
+  },
+  {
+   "bID": 5,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 3787
+  },
+  {
+   "bID": 7,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 5222
+  },
+  {
+   "bID": 7,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 4691
+  },
+  {
+   "bID": 7,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 2572
+  },
+  {
+   "bID": 8,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 16146
+  },
+  {
+   "bID": 8,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 18511
+  },
+  {
+   "bID": 8,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 7266
+  },
+  {
+   "bID": 9,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 21797
+  },
+  {
+   "bID": 9,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 26134
+  },
+  {
+   "bID": 9,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 20990
+  },
+  {
+   "bID": 10,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 17761
+  },
+  {
+   "bID": 10,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 18196
+  },
+  {
+   "bID": 10,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 19375
+  },
+  {
+   "bID": 11,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 4037
+  },
+  {
+   "bID": 11,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 10109
+  },
+  {
+   "bID": 11,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 1615
+  },
+  {
+   "bID": 12,
+   "bLevel": 20,
+   "rID": 1,
+   "Price": 8073
+  },
+  {
+   "bID": 12,
+   "bLevel": 20,
+   "rID": 2,
+   "Price": 10109
+  },
+  {
+   "bID": 12,
+   "bLevel": 20,
+   "rID": 3,
+   "Price": 8073
+  },
+  {
+   "bID": 1,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 9155
+  },
+  {
+   "bID": 1,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 10311
+  },
+  {
+   "bID": 1,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 7120
+  },
+  {
+   "bID": 2,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 4337
+  },
+  {
+   "bID": 2,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 7733
+  },
+  {
+   "bID": 2,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 3202
+  },
+  {
+   "bID": 3,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 7744
+  },
+  {
+   "bID": 3,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 5505
+  },
+  {
+   "bID": 3,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 2955
+  },
+  {
+   "bID": 4,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 6717
+  },
+  {
+   "bID": 4,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 8378
+  },
+  {
+   "bID": 4,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 5170
+  },
+  {
+   "bID": 5,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 8352
+  },
+  {
+   "bID": 5,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 10317
+  },
+  {
+   "bID": 5,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 4886
+  },
+  {
+   "bID": 7,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 6606
+  },
+  {
+   "bID": 7,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 5957
+  },
+  {
+   "bID": 7,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 3202
+  },
+  {
+   "bID": 8,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 20344
+  },
+  {
+   "bID": 8,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 23695
+  },
+  {
+   "bID": 8,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 9155
+  },
+  {
+   "bID": 12,
+   "bLevel": 21,
+   "rID": 1,
+   "Price": 10172
+  },
+  {
+   "bID": 12,
+   "bLevel": 21,
+   "rID": 2,
+   "Price": 12889
+  },
+  {
+   "bID": 12,
+   "bLevel": 21,
+   "rID": 3,
+   "Price": 10172
+  },
+  {
+   "bID": 1,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 11535
+  },
+  {
+   "bID": 1,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 13146
+  },
+  {
+   "bID": 1,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 8972
+  },
+  {
+   "bID": 2,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 5421
+  },
+  {
+   "bID": 2,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 9860
+  },
+  {
+   "bID": 2,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 3987
+  },
+  {
+   "bID": 3,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 9839
+  },
+  {
+   "bID": 3,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 6969
+  },
+  {
+   "bID": 3,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 3664
+  },
+  {
+   "bID": 4,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 8409
+  },
+  {
+   "bID": 4,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 10681
+  },
+  {
+   "bID": 4,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 6411
+  },
+  {
+   "bID": 5,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 11118
+  },
+  {
+   "bID": 5,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 13618
+  },
+  {
+   "bID": 5,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 6302
+  },
+  {
+   "bID": 7,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 8357
+  },
+  {
+   "bID": 7,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 7566
+  },
+  {
+   "bID": 7,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 3987
+  },
+  {
+   "bID": 8,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 25634
+  },
+  {
+   "bID": 8,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 30329
+  },
+  {
+   "bID": 8,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 11535
+  },
+  {
+   "bID": 12,
+   "bLevel": 22,
+   "rID": 1,
+   "Price": 12817
+  },
+  {
+   "bID": 12,
+   "bLevel": 22,
+   "rID": 2,
+   "Price": 16433
+  },
+  {
+   "bID": 12,
+   "bLevel": 22,
+   "rID": 3,
+   "Price": 12817
+  },
+  {
+   "bID": 1,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 14534
+  },
+  {
+   "bID": 1,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 16762
+  },
+  {
+   "bID": 1,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 11304
+  },
+  {
+   "bID": 2,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 6776
+  },
+  {
+   "bID": 2,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 12541
+  },
+  {
+   "bID": 2,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 4963
+  },
+  {
+   "bID": 3,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 12491
+  },
+  {
+   "bID": 3,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 8810
+  },
+  {
+   "bID": 3,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 4543
+  },
+  {
+   "bID": 4,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 10528
+  },
+  {
+   "bID": 4,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 13619
+  },
+  {
+   "bID": 4,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 7950
+  },
+  {
+   "bID": 5,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 14443
+  },
+  {
+   "bID": 5,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 17976
+  },
+  {
+   "bID": 5,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 8130
+  },
+  {
+   "bID": 7,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 10572
+  },
+  {
+   "bID": 7,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 9608
+  },
+  {
+   "bID": 7,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 4963
+  },
+  {
+   "bID": 8,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 32298
+  },
+  {
+   "bID": 8,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 38821
+  },
+  {
+   "bID": 8,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 14534
+  },
+  {
+   "bID": 12,
+   "bLevel": 23,
+   "rID": 1,
+   "Price": 16149
+  },
+  {
+   "bID": 12,
+   "bLevel": 23,
+   "rID": 2,
+   "Price": 20952
+  },
+  {
+   "bID": 12,
+   "bLevel": 23,
+   "rID": 3,
+   "Price": 16149
+  },
+  {
+   "bID": 1,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 18313
+  },
+  {
+   "bID": 1,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 21371
+  },
+  {
+   "bID": 1,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 14244
+  },
+  {
+   "bID": 2,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 8470
+  },
+  {
+   "bID": 2,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 16028
+  },
+  {
+   "bID": 2,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 6180
+  },
+  {
+   "bID": 3,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 15863
+  },
+  {
+   "bID": 3,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 11144
+  },
+  {
+   "bID": 3,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 5633
+  },
+  {
+   "bID": 4,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 13181
+  },
+  {
+   "bID": 4,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 17364
+  },
+  {
+   "bID": 4,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 9858
+  },
+  {
+   "bID": 5,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 18789
+  },
+  {
+   "bID": 5,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 23728
+  },
+  {
+   "bID": 5,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 10488
+  },
+  {
+   "bID": 7,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 13373
+  },
+  {
+   "bID": 7,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 12203
+  },
+  {
+   "bID": 7,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 6180
+  },
+  {
+   "bID": 8,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 40696
+  },
+  {
+   "bID": 8,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 49691
+  },
+  {
+   "bID": 8,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 18313
+  },
+  {
+   "bID": 12,
+   "bLevel": 24,
+   "rID": 1,
+   "Price": 20348
+  },
+  {
+   "bID": 12,
+   "bLevel": 24,
+   "rID": 2,
+   "Price": 26714
+  },
+  {
+   "bID": 12,
+   "bLevel": 24,
+   "rID": 3,
+   "Price": 20348
+  },
+  {
+   "bID": 1,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 23075
+  },
+  {
+   "bID": 1,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 27248
+  },
+  {
+   "bID": 1,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 17947
+  },
+  {
+   "bID": 2,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 10588
+  },
+  {
+   "bID": 2,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 20436
+  },
+  {
+   "bID": 2,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 7694
+  },
+  {
+   "bID": 3,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 20147
+  },
+  {
+   "bID": 3,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 14098
+  },
+  {
+   "bID": 3,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 6985
+  },
+  {
+   "bID": 4,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 16503
+  },
+  {
+   "bID": 4,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 22139
+  },
+  {
+   "bID": 4,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 12224
+  },
+  {
+   "bID": 5,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 24426
+  },
+  {
+   "bID": 5,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 31321
+  },
+  {
+   "bID": 5,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 13529
+  },
+  {
+   "bID": 7,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 16917
+  },
+  {
+   "bID": 7,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 15497
+  },
+  {
+   "bID": 7,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 7694
+  },
+  {
+   "bID": 8,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 51277
+  },
+  {
+   "bID": 8,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 63605
+  },
+  {
+   "bID": 8,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 23075
+  },
+  {
+   "bID": 12,
+   "bLevel": 25,
+   "rID": 1,
+   "Price": 25639
+  },
+  {
+   "bID": 12,
+   "bLevel": 25,
+   "rID": 2,
+   "Price": 34060
+  },
+  {
+   "bID": 12,
+   "bLevel": 25,
+   "rID": 3,
+   "Price": 25639
+  },
+  {
+   "bID": 1,
+   "bLevel": 26,
+   "rID": 1,
+   "Price": 29074
+  },
+  {
+   "bID": 1,
+   "bLevel": 26,
+   "rID": 2,
+   "Price": 34741
+  },
+  {
+   "bID": 1,
+   "bLevel": 26,
+   "rID": 3,
+   "Price": 22613
+  },
+  {
+   "bID": 2,
+   "bLevel": 26,
+   "rID": 1,
+   "Price": 13235
+  },
+  {
+   "bID": 2,
+   "bLevel": 26,
+   "rID": 2,
+   "Price": 26056
+  },
+  {
+   "bID": 2,
+   "bLevel": 26,
+   "rID": 3,
+   "Price": 9578
+  },
+  {
+   "bID": 3,
+   "bLevel": 26,
+   "rID": 1,
+   "Price": 25586
+  },
+  {
+   "bID": 3,
+   "bLevel": 26,
+   "rID": 2,
+   "Price": 17833
+  },
+  {
+   "bID": 3,
+   "bLevel": 26,
+   "rID": 3,
+   "Price": 8662
+  },
+  {
+   "bID": 4,
+   "bLevel": 26,
+   "rID": 1,
+   "Price": 20662
+  },
+  {
+   "bID": 4,
+   "bLevel": 26,
+   "rID": 2,
+   "Price": 28227
+  },
+  {
+   "bID": 4,
+   "bLevel": 26,
+   "rID": 3,
+   "Price": 15158
+  },
+  {
+   "bID": 5,
+   "bLevel": 26,
+   "rID": 1,
+   "Price": 31754
+  },
+  {
+   "bID": 5,
+   "bLevel": 26,
+   "rID": 2,
+   "Price": 41344
+  },
+  {
+   "bID": 5,
+   "bLevel": 26,
+   "rID": 3,
+   "Price": 17453
+  },
+  {
+   "bID": 7,
+   "bLevel": 26,
+   "rID": 1,
+   "Price": 21400
+  },
+  {
+   "bID": 7,
+   "bLevel": 26,
+   "rID": 2,
+   "Price": 19682
+  },
+  {
+   "bID": 7,
+   "bLevel": 26,
+   "rID": 3,
+   "Price": 9578
+  },
+  {
+   "bID": 1,
+   "bLevel": 27,
+   "rID": 1,
+   "Price": 36633
+  },
+  {
+   "bID": 1,
+   "bLevel": 27,
+   "rID": 2,
+   "Price": 44295
+  },
+  {
+   "bID": 1,
+   "bLevel": 27,
+   "rID": 3,
+   "Price": 28493
+  },
+  {
+   "bID": 2,
+   "bLevel": 27,
+   "rID": 1,
+   "Price": 16544
+  },
+  {
+   "bID": 2,
+   "bLevel": 27,
+   "rID": 2,
+   "Price": 33225
+  },
+  {
+   "bID": 2,
+   "bLevel": 27,
+   "rID": 3,
+   "Price": 11925
+  },
+  {
+   "bID": 3,
+   "bLevel": 27,
+   "rID": 1,
+   "Price": 32495
+  },
+  {
+   "bID": 3,
+   "bLevel": 27,
+   "rID": 2,
+   "Price": 22559
+  },
+  {
+   "bID": 3,
+   "bLevel": 27,
+   "rID": 3,
+   "Price": 10740
+  },
+  {
+   "bID": 4,
+   "bLevel": 27,
+   "rID": 1,
+   "Price": 25869
+  },
+  {
+   "bID": 4,
+   "bLevel": 27,
+   "rID": 2,
+   "Price": 35990
+  },
+  {
+   "bID": 4,
+   "bLevel": 27,
+   "rID": 3,
+   "Price": 18796
+  },
+  {
+   "bID": 5,
+   "bLevel": 27,
+   "rID": 1,
+   "Price": 41280
+  },
+  {
+   "bID": 5,
+   "bLevel": 27,
+   "rID": 2,
+   "Price": 54574
+  },
+  {
+   "bID": 5,
+   "bLevel": 27,
+   "rID": 3,
+   "Price": 22514
+  },
+  {
+   "bID": 7,
+   "bLevel": 27,
+   "rID": 1,
+   "Price": 27071
+  },
+  {
+   "bID": 7,
+   "bLevel": 27,
+   "rID": 2,
+   "Price": 24996
+  },
+  {
+   "bID": 7,
+   "bLevel": 27,
+   "rID": 3,
+   "Price": 11925
+  },
+  {
+   "bID": 1,
+   "bLevel": 28,
+   "rID": 1,
+   "Price": 46158
+  },
+  {
+   "bID": 1,
+   "bLevel": 28,
+   "rID": 2,
+   "Price": 56476
+  },
+  {
+   "bID": 1,
+   "bLevel": 28,
+   "rID": 3,
+   "Price": 35901
+  },
+  {
+   "bID": 2,
+   "bLevel": 28,
+   "rID": 1,
+   "Price": 20680
+  },
+  {
+   "bID": 2,
+   "bLevel": 28,
+   "rID": 2,
+   "Price": 42357
+  },
+  {
+   "bID": 2,
+   "bLevel": 28,
+   "rID": 3,
+   "Price": 14847
+  },
+  {
+   "bID": 3,
+   "bLevel": 28,
+   "rID": 1,
+   "Price": 41268
+  },
+  {
+   "bID": 3,
+   "bLevel": 28,
+   "rID": 2,
+   "Price": 28537
+  },
+  {
+   "bID": 3,
+   "bLevel": 28,
+   "rID": 3,
+   "Price": 13318
+  },
+  {
+   "bID": 4,
+   "bLevel": 28,
+   "rID": 1,
+   "Price": 32338
+  },
+  {
+   "bID": 4,
+   "bLevel": 28,
+   "rID": 2,
+   "Price": 45887
+  },
+  {
+   "bID": 4,
+   "bLevel": 28,
+   "rID": 3,
+   "Price": 23307
+  },
+  {
+   "bID": 5,
+   "bLevel": 28,
+   "rID": 1,
+   "Price": 53664
+  },
+  {
+   "bID": 5,
+   "bLevel": 28,
+   "rID": 2,
+   "Price": 72037
+  },
+  {
+   "bID": 5,
+   "bLevel": 28,
+   "rID": 3,
+   "Price": 29043
+  },
+  {
+   "bID": 7,
+   "bLevel": 28,
+   "rID": 1,
+   "Price": 34245
+  },
+  {
+   "bID": 7,
+   "bLevel": 28,
+   "rID": 2,
+   "Price": 31745
+  },
+  {
+   "bID": 7,
+   "bLevel": 28,
+   "rID": 3,
+   "Price": 14845
+  },
+  {
+   "bID": 1,
+   "bLevel": 29,
+   "rID": 1,
+   "Price": 58159
+  },
+  {
+   "bID": 1,
+   "bLevel": 29,
+   "rID": 2,
+   "Price": 72007
+  },
+  {
+   "bID": 1,
+   "bLevel": 29,
+   "rID": 3,
+   "Price": 45235
+  },
+  {
+   "bID": 2,
+   "bLevel": 29,
+   "rID": 1,
+   "Price": 25849
+  },
+  {
+   "bID": 2,
+   "bLevel": 29,
+   "rID": 2,
+   "Price": 54005
+  },
+  {
+   "bID": 2,
+   "bLevel": 29,
+   "rID": 3,
+   "Price": 18484
+  },
+  {
+   "bID": 3,
+   "bLevel": 29,
+   "rID": 1,
+   "Price": 52410
+  },
+  {
+   "bID": 3,
+   "bLevel": 29,
+   "rID": 2,
+   "Price": 36100
+  },
+  {
+   "bID": 3,
+   "bLevel": 29,
+   "rID": 3,
+   "Price": 16515
+  },
+  {
+   "bID": 4,
+   "bLevel": 29,
+   "rID": 1,
+   "Price": 40549
+  },
+  {
+   "bID": 4,
+   "bLevel": 29,
+   "rID": 2,
+   "Price": 58509
+  },
+  {
+   "bID": 4,
+   "bLevel": 29,
+   "rID": 3,
+   "Price": 28909
+  },
+  {
+   "bID": 5,
+   "bLevel": 29,
+   "rID": 1,
+   "Price": 69763
+  },
+  {
+   "bID": 5,
+   "bLevel": 29,
+   "rID": 2,
+   "Price": 95089
+  },
+  {
+   "bID": 5,
+   "bLevel": 29,
+   "rID": 3,
+   "Price": 37466
+  },
+  {
+   "bID": 7,
+   "bLevel": 29,
+   "rID": 1,
+   "Price": 43320
+  },
+  {
+   "bID": 7,
+   "bLevel": 29,
+   "rID": 2,
+   "Price": 40316
+  },
+  {
+   "bID": 7,
+   "bLevel": 29,
+   "rID": 3,
+   "Price": 18484
+  },
+  {
+   "bID": 1,
+   "bLevel": 30,
+   "rID": 1,
+   "Price": 73280
+  },
+  {
+   "bID": 1,
+   "bLevel": 30,
+   "rID": 2,
+   "Price": 91809
+  },
+  {
+   "bID": 1,
+   "bLevel": 30,
+   "rID": 3,
+   "Price": 56996
+  },
+  {
+   "bID": 2,
+   "bLevel": 30,
+   "rID": 1,
+   "Price": 32312
+  },
+  {
+   "bID": 2,
+   "bLevel": 30,
+   "rID": 2,
+   "Price": 68857
+  },
+  {
+   "bID": 2,
+   "bLevel": 30,
+   "rID": 3,
+   "Price": 23013
+  },
+  {
+   "bID": 3,
+   "bLevel": 30,
+   "rID": 1,
+   "Price": 66561
+  },
+  {
+   "bID": 3,
+   "bLevel": 30,
+   "rID": 2,
+   "Price": 45666
+  },
+  {
+   "bID": 3,
+   "bLevel": 30,
+   "rID": 3,
+   "Price": 20478
+  },
+  {
+   "bID": 4,
+   "bLevel": 30,
+   "rID": 1,
+   "Price": 50768
+  },
+  {
+   "bID": 4,
+   "bLevel": 30,
+   "rID": 2,
+   "Price": 74595
+  },
+  {
+   "bID": 4,
+   "bLevel": 30,
+   "rID": 3,
+   "Price": 35837
+  },
+  {
+   "bID": 5,
+   "bLevel": 30,
+   "rID": 1,
+   "Price": 90692
+  },
+  {
+   "bID": 5,
+   "bLevel": 30,
+   "rID": 2,
+   "Price": 125517
+  },
+  {
+   "bID": 5,
+   "bLevel": 30,
+   "rID": 3,
+   "Price": 48331
+  },
+  {
+   "bID": 7,
+   "bLevel": 30,
+   "rID": 1,
+   "Price": 54799
+  },
+  {
+   "bID": 7,
+   "bLevel": 30,
+   "rID": 2,
+   "Price": 51201
+  },
+  {
+   "bID": 7,
+   "bLevel": 30,
+   "rID": 3,
+   "Price": 23013
+  }
+ ],
+ "BuildingRequirement": [
+  {
+   "bID": 14,
+   "RequireID": 1,
+   "RequireLevel": 10
+  },
+  {
+   "bID": 14,
+   "RequireID": 10,
+   "RequireLevel": 10
+  },
+  {
+   "bID": 8,
+   "RequireID": 1,
+   "RequireLevel": 3
+  },
+  {
+   "bID": 9,
+   "RequireID": 1,
+   "RequireLevel": 10
+  },
+  {
+   "bID": 9,
+   "RequireID": 8,
+   "RequireLevel": 5
+  },
+  {
+   "bID": 9,
+   "RequireID": 10,
+   "RequireLevel": 5
+  },
+  {
+   "bID": 10,
+   "RequireID": 1,
+   "RequireLevel": 5
+  },
+  {
+   "bID": 10,
+   "RequireID": 8,
+   "RequireLevel": 1
+  },
+  {
+   "bID": 11,
+   "RequireID": 8,
+   "RequireLevel": 1
+  },
+  {
+   "bID": 12,
+   "RequireID": 1,
+   "RequireLevel": 3
+  },
+  {
+   "bID": 12,
+   "RequireID": 7,
+   "RequireLevel": 2
+  },
+  {
+   "bID": 13,
+   "RequireID": 1,
+   "RequireLevel": 20
+  },
+  {
+   "bID": 13,
+   "RequireID": 10,
+   "RequireLevel": 20
+  },
+  {
+   "bID": 13,
+   "RequireID": 12,
+   "RequireLevel": 10
+  }
+ ],
+ "Buildings": [
+  {
+   "bID": 1,
+   "bName": "Ana Bina",
+   "StartingLevel": 1
+  },
+  {
+   "bID": 2,
+   "bName": "Oduncu",
+   "StartingLevel": 1
+  },
+  {
+   "bID": 3,
+   "bName": "Kil Ocağı",
+   "StartingLevel": 1
+  },
+  {
+   "bID": 4,
+   "bName": "Demir Madeni",
+   "StartingLevel": 1
+  },
+  {
+   "bID": 5,
+   "bName": "Çiftlik",
+   "StartingLevel": 1
+  },
+  {
+   "bID": 6,
+   "bName": "Komuta Merkezi",
+   "StartingLevel": 1
+  },
+  {
+   "bID": 7,
+   "bName": "Hammadde Deposu",
+   "StartingLevel": 1
+  },
+  {
+   "bID": 8,
+   "bName": "Kışla",
+   "StartingLevel": 0
+  },
+  {
+   "bID": 9,
+   "bName": "Ahır",
+   "StartingLevel": 0
+  },
+  {
+   "bID": 10,
+   "bName": "Demirci",
+   "StartingLevel": 0
+  },
+  {
+   "bID": 11,
+   "bName": "Sur",
+   "StartingLevel": 0
+  },
+  {
+   "bID": 12,
+   "bName": "Pazar",
+   "StartingLevel": 0
+  },
+  {
+   "bID": 13,
+   "bName": "Saray",
+   "StartingLevel": 0
+  },
+  {
+   "bID": 14,
+   "bName": "Atölye",
+   "StartingLevel": 0
+  },
+  {
+   "bID": 15,
+   "bName": "Gizli Depo",
+   "StartingLevel": 0
+  }
+ ],
+ "BuildTime": [
+  {
+   "bID": 1,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 1,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 1,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 1,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 1,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 1,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 1,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 1,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 1,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 1,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 1,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 1,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 1,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 1,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 1,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 1,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 1,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 1,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 1,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 1,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 1,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 1,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 1,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 1,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 1,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 1,
+   "bLevel": 26,
+   "time": 12600
+  },
+  {
+   "bID": 1,
+   "bLevel": 27,
+   "time": 14400
+  },
+  {
+   "bID": 1,
+   "bLevel": 28,
+   "time": 18000
+  },
+  {
+   "bID": 1,
+   "bLevel": 29,
+   "time": 23400
+  },
+  {
+   "bID": 1,
+   "bLevel": 30,
+   "time": 32400
+  },
+  {
+   "bID": 2,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 2,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 2,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 2,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 2,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 2,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 2,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 2,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 2,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 2,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 2,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 2,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 2,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 2,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 2,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 2,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 2,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 2,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 2,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 2,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 2,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 2,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 2,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 2,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 2,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 2,
+   "bLevel": 26,
+   "time": 12600
+  },
+  {
+   "bID": 2,
+   "bLevel": 27,
+   "time": 14400
+  },
+  {
+   "bID": 2,
+   "bLevel": 28,
+   "time": 18000
+  },
+  {
+   "bID": 2,
+   "bLevel": 29,
+   "time": 23400
+  },
+  {
+   "bID": 2,
+   "bLevel": 30,
+   "time": 32400
+  },
+  {
+   "bID": 3,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 3,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 3,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 3,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 3,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 3,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 3,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 3,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 3,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 3,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 3,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 3,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 3,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 3,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 3,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 3,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 3,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 3,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 3,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 3,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 3,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 3,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 3,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 3,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 3,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 3,
+   "bLevel": 26,
+   "time": 12600
+  },
+  {
+   "bID": 3,
+   "bLevel": 27,
+   "time": 14400
+  },
+  {
+   "bID": 3,
+   "bLevel": 28,
+   "time": 18000
+  },
+  {
+   "bID": 3,
+   "bLevel": 29,
+   "time": 23400
+  },
+  {
+   "bID": 3,
+   "bLevel": 30,
+   "time": 32400
+  },
+  {
+   "bID": 4,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 4,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 4,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 4,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 4,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 4,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 4,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 4,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 4,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 4,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 4,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 4,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 4,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 4,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 4,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 4,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 4,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 4,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 4,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 4,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 4,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 4,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 4,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 4,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 4,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 4,
+   "bLevel": 26,
+   "time": 12600
+  },
+  {
+   "bID": 4,
+   "bLevel": 27,
+   "time": 14400
+  },
+  {
+   "bID": 4,
+   "bLevel": 28,
+   "time": 18000
+  },
+  {
+   "bID": 4,
+   "bLevel": 29,
+   "time": 23400
+  },
+  {
+   "bID": 4,
+   "bLevel": 30,
+   "time": 32400
+  },
+  {
+   "bID": 5,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 5,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 5,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 5,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 5,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 5,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 5,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 5,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 5,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 5,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 5,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 5,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 5,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 5,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 5,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 5,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 5,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 5,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 5,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 5,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 5,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 5,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 5,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 5,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 5,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 5,
+   "bLevel": 26,
+   "time": 12600
+  },
+  {
+   "bID": 5,
+   "bLevel": 27,
+   "time": 14400
+  },
+  {
+   "bID": 5,
+   "bLevel": 28,
+   "time": 18000
+  },
+  {
+   "bID": 5,
+   "bLevel": 29,
+   "time": 23400
+  },
+  {
+   "bID": 5,
+   "bLevel": 30,
+   "time": 32400
+  },
+  {
+   "bID": 6,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 7,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 7,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 7,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 7,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 7,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 7,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 7,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 7,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 7,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 7,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 7,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 7,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 7,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 7,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 7,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 7,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 7,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 7,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 7,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 7,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 7,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 7,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 7,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 7,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 7,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 7,
+   "bLevel": 26,
+   "time": 12600
+  },
+  {
+   "bID": 7,
+   "bLevel": 27,
+   "time": 14400
+  },
+  {
+   "bID": 7,
+   "bLevel": 28,
+   "time": 18000
+  },
+  {
+   "bID": 7,
+   "bLevel": 29,
+   "time": 23400
+  },
+  {
+   "bID": 7,
+   "bLevel": 30,
+   "time": 32400
+  },
+  {
+   "bID": 8,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 8,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 8,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 8,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 8,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 8,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 8,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 8,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 8,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 8,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 8,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 8,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 8,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 8,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 8,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 8,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 8,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 8,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 8,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 8,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 8,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 8,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 8,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 8,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 8,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 9,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 9,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 9,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 9,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 9,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 9,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 9,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 9,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 9,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 9,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 9,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 9,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 9,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 9,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 9,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 9,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 9,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 9,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 9,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 9,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 10,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 10,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 10,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 10,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 10,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 10,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 10,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 10,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 10,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 10,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 10,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 10,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 10,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 10,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 10,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 10,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 10,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 10,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 10,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 10,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 11,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 11,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 11,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 11,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 11,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 11,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 11,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 11,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 11,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 11,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 11,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 11,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 11,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 11,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 11,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 11,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 11,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 11,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 11,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 11,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 12,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 12,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 12,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 12,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 12,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 12,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 12,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 12,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 12,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 12,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 12,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 12,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 12,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 12,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 12,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 12,
+   "bLevel": 16,
+   "time": 1980
+  },
+  {
+   "bID": 12,
+   "bLevel": 17,
+   "time": 2400
+  },
+  {
+   "bID": 12,
+   "bLevel": 18,
+   "time": 3000
+  },
+  {
+   "bID": 12,
+   "bLevel": 19,
+   "time": 3900
+  },
+  {
+   "bID": 12,
+   "bLevel": 20,
+   "time": 5100
+  },
+  {
+   "bID": 12,
+   "bLevel": 21,
+   "time": 6420
+  },
+  {
+   "bID": 12,
+   "bLevel": 22,
+   "time": 7200
+  },
+  {
+   "bID": 12,
+   "bLevel": 23,
+   "time": 8280
+  },
+  {
+   "bID": 12,
+   "bLevel": 24,
+   "time": 9540
+  },
+  {
+   "bID": 12,
+   "bLevel": 25,
+   "time": 10800
+  },
+  {
+   "bID": 13,
+   "bLevel": 1,
+   "time": 28800
+  },
+  {
+   "bID": 14,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 14,
+   "bLevel": 2,
+   "time": 40
+  },
+  {
+   "bID": 14,
+   "bLevel": 3,
+   "time": 60
+  },
+  {
+   "bID": 14,
+   "bLevel": 4,
+   "time": 70
+  },
+  {
+   "bID": 14,
+   "bLevel": 5,
+   "time": 85
+  },
+  {
+   "bID": 14,
+   "bLevel": 6,
+   "time": 100
+  },
+  {
+   "bID": 14,
+   "bLevel": 7,
+   "time": 140
+  },
+  {
+   "bID": 14,
+   "bLevel": 8,
+   "time": 280
+  },
+  {
+   "bID": 14,
+   "bLevel": 9,
+   "time": 410
+  },
+  {
+   "bID": 14,
+   "bLevel": 10,
+   "time": 530
+  },
+  {
+   "bID": 14,
+   "bLevel": 11,
+   "time": 680
+  },
+  {
+   "bID": 14,
+   "bLevel": 12,
+   "time": 850
+  },
+  {
+   "bID": 14,
+   "bLevel": 13,
+   "time": 1020
+  },
+  {
+   "bID": 14,
+   "bLevel": 14,
+   "time": 1320
+  },
+  {
+   "bID": 14,
+   "bLevel": 15,
+   "time": 1620
+  },
+  {
+   "bID": 15,
+   "bLevel": 1,
+   "time": 20
+  },
+  {
+   "bID": 15,
+   "bLevel": 2,
+   "time": 100
+  },
+  {
+   "bID": 15,
+   "bLevel": 3,
+   "time": 120
+  },
+  {
+   "bID": 15,
+   "bLevel": 4,
+   "time": 310
+  },
+  {
+   "bID": 15,
+   "bLevel": 5,
+   "time": 565
+  },
+  {
+   "bID": 15,
+   "bLevel": 6,
+   "time": 760
+  },
+  {
+   "bID": 15,
+   "bLevel": 7,
+   "time": 920
+  },
+  {
+   "bID": 15,
+   "bLevel": 8,
+   "time": 1120
+  },
+  {
+   "bID": 15,
+   "bLevel": 9,
+   "time": 1430
+  },
+  {
+   "bID": 15,
+   "bLevel": 10,
+   "time": 1730
+  }
+ ],
+ "HiddenResources": [
+  {
+   "bLevel": 1,
+   "hiddenResources": 150
+  },
+  {
+   "bLevel": 2,
+   "hiddenResources": 380
+  },
+  {
+   "bLevel": 3,
+   "hiddenResources": 525
+  },
+  {
+   "bLevel": 4,
+   "hiddenResources": 712
+  },
+  {
+   "bLevel": 5,
+   "hiddenResources": 922
+  },
+  {
+   "bLevel": 6,
+   "hiddenResources": 1268
+  },
+  {
+   "bLevel": 7,
+   "hiddenResources": 1648
+  },
+  {
+   "bLevel": 8,
+   "hiddenResources": 2250
+  },
+  {
+   "bLevel": 9,
+   "hiddenResources": 3000
+  },
+  {
+   "bLevel": 10,
+   "hiddenResources": 4000
+  }
+ ],
+ "MarketMerchants": [
+  {
+   "bLevel": 0,
+   "Merchants": 0
+  },
+  {
+   "bLevel": 1,
+   "Merchants": 1
+  },
+  {
+   "bLevel": 2,
+   "Merchants": 2
+  },
+  {
+   "bLevel": 3,
+   "Merchants": 3
+  },
+  {
+   "bLevel": 4,
+   "Merchants": 4
+  },
+  {
+   "bLevel": 5,
+   "Merchants": 5
+  },
+  {
+   "bLevel": 6,
+   "Merchants": 6
+  },
+  {
+   "bLevel": 7,
+   "Merchants": 7
+  },
+  {
+   "bLevel": 8,
+   "Merchants": 8
+  },
+  {
+   "bLevel": 9,
+   "Merchants": 9
+  },
+  {
+   "bLevel": 10,
+   "Merchants": 10
+  },
+  {
+   "bLevel": 11,
+   "Merchants": 11
+  },
+  {
+   "bLevel": 12,
+   "Merchants": 14
+  },
+  {
+   "bLevel": 13,
+   "Merchants": 19
+  },
+  {
+   "bLevel": 14,
+   "Merchants": 26
+  },
+  {
+   "bLevel": 15,
+   "Merchants": 35
+  },
+  {
+   "bLevel": 16,
+   "Merchants": 46
+  },
+  {
+   "bLevel": 17,
+   "Merchants": 59
+  },
+  {
+   "bLevel": 18,
+   "Merchants": 74
+  },
+  {
+   "bLevel": 19,
+   "Merchants": 91
+  },
+  {
+   "bLevel": 20,
+   "Merchants": 110
+  },
+  {
+   "bLevel": 21,
+   "Merchants": 131
+  },
+  {
+   "bLevel": 22,
+   "Merchants": 154
+  },
+  {
+   "bLevel": 23,
+   "Merchants": 179
+  },
+  {
+   "bLevel": 24,
+   "Merchants": 206
+  },
+  {
+   "bLevel": 25,
+   "Merchants": 235
+  }
+ ],
+ "Population": [
+  {
+   "bLevel": 1,
+   "Population": 200
+  },
+  {
+   "bLevel": 2,
+   "Population": 240
+  },
+  {
+   "bLevel": 3,
+   "Population": 281
+  },
+  {
+   "bLevel": 4,
+   "Population": 329
+  },
+  {
+   "bLevel": 5,
+   "Population": 386
+  },
+  {
+   "bLevel": 6,
+   "Population": 452
+  },
+  {
+   "bLevel": 7,
+   "Population": 530
+  },
+  {
+   "bLevel": 8,
+   "Population": 622
+  },
+  {
+   "bLevel": 9,
+   "Population": 729
+  },
+  {
+   "bLevel": 10,
+   "Population": 854
+  },
+  {
+   "bLevel": 11,
+   "Population": 1002
+  },
+  {
+   "bLevel": 12,
+   "Population": 1174
+  },
+  {
+   "bLevel": 13,
+   "Population": 1376
+  },
+  {
+   "bLevel": 14,
+   "Population": 1613
+  },
+  {
+   "bLevel": 15,
+   "Population": 1891
+  },
+  {
+   "bLevel": 16,
+   "Population": 2216
+  },
+  {
+   "bLevel": 17,
+   "Population": 2598
+  },
+  {
+   "bLevel": 18,
+   "Population": 3045
+  },
+  {
+   "bLevel": 19,
+   "Population": 3569
+  },
+  {
+   "bLevel": 20,
+   "Population": 4183
+  },
+  {
+   "bLevel": 21,
+   "Population": 4904
+  },
+  {
+   "bLevel": 22,
+   "Population": 5748
+  },
+  {
+   "bLevel": 23,
+   "Population": 6737
+  },
+  {
+   "bLevel": 24,
+   "Population": 7896
+  },
+  {
+   "bLevel": 25,
+   "Population": 9255
+  },
+  {
+   "bLevel": 26,
+   "Population": 10848
+  },
+  {
+   "bLevel": 27,
+   "Population": 12715
+  },
+  {
+   "bLevel": 28,
+   "Population": 14904
+  },
+  {
+   "bLevel": 29,
+   "Population": 17469
+  },
+  {
+   "bLevel": 30,
+   "Population": 20000
+  }
+ ],
+ "ResourceCapacity": [
+  {
+   "bLevel": 1,
+   "Capacity": 1000
+  },
+  {
+   "bLevel": 2,
+   "Capacity": 1229
+  },
+  {
+   "bLevel": 3,
+   "Capacity": 1512
+  },
+  {
+   "bLevel": 4,
+   "Capacity": 1859
+  },
+  {
+   "bLevel": 5,
+   "Capacity": 2285
+  },
+  {
+   "bLevel": 6,
+   "Capacity": 2810
+  },
+  {
+   "bLevel": 7,
+   "Capacity": 3454
+  },
+  {
+   "bLevel": 8,
+   "Capacity": 4247
+  },
+  {
+   "bLevel": 9,
+   "Capacity": 5222
+  },
+  {
+   "bLevel": 10,
+   "Capacity": 6420
+  },
+  {
+   "bLevel": 11,
+   "Capacity": 7893
+  },
+  {
+   "bLevel": 12,
+   "Capacity": 9705
+  },
+  {
+   "bLevel": 13,
+   "Capacity": 11932
+  },
+  {
+   "bLevel": 14,
+   "Capacity": 14670
+  },
+  {
+   "bLevel": 15,
+   "Capacity": 18037
+  },
+  {
+   "bLevel": 16,
+   "Capacity": 22177
+  },
+  {
+   "bLevel": 17,
+   "Capacity": 27266
+  },
+  {
+   "bLevel": 18,
+   "Capacity": 33523
+  },
+  {
+   "bLevel": 19,
+   "Capacity": 41217
+  },
+  {
+   "bLevel": 20,
+   "Capacity": 50675
+  },
+  {
+   "bLevel": 21,
+   "Capacity": 62305
+  },
+  {
+   "bLevel": 22,
+   "Capacity": 76604
+  },
+  {
+   "bLevel": 23,
+   "Capacity": 94184
+  },
+  {
+   "bLevel": 24,
+   "Capacity": 115798
+  },
+  {
+   "bLevel": 25,
+   "Capacity": 142373
+  },
+  {
+   "bLevel": 26,
+   "Capacity": 175047
+  },
+  {
+   "bLevel": 27,
+   "Capacity": 215219
+  },
+  {
+   "bLevel": 28,
+   "Capacity": 264611
+  },
+  {
+   "bLevel": 29,
+   "Capacity": 325337
+  },
+  {
+   "bLevel": 30,
+   "Capacity": 400000
+  }
+ ],
+ "ResourceIncrement": [
+  {
+   "bLevel": 1,
+   "Increment": 0.36231884057971014
+  },
+  {
+   "bLevel": 2,
+   "Increment": 0.4227053140096619
+  },
+  {
+   "bLevel": 3,
+   "Increment": 0.4951690821256039
+  },
+  {
+   "bLevel": 4,
+   "Increment": 0.567632850241546
+  },
+  {
+   "bLevel": 5,
+   "Increment": 0.6642512077294687
+  },
+  {
+   "bLevel": 6,
+   "Increment": 0.7729468599033817
+  },
+  {
+   "bLevel": 7,
+   "Increment": 0.893719806763285
+  },
+  {
+   "bLevel": 8,
+   "Increment": 1.038647342995169
+  },
+  {
+   "bLevel": 9,
+   "Increment": 1.2077294685990339
+  },
+  {
+   "bLevel": 10,
+   "Increment": 1.4130434782608696
+  },
+  {
+   "bLevel": 11,
+   "Increment": 1.6425120772946862
+  },
+  {
+   "bLevel": 12,
+   "Increment": 1.9082125603864737
+  },
+  {
+   "bLevel": 13,
+   "Increment": 2.2222222222222223
+  },
+  {
+   "bLevel": 14,
+   "Increment": 2.5845410628019327
+  },
+  {
+   "bLevel": 15,
+   "Increment": 3.0072463768115942
+  },
+  {
+   "bLevel": 16,
+   "Increment": 3.490338164251208
+  },
+  {
+   "bLevel": 17,
+   "Increment": 4.070048309178744
+  },
+  {
+   "bLevel": 18,
+   "Increment": 4.722222222222222
+  },
+  {
+   "bLevel": 19,
+   "Increment": 5.495169082125605
+  },
+  {
+   "bLevel": 20,
+   "Increment": 6.40096618357488
+  },
+  {
+   "bLevel": 21,
+   "Increment": 7.4396135265700485
+  },
+  {
+   "bLevel": 22,
+   "Increment": 8.659420289855074
+  },
+  {
+   "bLevel": 23,
+   "Increment": 10.060386473429954
+  },
+  {
+   "bLevel": 24,
+   "Increment": 11.702898550724639
+  },
+  {
+   "bLevel": 25,
+   "Increment": 13.611111111111112
+  },
+  {
+   "bLevel": 26,
+   "Increment": 15.833333333333334
+  },
+  {
+   "bLevel": 27,
+   "Increment": 18.417874396135264
+  },
+  {
+   "bLevel": 28,
+   "Increment": 21.425120772946862
+  },
+  {
+   "bLevel": 29,
+   "Increment": 24.915458937198068
+  },
+  {
+   "bLevel": 30,
+   "Increment": 28.985507246376816
+  }
+ ],
+ "Resources": [
+  {
+   "rID": 1,
+   "rName": "Odun"
+  },
+  {
+   "rID": 2,
+   "rName": "Kil"
+  },
+  {
+   "rID": 3,
+   "rName": "Demir"
+  }
+ ],
+ "TimeReduce": [
+  {
+   "bID": 14,
+   "bLevel": 1,
+   "TimeReduce": 63
+  },
+  {
+   "bID": 14,
+   "bLevel": 2,
+   "TimeReduce": 59
+  },
+  {
+   "bID": 14,
+   "bLevel": 3,
+   "TimeReduce": 56
+  },
+  {
+   "bID": 14,
+   "bLevel": 4,
+   "TimeReduce": 53
+  },
+  {
+   "bID": 14,
+   "bLevel": 5,
+   "TimeReduce": 50
+  },
+  {
+   "bID": 14,
+   "bLevel": 6,
+   "TimeReduce": 47
+  },
+  {
+   "bID": 14,
+   "bLevel": 7,
+   "TimeReduce": 44
+  },
+  {
+   "bID": 14,
+   "bLevel": 8,
+   "TimeReduce": 42
+  },
+  {
+   "bID": 14,
+   "bLevel": 9,
+   "TimeReduce": 39
+  },
+  {
+   "bID": 14,
+   "bLevel": 10,
+   "TimeReduce": 37
+  },
+  {
+   "bID": 14,
+   "bLevel": 11,
+   "TimeReduce": 35
+  },
+  {
+   "bID": 14,
+   "bLevel": 12,
+   "TimeReduce": 33
+  },
+  {
+   "bID": 14,
+   "bLevel": 13,
+   "TimeReduce": 31
+  },
+  {
+   "bID": 14,
+   "bLevel": 14,
+   "TimeReduce": 29
+  },
+  {
+   "bID": 14,
+   "bLevel": 15,
+   "TimeReduce": 28
+  },
+  {
+   "bID": 1,
+   "bLevel": 1,
+   "TimeReduce": 95
+  },
+  {
+   "bID": 1,
+   "bLevel": 2,
+   "TimeReduce": 91
+  },
+  {
+   "bID": 1,
+   "bLevel": 3,
+   "TimeReduce": 86
+  },
+  {
+   "bID": 1,
+   "bLevel": 4,
+   "TimeReduce": 82
+  },
+  {
+   "bID": 1,
+   "bLevel": 5,
+   "TimeReduce": 78
+  },
+  {
+   "bID": 1,
+   "bLevel": 6,
+   "TimeReduce": 75
+  },
+  {
+   "bID": 1,
+   "bLevel": 7,
+   "TimeReduce": 71
+  },
+  {
+   "bID": 1,
+   "bLevel": 8,
+   "TimeReduce": 68
+  },
+  {
+   "bID": 1,
+   "bLevel": 9,
+   "TimeReduce": 64
+  },
+  {
+   "bID": 1,
+   "bLevel": 10,
+   "TimeReduce": 61
+  },
+  {
+   "bID": 1,
+   "bLevel": 11,
+   "TimeReduce": 58
+  },
+  {
+   "bID": 1,
+   "bLevel": 12,
+   "TimeReduce": 56
+  },
+  {
+   "bID": 1,
+   "bLevel": 13,
+   "TimeReduce": 53
+  },
+  {
+   "bID": 1,
+   "bLevel": 14,
+   "TimeReduce": 51
+  },
+  {
+   "bID": 1,
+   "bLevel": 15,
+   "TimeReduce": 48
+  },
+  {
+   "bID": 1,
+   "bLevel": 16,
+   "TimeReduce": 46
+  },
+  {
+   "bID": 1,
+   "bLevel": 17,
+   "TimeReduce": 44
+  },
+  {
+   "bID": 1,
+   "bLevel": 18,
+   "TimeReduce": 42
+  },
+  {
+   "bID": 1,
+   "bLevel": 19,
+   "TimeReduce": 40
+  },
+  {
+   "bID": 1,
+   "bLevel": 20,
+   "TimeReduce": 38
+  },
+  {
+   "bID": 1,
+   "bLevel": 21,
+   "TimeReduce": 36
+  },
+  {
+   "bID": 1,
+   "bLevel": 22,
+   "TimeReduce": 34
+  },
+  {
+   "bID": 1,
+   "bLevel": 23,
+   "TimeReduce": 33
+  },
+  {
+   "bID": 1,
+   "bLevel": 24,
+   "TimeReduce": 31
+  },
+  {
+   "bID": 1,
+   "bLevel": 25,
+   "TimeReduce": 30
+  },
+  {
+   "bID": 1,
+   "bLevel": 26,
+   "TimeReduce": 28
+  },
+  {
+   "bID": 1,
+   "bLevel": 27,
+   "TimeReduce": 27
+  },
+  {
+   "bID": 1,
+   "bLevel": 28,
+   "TimeReduce": 26
+  },
+  {
+   "bID": 1,
+   "bLevel": 29,
+   "TimeReduce": 24
+  },
+  {
+   "bID": 1,
+   "bLevel": 30,
+   "TimeReduce": 23
+  },
+  {
+   "bID": 10,
+   "bLevel": 1,
+   "TimeReduce": 91
+  },
+  {
+   "bID": 10,
+   "bLevel": 2,
+   "TimeReduce": 83
+  },
+  {
+   "bID": 10,
+   "bLevel": 3,
+   "TimeReduce": 75
+  },
+  {
+   "bID": 10,
+   "bLevel": 4,
+   "TimeReduce": 68
+  },
+  {
+   "bID": 10,
+   "bLevel": 5,
+   "TimeReduce": 62
+  },
+  {
+   "bID": 10,
+   "bLevel": 6,
+   "TimeReduce": 56
+  },
+  {
+   "bID": 10,
+   "bLevel": 7,
+   "TimeReduce": 51
+  },
+  {
+   "bID": 10,
+   "bLevel": 8,
+   "TimeReduce": 47
+  },
+  {
+   "bID": 10,
+   "bLevel": 9,
+   "TimeReduce": 42
+  },
+  {
+   "bID": 10,
+   "bLevel": 10,
+   "TimeReduce": 39
+  },
+  {
+   "bID": 10,
+   "bLevel": 11,
+   "TimeReduce": 35
+  },
+  {
+   "bID": 10,
+   "bLevel": 12,
+   "TimeReduce": 32
+  },
+  {
+   "bID": 10,
+   "bLevel": 13,
+   "TimeReduce": 29
+  },
+  {
+   "bID": 10,
+   "bLevel": 14,
+   "TimeReduce": 26
+  },
+  {
+   "bID": 10,
+   "bLevel": 15,
+   "TimeReduce": 24
+  },
+  {
+   "bID": 10,
+   "bLevel": 16,
+   "TimeReduce": 22
+  },
+  {
+   "bID": 10,
+   "bLevel": 17,
+   "TimeReduce": 20
+  },
+  {
+   "bID": 10,
+   "bLevel": 18,
+   "TimeReduce": 18
+  },
+  {
+   "bID": 10,
+   "bLevel": 19,
+   "TimeReduce": 16
+  },
+  {
+   "bID": 10,
+   "bLevel": 20,
+   "TimeReduce": 15
+  },
+  {
+   "bID": 8,
+   "bLevel": 1,
+   "TimeReduce": 95
+  },
+  {
+   "bID": 8,
+   "bLevel": 2,
+   "TimeReduce": 91
+  },
+  {
+   "bID": 8,
+   "bLevel": 3,
+   "TimeReduce": 87
+  },
+  {
+   "bID": 8,
+   "bLevel": 4,
+   "TimeReduce": 83
+  },
+  {
+   "bID": 8,
+   "bLevel": 5,
+   "TimeReduce": 75
+  },
+  {
+   "bID": 8,
+   "bLevel": 6,
+   "TimeReduce": 70
+  },
+  {
+   "bID": 8,
+   "bLevel": 7,
+   "TimeReduce": 65
+  },
+  {
+   "bID": 8,
+   "bLevel": 8,
+   "TimeReduce": 60
+  },
+  {
+   "bID": 8,
+   "bLevel": 9,
+   "TimeReduce": 54
+  },
+  {
+   "bID": 8,
+   "bLevel": 10,
+   "TimeReduce": 50
+  },
+  {
+   "bID": 8,
+   "bLevel": 11,
+   "TimeReduce": 44
+  },
+  {
+   "bID": 8,
+   "bLevel": 12,
+   "TimeReduce": 40
+  },
+  {
+   "bID": 8,
+   "bLevel": 13,
+   "TimeReduce": 35
+  },
+  {
+   "bID": 8,
+   "bLevel": 14,
+   "TimeReduce": 30
+  },
+  {
+   "bID": 8,
+   "bLevel": 15,
+   "TimeReduce": 27
+  },
+  {
+   "bID": 8,
+   "bLevel": 16,
+   "TimeReduce": 25
+  },
+  {
+   "bID": 8,
+   "bLevel": 17,
+   "TimeReduce": 23
+  },
+  {
+   "bID": 8,
+   "bLevel": 18,
+   "TimeReduce": 21
+  },
+  {
+   "bID": 8,
+   "bLevel": 19,
+   "TimeReduce": 19
+  },
+  {
+   "bID": 8,
+   "bLevel": 20,
+   "TimeReduce": 17
+  },
+  {
+   "bID": 8,
+   "bLevel": 21,
+   "TimeReduce": 15
+  },
+  {
+   "bID": 8,
+   "bLevel": 22,
+   "TimeReduce": 13
+  },
+  {
+   "bID": 8,
+   "bLevel": 23,
+   "TimeReduce": 12
+  },
+  {
+   "bID": 8,
+   "bLevel": 24,
+   "TimeReduce": 11
+  },
+  {
+   "bID": 8,
+   "bLevel": 25,
+   "TimeReduce": 10
+  },
+  {
+   "bID": 9,
+   "bLevel": 1,
+   "TimeReduce": 95
+  },
+  {
+   "bID": 9,
+   "bLevel": 2,
+   "TimeReduce": 91
+  },
+  {
+   "bID": 9,
+   "bLevel": 3,
+   "TimeReduce": 87
+  },
+  {
+   "bID": 9,
+   "bLevel": 4,
+   "TimeReduce": 83
+  },
+  {
+   "bID": 9,
+   "bLevel": 5,
+   "TimeReduce": 75
+  },
+  {
+   "bID": 9,
+   "bLevel": 6,
+   "TimeReduce": 70
+  },
+  {
+   "bID": 9,
+   "bLevel": 7,
+   "TimeReduce": 65
+  },
+  {
+   "bID": 9,
+   "bLevel": 8,
+   "TimeReduce": 60
+  },
+  {
+   "bID": 9,
+   "bLevel": 9,
+   "TimeReduce": 54
+  },
+  {
+   "bID": 9,
+   "bLevel": 10,
+   "TimeReduce": 50
+  },
+  {
+   "bID": 9,
+   "bLevel": 11,
+   "TimeReduce": 44
+  },
+  {
+   "bID": 9,
+   "bLevel": 12,
+   "TimeReduce": 40
+  },
+  {
+   "bID": 9,
+   "bLevel": 13,
+   "TimeReduce": 35
+  },
+  {
+   "bID": 9,
+   "bLevel": 14,
+   "TimeReduce": 30
+  },
+  {
+   "bID": 9,
+   "bLevel": 15,
+   "TimeReduce": 27
+  },
+  {
+   "bID": 9,
+   "bLevel": 16,
+   "TimeReduce": 25
+  },
+  {
+   "bID": 9,
+   "bLevel": 17,
+   "TimeReduce": 23
+  },
+  {
+   "bID": 9,
+   "bLevel": 18,
+   "TimeReduce": 21
+  },
+  {
+   "bID": 9,
+   "bLevel": 19,
+   "TimeReduce": 19
+  },
+  {
+   "bID": 9,
+   "bLevel": 20,
+   "TimeReduce": 17
+  },
+  {
+   "bID": 9,
+   "bLevel": 21,
+   "TimeReduce": 15
+  },
+  {
+   "bID": 9,
+   "bLevel": 22,
+   "TimeReduce": 13
+  },
+  {
+   "bID": 9,
+   "bLevel": 23,
+   "TimeReduce": 12
+  },
+  {
+   "bID": 9,
+   "bLevel": 24,
+   "TimeReduce": 11
+  },
+  {
+   "bID": 9,
+   "bLevel": 25,
+   "TimeReduce": 10
+  }
+ ],
+ "UnitRequirement": [
+  {
+   "uID": 2,
+   "bID": 10,
+   "bLevel": 1
+  },
+  {
+   "uID": 3,
+   "bID": 10,
+   "bLevel": 2
+  },
+  {
+   "uID": 4,
+   "bID": 9,
+   "bLevel": 1
+  },
+  {
+   "uID": 5,
+   "bID": 9,
+   "bLevel": 3
+  },
+  {
+   "uID": 6,
+   "bID": 9,
+   "bLevel": 10
+  },
+  {
+   "uID": 6,
+   "bID": 10,
+   "bLevel": 15
+  },
+  {
+   "uID": 7,
+   "bID": 13,
+   "bLevel": 1
+  },
+  {
+   "uID": 7,
+   "bID": 1,
+   "bLevel": 20
+  },
+  {
+   "uID": 7,
+   "bID": 10,
+   "bLevel": 20
+  },
+  {
+   "uID": 7,
+   "bID": 12,
+   "bLevel": 10
+  }
+ ],
+ "Units": [
+  {
+   "uID": 1,
+   "uName": "Mızrakçı",
+   "u1price": 50,
+   "u2price": 30,
+   "u3price": 10,
+   "uPopulation": 1,
+   "uAttack": 10,
+   "uGDefense": 15,
+   "uCDefense": 45,
+   "uSpeed": 360,
+   "uCarry": 25,
+   "uTime": 45,
+   "bId": 8,
+   "unitType": 0
+  },
+  {
+   "uID": 2,
+   "uName": "Kılıç Ustası",
+   "u1price": 30,
+   "u2price": 30,
+   "u3price": 70,
+   "uPopulation": 1,
+   "uAttack": 25,
+   "uGDefense": 50,
+   "uCDefense": 15,
+   "uSpeed": 430,
+   "uCarry": 15,
+   "uTime": 50,
+   "bId": 8,
+   "unitType": 0
+  },
+  {
+   "uID": 3,
+   "uName": "Baltacı",
+   "u1price": 60,
+   "u2price": 30,
+   "u3price": 40,
+   "uPopulation": 1,
+   "uAttack": 40,
+   "uGDefense": 10,
+   "uCDefense": 5,
+   "uSpeed": 340,
+   "uCarry": 10,
+   "uTime": 45,
+   "bId": 8,
+   "unitType": 0
+  },
+  {
+   "uID": 4,
+   "uName": "Casus",
+   "u1price": 50,
+   "u2price": 50,
+   "u3price": 20,
+   "uPopulation": 2,
+   "uAttack": 0,
+   "uGDefense": 2,
+   "uCDefense": 1,
+   "uSpeed": 60,
+   "uCarry": 0,
+   "uTime": 20,
+   "bId": 9,
+   "unitType": 1
+  },
+  {
+   "uID": 5,
+   "uName": "Hafif Atlı",
+   "u1price": 125,
+   "u2price": 100,
+   "u3price": 250,
+   "uPopulation": 4,
+   "uAttack": 130,
+   "uGDefense": 30,
+   "uCDefense": 40,
+   "uSpeed": 130,
+   "uCarry": 80,
+   "uTime": 70,
+   "bId": 9,
+   "unitType": 1
+  },
+  {
+   "uID": 6,
+   "uName": "Ağır Atlı",
+   "u1price": 200,
+   "u2price": 150,
+   "u3price": 600,
+   "uPopulation": 6,
+   "uAttack": 150,
+   "uGDefense": 200,
+   "uCDefense": 80,
+   "uSpeed": 170,
+   "uCarry": 50,
+   "uTime": 80,
+   "bId": 9,
+   "unitType": 1
+  },
+  {
+   "uID": 7,
+   "uName": "Misyoner",
+   "u1price": 40000,
+   "u2price": 50000,
+   "u3price": 50000,
+   "uPopulation": 100,
+   "uAttack": 30,
+   "uGDefense": 100,
+   "uCDefense": 50,
+   "uSpeed": 720,
+   "uCarry": 0,
+   "uTime": 14400,
+   "bId": 13,
+   "unitType": 0
+  },
+  {
+   "uID": 8,
+   "uName": "Şahmerdan",
+   "u1price": 300,
+   "u2price": 200,
+   "u3price": 200,
+   "uPopulation": 5,
+   "uAttack": 2,
+   "uGDefense": 20,
+   "uCDefense": 50,
+   "uSpeed": 30,
+   "uCarry": 0,
+   "uTime": 80,
+   "bId": 14,
+   "unitType": 0
+  }
+ ],
+ "WallDefense": [
+  {
+   "bLevel": 1,
+   "wDefense": 4
+  },
+  {
+   "bLevel": 2,
+   "wDefense": 8
+  },
+  {
+   "bLevel": 3,
+   "wDefense": 12
+  },
+  {
+   "bLevel": 4,
+   "wDefense": 16
+  },
+  {
+   "bLevel": 5,
+   "wDefense": 20
+  },
+  {
+   "bLevel": 6,
+   "wDefense": 24
+  },
+  {
+   "bLevel": 7,
+   "wDefense": 29
+  },
+  {
+   "bLevel": 8,
+   "wDefense": 34
+  },
+  {
+   "bLevel": 9,
+   "wDefense": 39
+  },
+  {
+   "bLevel": 10,
+   "wDefense": 44
+  },
+  {
+   "bLevel": 11,
+   "wDefense": 49
+  },
+  {
+   "bLevel": 12,
+   "wDefense": 55
+  },
+  {
+   "bLevel": 13,
+   "wDefense": 60
+  },
+  {
+   "bLevel": 14,
+   "wDefense": 66
+  },
+  {
+   "bLevel": 15,
+   "wDefense": 72
+  },
+  {
+   "bLevel": 16,
+   "wDefense": 79
+  },
+  {
+   "bLevel": 17,
+   "wDefense": 85
+  },
+  {
+   "bLevel": 18,
+   "wDefense": 92
+  },
+  {
+   "bLevel": 19,
+   "wDefense": 99
+  },
+  {
+   "bLevel": 20,
+   "wDefense": 107
+  }
+ ]
+}

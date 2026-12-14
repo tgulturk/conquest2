@@ -1,0 +1,33 @@
+﻿name: conquest
+
+# Local development only. Ports are bound to this machine.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: conquest
+      POSTGRES_USER: conquest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-conquest_local_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conquest -d conquest"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  seq:
+    image: datalust/seq:2026.2
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_NOAUTHENTICATION: "true"
+    ports:
+      - "127.0.0.1:5341:80"
+    volumes:
+      - seq-data:/data
+
+volumes:
+  postgres-data:
+  seq-data:

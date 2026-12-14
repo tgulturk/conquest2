@@ -15,14 +15,15 @@ Sıra, her aşama sonunda çalışan ve denenebilir bir şey olacak şekilde kur
 
 ## Aşama 1: Proje iskeleti
 
-- [ ] .NET çözümü: `Domain`, `Application`, `Infrastructure`, `Api`, `Worker` ve test projeleri.
-- [ ] React + TypeScript + Vite uygulaması.
-- [ ] Docker Compose: PostgreSQL, Seq.
-- [ ] Serilog, OpenTelemetry, OpenAPI'den TypeScript tipi üretimi.
-- [ ] GitHub Actions: derleme ve test.
-- [ ] `static-data.json` yeni yapıya alınır, Next.js dosyaları kaldırılır (onayınla).
+- [x] .NET çözümü (`backend/`): `Domain`, `Application`, `Infrastructure`, `Api`, `Worker` ve test projeleri.
+- [x] React + TypeScript + Vite uygulaması (`frontend/`).
+- [x] Docker Compose: PostgreSQL 18, Seq 2026.2.
+- [x] Serilog, OpenTelemetry (iz ve metrikler Seq'e), OpenAPI'den TypeScript tipi üretimi.
+- [x] GitHub Actions dosyası yazıldı.
+- [ ] CI'nin GitHub'da yeşil olduğu görülecek (push gerekli).
+- [x] Oyun verisi `Conquest.Domain` içine alındı, Next.js dosyaları kaldırıldı. Eski motor kodu Aşama 3'te referans için: `git show cb06c9a:src/game/engine.ts`.
 
-**Bitti:** tek komutla yerelde ayağa kalkar, örnek istek Seq'te görünür, CI yeşildir.
+**Bitti:** `./dev.ps1` ile yerelde ayağa kalkar, örnek istek Seq'te görünür, CI yeşildir.
 
 ## Aşama 2: Hesap ve ilk köy
 

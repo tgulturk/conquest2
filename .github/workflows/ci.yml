@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build backend
+        run: dotnet build backend/Conquest.slnx
+      - name: Test backend
+        run: dotnet test backend/Conquest.slnx --no-build
+
+      - name: Install frontend
+        run: npm --prefix frontend ci
+      - name: Generate API types
+        run: npm --prefix frontend run gen:api
+      - name: Fail if generated files are out of date
+        run: git diff --exit-code -- frontend/openapi frontend/src/api
+      - name: Lint and build frontend
+        run: |
+          npm --prefix frontend run lint
+          npm --prefix frontend run build

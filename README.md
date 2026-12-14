@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Conquest 2
 
-## Getting Started
+## Gereksinimler
 
-First, run the development server:
+- .NET 10 SDK (`global.json`)
+- Node 26 (`.nvmrc`)
+- Docker Desktop
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Çalıştırma
+
+```powershell
+./dev.ps1
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Adres | Ne |
+| --- | --- |
+| http://localhost:5173 | Oyun arayüzü |
+| http://localhost:5080/api/health | API sağlık kontrolü |
+| http://localhost:5341 | Seq: log, iz ve metrikler (yerelde girişsiz) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testler
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+dotnet test backend/Conquest.slnx
+```
 
-## Learn More
+Docker Engine 23 gibi eski sürümlerde konteyner testi için önce `$env:DOCKER_API_VERSION = '1.42'` gerekir.
 
-To learn more about Next.js, take a look at the following resources:
+## API tipleri
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Derleme `frontend/openapi/Conquest.Api.json` dosyasını yazar. API değişince:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```powershell
+dotnet build backend/Conquest.slnx
+npm --prefix frontend run gen:api
+```
 
-## Deploy on Vercel
+## Belgeler
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Kararlar](docs/KARARLAR.md)
+- [Yol haritası](docs/YOL-HARITASI.md)
+- [Eski kurallar ve düzeltmeler](docs/ESKI-KURAL-DUZELTMELERI.md)

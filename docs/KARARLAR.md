@@ -141,7 +141,7 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 
 **Öneri:** Serilog ile yapılandırılmış log + Seq (arayüzden arama; lisans koşulları kurulumdan önce kontrol edilecek). Metrik ve trace için OpenTelemetry. Yerel geliştirmede .NET Aspire değerlendirilebilir.
 
-**Karar:** Serilog + Seq + OpenTelemetry. Loglar Seq web arayüzünden izlenecek.
+**Karar:** Serilog + Seq + OpenTelemetry. Loglar Seq web arayüzünden izlenecek. .NET Aspire şimdilik kullanılmayacak; yerel ortam Docker Compose ile kurulu.
 
 ## 11. Kimlik doğrulama ve güvenlik
 
@@ -188,7 +188,7 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 ## Açık kalanlar
 
 - **Casus mekaniği** eski oyunda yanlış; yeniden tasarlanacak (Aşama 4'ten önce).
+- **Seq lisansı:** $0 Individual lisansı tek kişiliktir; canlıda kullanım koşulu doğrulanmadı. Yayından önce [lisans metni](https://datalust.co/doc/eula-current.pdf) okunmalı.
+- **Docker sürümü:** bu makinedeki Docker Engine 23 eski; güncellenene kadar konteyner testi `DOCKER_API_VERSION=1.42` ister.
 - **Görsel kullanım hakkı** (4.3).
 - **Aylık sunucu bütçesi** (13.3).
-- **Ortam:** .NET 10 SDK kurulmalı; bu makinede Docker henüz kontrol edilmedi.
-- **Next.js başlangıcı:** silinmeden önce commit edilmeli (4.4, onay gerekli).

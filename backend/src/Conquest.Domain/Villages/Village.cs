@@ -4,7 +4,7 @@ namespace Conquest.Domain.Villages;
 /// The rules never read the clock: callers pass the time, and settle the village up to it before
 /// spending anything.
 /// </summary>
-public sealed class Village
+public sealed partial class Village
 {
     public const double StartingResource = 750;
     public const int StartingLoyalty = 100;
@@ -32,6 +32,9 @@ public sealed class Village
 
     /// <summary>Optimistic concurrency token, so the same resources cannot be spent twice.</summary>
     public uint Version { get; set; }
+
+    /// <summary>Units at home, unit 1 first. Those on the march are on their <see cref="ArmyMovement"/>.</summary>
+    public int[] Units { get; set; } = new int[UnitIds.Count];
 
     public List<VillageBuilding> Buildings { get; set; } = [];
 
@@ -188,6 +191,14 @@ public sealed class Village
                 .Select(type => new VillageBuilding { VillageId = id, BuildingId = type.BID, Level = type.StartingLevel })
                 .ToList(),
         };
+    }
+
+    /// <summary>Adds resources brought from elsewhere, as far as the warehouse has room (rule B3).</summary>
+    public void Receive(ResourceAmounts amounts)
+    {
+        Wood = Store(Wood, amounts.Wood);
+        Clay = Store(Clay, amounts.Clay);
+        Iron = Store(Iron, amounts.Iron);
     }
 
     private void Produce(DateTimeOffset until, double speed)

@@ -99,3 +99,31 @@ Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
 
 - Kaynak üretimi tablodaki saatlik değerlerdir: saatte `ResourceIncrement.Increment × 360` (ekranda gösterilen değer; 1. seviyede yaklaşık 130).
 - Sadakat saatte 1 artar (üst sınır 100 kabul edildi).
+
+## Aşama 4'te netleşen asker ve savaş kuralları
+
+**Eski davranıştan sapmalar**
+
+- Savaş formülü %100'den fazla kayıp üretebiliyor (süvari ağırlıklı orduda, savunma güçlüyse); kayıplar %100 ile sınırlandı.
+- Asker iptalinde %75 iade yalnızca henüz yetişmemiş askerler için yapılır (eski trigger partinin tamamını iade ediyordu) ve depo kapasitesini aşmaz.
+- Yağma, sağ kalanların taşıyabileceğinden fazla olamaz.
+- Kendi köyüne saldırı yasağı (C9) oyuncunun bütün köylerini kapsar.
+
+**Formülden aynen korunanlar**
+
+- Saldırı gücüne yalnızca piyade (1–3) ve atlılar (5–6) katılır; casus ve misyoner katılmaz. Köydeki her birim savunur.
+- Sur ve şans savunmayı `(sur + 100 - şans) / 100` ile çarpar; artı şans saldıranın lehinedir, -25 ile +25 arası tam sayıdır.
+- Kayıplar en yakın tam sayıya yuvarlanır, yarımlar yukarı.
+- Yağma: her kaynaktan kapasitenin üçte biri, kalan yer sırayla kil, odun, demirden doldurulur.
+
+**Varsayımlar**
+
+- Gizli Depo her kaynaktan tablodaki miktar kadarını ayrı ayrı korur.
+- Yürüme süresi `uzaklık × en yavaş birimin uSpeed / 6` saniyedir, yukarı yuvarlanır (B4).
+- Dünya hızı yürüme ve asker yetiştirme süresini de böler.
+- Dönüş, gidiş kadar sürer; iptal edilen ordu o ana kadar yürüdüğü sürede döner.
+- Kışla, ahır ve saray için ayrı sıralar vardır; sıradaki parti sayısı sınırsızdır.
+- En fazla 3 misyoner (köydeki, seferdeki ve yetişen toplam; eski kural).
+- Nüfus: köydeki, seferdeki ve yetişen askerler.
+
+**Aşama 6'ya kalan:** misyoner yalnız gönderilirse saldırı gücü olmadığı için ölmüyor; sadakat düşürme eklenirken ele alınmalı.

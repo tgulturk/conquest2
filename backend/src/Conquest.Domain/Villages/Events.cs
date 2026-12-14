@@ -8,6 +8,9 @@ public abstract class GameEvent
 
     public Guid VillageId { get; set; }
     public DateTimeOffset DueAt { get; set; }
+
+    /// <summary>Optimistic concurrency token, so an event cannot be both cancelled and applied.</summary>
+    public uint Version { get; set; }
 }
 
 /// <summary>One item of a village's construction queue, completed at <see cref="GameEvent.DueAt"/>.</summary>

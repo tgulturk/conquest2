@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Conquest.Domain.Villages;
 
 namespace Conquest.Domain;
 
@@ -46,6 +47,40 @@ public static class GameRules
             .Where(row => row.BID == buildingId)
             .Select(row => new BuildingRequirement(row.RequireID, row.RequireLevel));
 
+    /// <summary>The units of the first release, in number order (unit 1 first).</summary>
+    public static IReadOnlyList<UnitType> Units { get; } = Data.Units
+        .Where(row => row.UID <= UnitIds.Count)
+        .OrderBy(row => row.UID)
+        .Select(row => new UnitType(
+            row.UID, new ResourceAmounts(row.U1price, row.U2price, row.U3price), row.UPopulation,
+            row.UAttack, row.UGDefense, row.UCDefense, row.USpeed, row.UCarry, row.UTime, row.BId))
+        .ToList();
+
+    public static UnitType Unit(int unitId) => Units[unitId - 1];
+
+    /// <summary>Buildings a unit needs: the one that trains it, and whatever the data adds.</summary>
+    public static IEnumerable<BuildingRequirement> UnitRequirements(int unitId) =>
+        Data.UnitRequirement
+            .Where(row => row.UID == unitId)
+            .Select(row => new BuildingRequirement(row.BID, row.BLevel))
+            .Prepend(new BuildingRequirement(Unit(unitId).BuildingId, 1))
+            .GroupBy(required => required.BuildingId)
+            .Select(group => group.MaxBy(required => required.Level)!);
+
+    /// <summary>Percent of the training time that remains; 100 for buildings without a reduction.</summary>
+    public static int TrainingTimePercent(int buildingId, int level) =>
+        Data.TimeReduce.SingleOrDefault(row => row.BID == buildingId && row.BLevel == level)?.TimeReduce ?? 100;
+
+    public static int PopulationCapacity(int farmLevel) =>
+        Data.Population.SingleOrDefault(row => row.BLevel == farmLevel)?.Population ?? 0;
+
+    public static int WallDefense(int wallLevel) =>
+        Data.WallDefense.SingleOrDefault(row => row.BLevel == wallLevel)?.WDefense ?? 0;
+
+    /// <summary>Amount of each resource a Hidden Store of this level keeps from looters.</summary>
+    public static int HiddenResources(int level) =>
+        Data.HiddenResources.SingleOrDefault(row => row.BLevel == level)?.HiddenResources ?? 0;
+
     private static Tables Load()
     {
         using var stream = GameData.OpenJson();
@@ -61,7 +96,24 @@ public static class GameRules
         List<PriceRow> BuildingPrices,
         List<BuildTimeRow> BuildTime,
         List<TimeReduceRow> TimeReduce,
-        List<RequirementRow> BuildingRequirement);
+        List<RequirementRow> BuildingRequirement,
+        List<UnitRow> Units,
+        List<UnitRequirementRow> UnitRequirement,
+        List<PopulationRow> Population,
+        List<WallRow> WallDefense,
+        List<HiddenRow> HiddenResources);
+
+    private sealed record UnitRow(
+        int UID, int U1price, int U2price, int U3price, int UPopulation, int UAttack, int UGDefense,
+        int UCDefense, int USpeed, int UCarry, int UTime, int BId);
+
+    private sealed record UnitRequirementRow(int UID, int BID, int BLevel);
+
+    private sealed record PopulationRow(int BLevel, int Population);
+
+    private sealed record WallRow(int BLevel, int WDefense);
+
+    private sealed record HiddenRow(int BLevel, int HiddenResources);
 
     private sealed record BuildingPointRow(int BID, int BLevel, int Point);
 
@@ -79,6 +131,11 @@ public static class GameRules
 }
 
 public sealed record BuildingType(int BID, string BName, int StartingLevel);
+
+/// <summary>Speed is the legacy value: a sixth of it is the seconds needed to walk one field.</summary>
+public sealed record UnitType(
+    int Id, ResourceAmounts Cost, int Population, int Attack, int InfantryDefense, int CavalryDefense,
+    int Speed, int Carry, int TrainSeconds, int BuildingId);
 
 public sealed record BuildingRequirement(int BuildingId, int Level);
 

@@ -1,6 +1,6 @@
 import { build, cancelConstruction, type Village } from './api/client'
 import ArmySection from './ArmySection'
-import { duration, resources } from './format'
+import { duration, resources, stockAt } from './format'
 import { tr } from './i18n/tr'
 import MarchSection from './MarchSection'
 import MarketSection from './MarketSection'
@@ -18,12 +18,7 @@ export default function VillageView({ village, others, elapsed, reload }: Props)
   const { error, busy, run } = useAction(reload)
   const capacity = Number(village.capacity)
 
-  // The same arithmetic as the server, for display only. The server decides what can be spent.
-  const stock = (key: (typeof resources)[number][0]) => {
-    const amount = Number(village.resources[key])
-    const produced = amount + (Number(village.perHour[key]) * elapsed) / 3600
-    return Math.floor(Math.max(amount, Math.min(capacity, produced)))
-  }
+  const stock = (key: (typeof resources)[number][0]) => stockAt(village, key, elapsed)
 
   const queueFull = village.queue.length >= Number(village.queueSize)
 
@@ -108,6 +103,13 @@ export default function VillageView({ village, others, elapsed, reload }: Props)
             <li key={building.id}>
               <span>
                 {tr.buildingNames[Number(building.id)]} · {tr.level} {building.level}
+                {building.effect && (
+                  <>
+                    {' '}
+                    · {tr.effects[Number(building.id)]} {Math.round(Number(building.effect.current))}
+                    {building.effect.next !== null && ` → ${Math.round(Number(building.effect.next))}`}
+                  </>
+                )}
                 <br />
                 <small>
                   {next ? (

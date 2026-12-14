@@ -1,60 +1,125 @@
-import { useEffect, useState } from 'react'
-import { getReports, type Report } from './api/client'
-import { errorText } from './errorText'
+import { useState } from 'react'
+import {
+  deleteReports,
+  getReports,
+  getTradeReports,
+  readReports,
+  type Report,
+  type ReportKind,
+  type TradeReport,
+} from './api/client'
 import { amounts, army } from './format'
 import { tr } from './i18n/tr'
-import TradeReports from './TradeReports'
+import { useAction } from './useAction'
+import { useData } from './useData'
 
-/** Fetched again together with the villages, which change whenever a battle is fought. */
-export default function Reports({ loadedAt }: { loadedAt: number | undefined }) {
-  const [reports, setReports] = useState<Report[]>()
-  const [error, setError] = useState('')
+type Tab = 'attack' | 'defence' | 'trade'
 
-  useEffect(() => {
-    let current = true
-    getReports().then(
-      (result) => {
-        if (!current) return
-        setReports(result)
-        setError('')
-      },
-      (caught: unknown) => current && setError(errorText(caught)),
-    )
-    return () => {
-      current = false
-    }
-  }, [loadedAt])
-
-  return (
-    <>
-      <section>
-        <h2>{tr.reports}</h2>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        {reports?.length === 0 && <p>{tr.noReports}</p>}
-        {reports?.map((report) => (
-          <ReportView key={report.id} report={report} />
-        ))}
-      </section>
-      <TradeReports loadedAt={loadedAt} />
-    </>
-  )
+interface Props {
+  loadedAt: number | undefined
+  reload: () => Promise<void>
 }
 
 const place = (village: Report['attacker']) => `${village.name} (${village.x}|${village.y})`
+const when = (at: string) => new Date(at).toLocaleString('tr-TR')
 
-function ReportView({ report }: { report: Report }) {
+export default function Reports({ loadedAt, reload }: Props) {
+  const [tab, setTab] = useState<Tab>('attack')
+  const [picked, setPicked] = useState<number[]>([])
+  const battles = useData(getReports, 'reports', loadedAt)
+  const trades = useData(getTradeReports, 'trades', loadedAt)
+  const { error, busy, run } = useAction(reload)
+
+  const kind: ReportKind = tab === 'trade' ? 'trade-reports' : 'reports'
+  const shown: (Report | TradeReport)[] | undefined =
+    tab === 'trade' ? trades.data : battles.data?.filter((r) => r.attacking === (tab === 'attack'))
+  const chosen = picked.filter((id) => shown?.some((r) => Number(r.id) === id))
+  const message = error || battles.error || trades.error
+
+  const act = (action: (kind: ReportKind, ids: number[]) => Promise<void>) =>
+    run(() => action(kind, chosen).then(() => setPicked([])))
+
   return (
-    <details className="report">
-      <summary>
-        {place(report.attacker)} → {place(report.defender)} ·{' '}
-        {report.attackerWon ? tr.attackerWon : tr.defenderWon}
-        <br />
-        <small>{new Date(report.at).toLocaleString('tr-TR')}</small>
-      </summary>
+    <section>
+      <h2>{tr.reports}</h2>
+      <div className="toolbar">
+        {(['attack', 'defence', 'trade'] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={tab === value}
+            onClick={() => {
+              setTab(value)
+              setPicked([])
+            }}
+          >
+            {tr.reportTabs[value]}
+          </button>
+        ))}
+      </div>
+      <div className="toolbar">
+        <button type="button" disabled={busy || chosen.length === 0} onClick={() => act(deleteReports)}>
+          {tr.delete}
+        </button>
+        <button type="button" disabled={busy || chosen.length === 0} onClick={() => act(readReports)}>
+          {tr.markRead}
+        </button>
+        <button
+          type="button"
+          disabled={!shown?.length}
+          onClick={() => setPicked(chosen.length === shown?.length ? [] : (shown ?? []).map((r) => Number(r.id)))}
+        >
+          {tr.selectAll}
+        </button>
+      </div>
+      {message && (
+        <p className="error" role="alert">
+          {message}
+        </p>
+      )}
+      {shown?.length === 0 && <p>{tr.noReports}</p>}
+      {shown?.map((report) => {
+        const id = Number(report.id)
+        return (
+          <div key={`${kind}:${id}`} className="report pick">
+            <input
+              type="checkbox"
+              aria-label={tr.select}
+              checked={picked.includes(id)}
+              onChange={(e) => setPicked(e.target.checked ? [...picked, id] : picked.filter((other) => other !== id))}
+            />
+            <details
+              className={report.read ? '' : 'unread'}
+              onToggle={(e) => {
+                if (e.currentTarget.open && !report.read) void run(() => readReports(kind, [id]))
+              }}
+            >
+              <summary>
+                {'goods' in report ? (
+                  <>
+                    {place(report.sender)} → {place(report.receiver)}
+                  </>
+                ) : (
+                  <>
+                    {place(report.attacker)} → {place(report.defender)} ·{' '}
+                    {report.attackerWon ? tr.attackerWon : tr.defenderWon}
+                  </>
+                )}
+                <br />
+                <small>{when(report.at)}</small>
+              </summary>
+              {'goods' in report ? <p>{amounts(report.goods)}</p> : <Battle report={report} />}
+            </details>
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
+function Battle({ report }: { report: Report }) {
+  return (
+    <>
       <p>
         {tr.luck}: %{report.luck}
       </p>
@@ -67,6 +132,12 @@ function ReportView({ report }: { report: Report }) {
       <p>
         {tr.loot}: {amounts(report.loot)}
       </p>
+      {report.loyaltyBefore !== null && (
+        <p>
+          {tr.loyalty}: {report.loyaltyBefore} → {report.loyaltyAfter}
+          {report.conquered && <strong> · {tr.conquered}</strong>}
+        </p>
+      )}
       {report.seenResources && (
         <p>
           {tr.seenResources}: {amounts(report.seenResources)}
@@ -86,7 +157,7 @@ function ReportView({ report }: { report: Report }) {
           {tr.seenOutside}: {army(report.seenOutsideUnits)}
         </p>
       )}
-    </details>
+    </>
   )
 }
 

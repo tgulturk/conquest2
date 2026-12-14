@@ -129,8 +129,6 @@ Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
 - En fazla 3 misyoner (köydeki, seferdeki ve yetişen toplam; eski kural).
 - Nüfus: köydeki, seferdeki ve yetişen askerler.
 
-**Aşama 6'ya kalan:** misyoner yalnız gönderilirse saldırı gücü olmadığı için ölmüyor; sadakat düşürme eklenirken ele alınmalı.
-
 ## Aşama 5'te netleşen pazar kuralları
 
 **Eski oyundan aynen**
@@ -160,3 +158,30 @@ Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranı
 - **Geçici değer:** temel süreler ölçülmedi; Baltacı ve Casus 600 sn, Hafif Atlı 1800 sn, Ağır Atlı 3600 sn kabul edildi.
 - Aynı anda tek araştırma yapılır; iptalde %75 iade edilir (varsayım).
 - Araştırma maliyetleri depo kapasitesini aşabilir (Hafif Atlı için Hammadde Deposu yükseltilmelidir).
+
+## Aşama 6'da netleşen fetih kuralları
+
+**Sadakat ve ele geçirme**
+
+- Saldırıyı kazanan orduda misyoner sağ kalırsa sadakat saldırı başına bir kez 20–30 düşer.
+- Sadakat saatte 1 artar; dünya hızı bu artışı da çarpar (varsayım).
+- Saldırı gücü olmayan ordudaki misyoner, savunması olan köyde ölür. Boş köye yalnız giden misyoner eskisi gibi geçer.
+- Sadakat 0 veya altına inince köy saldıranın olur, sadakat 20 olur ve bir misyoner harcanır (C4). Binalar, kaynaklar ve araştırmalar köyde kalır; köydeki askerler dağılır.
+- Oyuncunun son köyünün sadakati düşmez. Haydut köyleri için böyle bir koruma yoktur.
+- Eski sahibin o köyden başlattığı her şey iadesiz silinir: inşaat, yetiştirme ve araştırma sıraları, yoldaki orduları ve tüccarları, yükleriyle birlikte (C8).
+- Başkalarının o köye gönderdiği ordu ve tüccarlar yoluna devam eder.
+- Köyü alan oyuncunun arkadan gelen orduları savaşmadan geri döner.
+
+**Hesap ve ayarlar**
+
+- Silinen hesabın köyleri "Haydut Köyü" adıyla sahipsiz kalır; köydeki askerler savunmada kalır, sıralar ve seferler silinir.
+- E-posta adresi, yeni adrese gönderilen bağlantı açılınca değişir (eskide hemen değişiyordu).
+- Ayarlardaki "Baştan Başla" sayfası eski oyunda boştu; yapılmadı.
+
+**Mesaj, rapor ve sıralama**
+
+- Mesajlar eskisi gibi: gelen, giden ve çöp kutusu, yanıtla ve ilet. Her işlem yalnızca mesajın tarafına açıktır (eskide mesaj numarası yeterliydi).
+- Raporlar taraf başına okunur ve silinir; en yeni 50 savaş ve 50 ticaret raporu gösterilir. Gelen ve giden kutusu en yeni 100 mesajı gösterir.
+- Başka oyuncunun e-posta adresi gösterilmez (eski sıralama sayfası gösteriyordu).
+- "Arkadaş olarak ekle" bağlantısı eski oyunda çalışmıyordu; yapılmadı.
+- Giriş sayfasındaki haber listesi yapılmadı: haber girecek bir yönetim ekranı yok.

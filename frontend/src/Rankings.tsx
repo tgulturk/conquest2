@@ -1,0 +1,70 @@
+import { Link, useSearchParams } from 'react-router'
+import { getPlayer, getRankings } from './api/client'
+import { tr } from './i18n/tr'
+import { useData } from './useData'
+
+export default function Rankings({ loadedAt }: { loadedAt: number | undefined }) {
+  const name = useSearchParams()[0].get('oyuncu')
+  const rankings = useData(getRankings, 'rankings', loadedAt)
+  const profile = useData(() => (name ? getPlayer(name) : Promise.resolve(null)), name ?? '', loadedAt)
+  const message = rankings.error || profile.error
+  const player = profile.data
+
+  return (
+    <section>
+      {message && (
+        <p className="error" role="alert">
+          {message}
+        </p>
+      )}
+      {player && (
+        <article>
+          <h2>{player.name}</h2>
+          <p>
+            {tr.rank}: {player.rank} · {tr.points}: {player.points} · {tr.villageCount}: {player.villages.length}
+          </p>
+          <p>
+            <Link to={`/mesajlar?kime=${encodeURIComponent(player.name)}`}>{tr.writeMessage}</Link>
+          </p>
+          <ul className="rows">
+            {player.villages.map((village) => (
+              <li key={`${village.x}|${village.y}`}>
+                <Link to={`/harita?x=${village.x}&y=${village.y}`}>
+                  {village.name} ({village.x}|{village.y})
+                </Link>
+                <span>{village.points}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      )}
+      <h2>{tr.rankings}</h2>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{tr.rank}</th>
+              <th>{tr.player}</th>
+              <th>{tr.points}</th>
+              <th>{tr.villageCount}</th>
+              <th>{tr.averagePoints}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rankings.data?.map((row) => (
+              <tr key={row.name} className={row.name === name ? 'selected' : ''}>
+                <td>{row.rank}</td>
+                <td>
+                  <Link to={`/siralama?oyuncu=${encodeURIComponent(row.name)}`}>{row.name}</Link>
+                </td>
+                <td>{row.points}</td>
+                <td>{row.villages}</td>
+                <td>{row.average}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}

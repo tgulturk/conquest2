@@ -1,3 +1,4 @@
+import type { Village } from './api/client'
 import { tr } from './i18n/tr'
 
 export const resources = [
@@ -23,3 +24,10 @@ export const army = (units: (number | string)[]) =>
     .map((count, i) => (Number(count) > 0 ? `${tr.unitNames[i + 1]} ${count}` : ''))
     .filter(Boolean)
     .join(', ') || tr.none
+
+/** The same arithmetic as the server, for display only. The server decides what can be spent. */
+export function stockAt(village: Village, key: (typeof resources)[number][0], elapsed: number) {
+  const amount = Number(village.resources[key])
+  const produced = amount + (Number(village.perHour[key]) * elapsed) / 3600
+  return Math.floor(Math.max(amount, Math.min(Number(village.capacity), produced)))
+}

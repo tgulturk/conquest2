@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { getMe, logout } from './api/client'
 import { tr } from './i18n/tr'
 import ConfirmEmail from './pages/ConfirmEmail'
+import ConfirmEmailChange from './pages/ConfirmEmailChange'
 import ForgotPassword from './pages/ForgotPassword'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="/giris" element={signedIn ? <Navigate to="/" replace /> : <Login onSignedIn={refresh} />} />
         <Route path="/kayit" element={<Register />} />
         <Route path="/e-posta-dogrula" element={<ConfirmEmail />} />
+        <Route path="/e-posta-degistir" element={<ConfirmEmailChange />} />
         <Route path="/parolami-unuttum" element={<ForgotPassword />} />
         <Route path="/parola-sifirla" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/" replace />} />

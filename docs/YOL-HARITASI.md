@@ -62,8 +62,10 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 
 ## Aşama 6: Fetih ve kalan ekranlar
 
-- [ ] Misyoner, sadakat, köy ele geçirme.
-- [ ] Mesajlar, sıralama, toplu bakış, ayarlar.
+- [x] Misyoner, sadakat, köy ele geçirme.
+- [x] Mesajlar, sıralama, toplu bakış, ayarlar.
+- [ ] Haritada gerçek cihazda dokunma (sürükleme, iki parmakla yakınlaştırma) denemesi.
+- [ ] "Baştan Başla" ve giriş sayfası haberleri için karar (eskide Baştan Başla boştu).
 
 **Bitti:** eski oyundaki özelliklerin tamamı çalışır.
 

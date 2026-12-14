@@ -6,6 +6,13 @@ export type Report = Schemas['ReportResponse']
 export type TradeReport = Schemas['TradeReportResponse']
 export type MapState = Schemas['MapState']
 export type MapVillage = Schemas['MapVillage']
+export type Ranking = Schemas['Ranking']
+export type PlayerProfile = Schemas['PlayerProfile']
+export type Notices = Schemas['Notices']
+export type MailItem = Schemas['MailItem']
+export type Account = Schemas['AccountDetails']
+export type Mailbox = 'Inbox' | 'Outbox' | 'Trash'
+export type ReportKind = 'reports' | 'trade-reports'
 
 export class ApiError extends Error {
   readonly codes: string[]
@@ -82,3 +89,25 @@ export const sendResources = (villageId: string, request: Schemas['TradeRequest'
   post(`/api/villages/${villageId}/trades`, request)
 export const recallTrade = (villageId: string, tripId: number) =>
   send('DELETE', `/api/villages/${villageId}/trades/${tripId}`)
+
+const get = async <T>(url: string) => read<T>(await fetch(url))
+
+export const getRankings = () => get<Ranking[]>('/api/rankings')
+export const getPlayer = (name: string) => get<PlayerProfile>(`/api/players/${encodeURIComponent(name)}`)
+export const getNotices = () => get<Notices>('/api/notices')
+
+export const getMessages = (box: Mailbox) => get<MailItem[]>(`/api/messages/${box}`)
+export const sendMessage = (request: Schemas['MessageRequest']) => post('/api/messages', request)
+export const readMessages = (ids: number[]) => post('/api/messages/read', { ids })
+export const restoreMessages = (ids: number[]) => post('/api/messages/restore', { ids })
+export const deleteMessages = (box: Mailbox, ids: number[]) => post(`/api/messages/${box}/delete`, { ids })
+
+export const readReports = (kind: ReportKind, ids: number[]) => post(`/api/${kind}/read`, { ids })
+export const deleteReports = (kind: ReportKind, ids: number[]) => post(`/api/${kind}/delete`, { ids })
+
+export const getAccount = () => get<Account>('/api/account')
+export const changePassword = (request: Schemas['ChangePasswordRequest']) => post('/api/account/password', request)
+export const changeEmail = (request: Schemas['ChangeEmailRequest']) => post('/api/account/email', request)
+export const confirmEmailChange = (request: Schemas['ConfirmEmailChangeRequest']) =>
+  post('/api/auth/confirm-email-change', request)
+export const deleteAccount = (password: string) => post('/api/account/delete', { password })

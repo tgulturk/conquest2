@@ -1,0 +1,148 @@
+import { useState, type FormEvent } from 'react'
+import { changeEmail, changePassword, deleteAccount, getAccount, getRankings } from './api/client'
+import { tr } from './i18n/tr'
+import { useAction } from './useAction'
+import { useData } from './useData'
+
+interface Props {
+  loadedAt: number | undefined
+  reload: () => Promise<void>
+}
+
+export default function Settings({ loadedAt, reload }: Props) {
+  const account = useData(getAccount, 'account', loadedAt)
+  const rankings = useData(getRankings, 'rankings', loadedAt)
+  const own = rankings.data?.find((row) => row.name === account.data?.userName)
+
+  return (
+    <section>
+      <h2>{tr.profile}</h2>
+      {account.error && (
+        <p className="error" role="alert">
+          {account.error}
+        </p>
+      )}
+      {account.data && (
+        <p>
+          {tr.userName}: {account.data.userName}
+          <br />
+          {tr.email}: {account.data.email}
+          {own && (
+            <>
+              <br />
+              {tr.rank}: {own.rank} · {tr.points}: {own.points} · {tr.villageCount}: {own.villages}
+            </>
+          )}
+        </p>
+      )}
+
+      <Form
+        title={tr.changePassword}
+        fields={[
+          ['currentPassword', tr.currentPassword, 'password', 'current-password'],
+          ['newPassword', tr.newPassword, 'password', 'new-password'],
+          ['again', tr.newPasswordAgain, 'password', 'new-password'],
+        ]}
+        check={(v) => (v.newPassword === v.again ? '' : tr.passwordsDiffer)}
+        submit={(v) => changePassword({ currentPassword: v.currentPassword, newPassword: v.newPassword })}
+        done={tr.passwordSaved}
+        reload={reload}
+      />
+      <Form
+        title={tr.changeEmail}
+        fields={[
+          ['email', tr.newEmail, 'email', 'email'],
+          ['password', tr.password, 'password', 'current-password'],
+        ]}
+        submit={(v) => changeEmail({ email: v.email, password: v.password })}
+        done={tr.emailLinkSent}
+        reload={reload}
+      />
+
+      <h3>{tr.logins}</h3>
+      <ul className="rows">
+        {account.data?.logins.map((login) => (
+          <li key={`${login.at}${login.ipAddress}`}>
+            <span>{new Date(login.at).toLocaleString('tr-TR')}</span>
+            <span>
+              {login.ipAddress}
+              {!login.succeeded && ` · ${tr.failed}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <Form
+        title={tr.deleteAccount}
+        hint={tr.deleteAccountHint}
+        fields={[['password', tr.password, 'password', 'current-password']]}
+        check={() => (window.confirm(tr.deleteAccountConfirm) ? '' : null)}
+        // A full load: nothing of the deleted account stays in the page.
+        submit={(v) => deleteAccount(v.password).then(() => window.location.assign('/giris'))}
+        done=""
+        reload={reload}
+      />
+    </section>
+  )
+}
+
+interface FormProps {
+  title: string
+  hint?: string
+  fields: [name: string, label: string, type: string, autoComplete: string][]
+  /** An error to show instead of submitting, or null to stop silently. */
+  check?: (values: Record<string, string>) => string | null
+  submit: (values: Record<string, string>) => Promise<unknown>
+  done: string
+  reload: () => Promise<void>
+}
+
+function Form({ title, hint, fields, check, submit, done, reload }: FormProps) {
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [status, setStatus] = useState('')
+  const [refused, setRefused] = useState('')
+  const { error, busy, run } = useAction(reload)
+
+  const send = (event: FormEvent) => {
+    event.preventDefault()
+    setStatus('')
+    const problem = check ? check(values) : ''
+    setRefused(problem ?? '')
+    if (problem !== '') return
+    void run(async () => {
+      await submit(values)
+      setValues({})
+      setStatus(done)
+    })
+  }
+
+  return (
+    <>
+      <h3>{title}</h3>
+      {hint && <p>{hint}</p>}
+      <form onSubmit={send}>
+        {fields.map(([name, label, type, autoComplete]) => (
+          <label key={name}>
+            {label}
+            <input
+              required
+              type={type}
+              autoComplete={autoComplete}
+              value={values[name] ?? ''}
+              onChange={(e) => setValues({ ...values, [name]: e.target.value })}
+            />
+          </label>
+        ))}
+        {(refused || error) && (
+          <p className="error" role="alert">
+            {refused || error}
+          </p>
+        )}
+        {status && <p role="status">{status}</p>}
+        <button type="submit" disabled={busy}>
+          {title}
+        </button>
+      </form>
+    </>
+  )
+}

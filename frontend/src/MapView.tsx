@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useSearchParams } from 'react-router'
 import { getMap, type MapState, type MapVillage, type Village } from './api/client'
 import AttackForm from './AttackForm'
 import { errorText } from './errorText'
@@ -20,7 +21,12 @@ export default function MapView({ villages, loadedAt, reload }: Props) {
   const [map, setMap] = useState<MapState>()
   const [error, setError] = useState('')
   const [currentId, setCurrentId] = useState(villages[0]?.id)
-  const [tile, setTile] = useState<{ x: number; y: number } | null>(null)
+  // A village picked on a player's profile.
+  const [params] = useSearchParams()
+  const [linked] = useState(() =>
+    params.has('x') && params.has('y') ? { x: Number(params.get('x')), y: Number(params.get('y')) } : null,
+  )
+  const [tile, setTile] = useState<{ x: number; y: number } | null>(linked)
   const centred = useRef(false)
 
   const current = villages.find((village) => village.id === currentId) ?? villages[0]
@@ -66,10 +72,10 @@ export default function MapView({ villages, loadedAt, reload }: Props) {
     if (!scene || !map || !current) return
     scene.show(map.villages, Number(map.size), current.id)
     if (!centred.current) {
-      scene.centreOn(Number(current.x), Number(current.y))
+      scene.centreOn(linked?.x ?? Number(current.x), linked?.y ?? Number(current.y))
       centred.current = true
     }
-  }, [scene, map, current])
+  }, [scene, map, current, linked])
 
   useEffect(() => {
     scene?.select(selected ? tile : null)

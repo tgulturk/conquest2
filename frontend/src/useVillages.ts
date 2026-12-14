@@ -38,6 +38,7 @@ export function useVillages() {
       .configureLogging(LogLevel.Warning)
       .build()
     hub.on('villageChanged', () => void reload())
+    hub.on('messageReceived', () => void reload())
     hub.onreconnected(() => void reload())
     const started = hub.start().catch(() => {})
 

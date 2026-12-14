@@ -58,6 +58,7 @@ export function useVillages() {
         ...v.queue.map((o) => o.secondsLeft),
         ...v.training.map((o) => o.nextSecondsLeft),
         ...v.movements.map((m) => m.secondsLeft),
+        ...(v.research ? [v.research.secondsLeft] : []),
       ].some((left) => Number(left) <= elapsed),
     ) ?? false
   useEffect(() => {

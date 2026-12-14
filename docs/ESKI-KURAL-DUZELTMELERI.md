@@ -130,3 +130,15 @@ Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
 - Nüfus: köydeki, seferdeki ve yetişen askerler.
 
 **Aşama 6'ya kalan:** misyoner yalnız gönderilirse saldırı gücü olmadığı için ölmüyor; sadakat düşürme eklenirken ele alınmalı.
+
+## Demirci araştırması
+
+Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranından alındı.
+
+- Mızrakçı ve Kılıç Ustası araştırma istemez. Baltacı, Casus, Hafif ve Ağır Atlı her köyde bir kez araştırılmadan yetiştirilemez.
+- Gereksinim: birimin kendi bina koşulları ve en az 1. seviye Demirci.
+- Maliyet (odun / kil / demir): Baltacı 700/840/820, Casus 560/480/480, Hafif Atlı 2200/2400/2000, Ağır Atlı 3000/2400/2000.
+- Süre, Demirci seviyesinin `TimeReduce` oranıyla kısalır ve dünya hızına bölünür.
+- **Geçici değer:** temel süreler ölçülmedi; Baltacı ve Casus 600 sn, Hafif Atlı 1800 sn, Ağır Atlı 3600 sn kabul edildi.
+- Aynı anda tek araştırma yapılır; iptalde %75 iade edilir (varsayım).
+- Araştırma maliyetleri depo kapasitesini aşabilir (Hafif Atlı için Hammadde Deposu yükseltilmelidir).

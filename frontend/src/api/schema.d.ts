@@ -673,6 +673,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/villages/{villageId}/researches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResearchRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/villages/{villageId}/researches/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                    orderId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/villages/{villageId}/attacks": {
         parameters: {
             query?: never;
@@ -897,6 +1008,24 @@ export interface components {
             /** Format: int32 */
             level: number | string;
         };
+        ResearchOrderResponse: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: int32 */
+            unitId: number | string;
+            /** Format: double */
+            secondsLeft: number | string;
+        };
+        ResearchRequest: {
+            /** Format: int32 */
+            unitId: number | string;
+        };
+        ResearchResponse: {
+            cost: components["schemas"]["ResourcesResponse"];
+            /** Format: int32 */
+            seconds: number | string;
+            missing: components["schemas"]["RequirementResponse"][];
+        };
         ResetPasswordRequest: {
             /** Format: uuid */
             userId: string;
@@ -944,6 +1073,7 @@ export interface components {
             /** Format: double */
             secondsPerField: number | string;
             missing: components["schemas"]["RequirementResponse"][];
+            research: null | components["schemas"]["ResearchResponse"];
         };
         UpgradeResponse: {
             /** Format: int32 */
@@ -979,6 +1109,7 @@ export interface components {
             units: components["schemas"]["UnitResponse"][];
             training: components["schemas"]["TrainingResponse"][];
             movements: components["schemas"]["MovementResponse"][];
+            research: null | components["schemas"]["ResearchOrderResponse"];
         };
     };
     responses: never;

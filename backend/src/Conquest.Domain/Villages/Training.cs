@@ -25,6 +25,7 @@ public enum TrainError
     NotEnoughResources,
     NotEnoughPopulation,
     MissionaryLimit,
+    NotResearched,
 }
 
 public sealed partial class Village
@@ -78,6 +79,11 @@ public sealed partial class Village
         if (MissingUnitRequirements(unitId).Any())
         {
             return (null, TrainError.MissingRequirement);
+        }
+
+        if (!HasResearched(unitId))
+        {
+            return (null, TrainError.NotResearched);
         }
 
         var owned = Owned(marching, training);

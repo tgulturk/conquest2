@@ -90,6 +90,29 @@ public sealed class BattleTests : ConstructionTest
     }
 
     [Fact]
+    public async Task Research_finishes_on_its_own_and_opens_training()
+    {
+        var (client, village) = await Player("Deniz");
+        await Barracks(village);
+        await Db(db => db.Set<VillageBuilding>()
+            .Where(b => b.VillageId == village.Id && b.BuildingId == BuildingIds.Smithy)
+            .ExecuteUpdateAsync(set => set.SetProperty(b => b.Level, 2)));
+        await Db(db => db.Villages.ExecuteUpdateAsync(set => set
+            .SetProperty(v => v.Wood, 1000).SetProperty(v => v.Clay, 1000).SetProperty(v => v.Iron, 1000)));
+
+        await Fails(Train(client, village, UnitIds.Axeman, 1), HttpStatusCode.BadRequest, "NotResearched");
+        await Succeeds(Post(client, $"/api/villages/{village.Id}/researches", new ResearchRequest(UnitIds.Axeman)));
+        var waiting = await VillageOf(client);
+        Clock.Advance(TimeSpan.FromSeconds(waiting.Research!.SecondsLeft + 1));
+        await ProcessEvents();
+
+        var done = await VillageOf(client);
+        Assert.Null(done.Research);
+        Assert.Null(done.Units.Single(u => u.Id == UnitIds.Axeman).Research);
+        await Succeeds(Train(client, village, UnitIds.Axeman, 1));
+    }
+
+    [Fact]
     public async Task Bad_orders_are_refused()
     {
         var (deniz, home) = await Player("Deniz");

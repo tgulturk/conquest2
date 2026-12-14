@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { cancelTraining, train, type Village } from './api/client'
+import { cancelResearch, cancelTraining, startResearch, train, type Village } from './api/client'
 import { amounts, duration } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
@@ -29,6 +29,10 @@ export default function ArmySection({ village, elapsed, reload }: Props) {
         {village.units.map((unit) => {
           const id = Number(unit.id)
           const name = tr.unitNames[id]
+          // Until researched, the smithy's price and needs are what matter.
+          const research = unit.research
+          const order = village.research && Number(village.research.unitId) === id ? village.research : null
+          const missing = research ? research.missing : unit.missing
           return (
             <li key={id}>
               <span>
@@ -36,16 +40,49 @@ export default function ArmySection({ village, elapsed, reload }: Props) {
                 <br />
                 <small>
                   {amounts(unit.cost)} · {tr.population} {unit.population} · {duration(Number(unit.trainSeconds))}
-                  {unit.missing.length > 0 && (
+                  {research && !order && (
+                    <>
+                      <br />
+                      {tr.researchCost}: {amounts(research.cost)} · {duration(Number(research.seconds))}
+                    </>
+                  )}
+                  {order && (
+                    <>
+                      <br />
+                      {tr.researching}: <time>{duration(Math.max(0, Number(order.secondsLeft) - elapsed))}</time>
+                    </>
+                  )}
+                  {!order && missing.length > 0 && (
                     <em>
                       {' '}
                       · {tr.requires}:{' '}
-                      {unit.missing.map((r) => `${tr.buildingNames[Number(r.buildingId)]} ${r.level}`).join(', ')}
+                      {missing.map((r) => `${tr.buildingNames[Number(r.buildingId)]} ${r.level}`).join(', ')}
                     </em>
                   )}
                 </small>
               </span>
-              {unit.missing.length === 0 && (
+              {order && (
+                <button
+                  type="button"
+                  title={tr.cancelHint}
+                  aria-label={`${name}: ${tr.cancel}`}
+                  disabled={busy}
+                  onClick={() => run(() => cancelResearch(village.id, Number(order.id)))}
+                >
+                  {tr.cancel}
+                </button>
+              )}
+              {!order && research && missing.length === 0 && (
+                <button
+                  type="button"
+                  aria-label={`${name}: ${tr.research}`}
+                  disabled={busy || village.research !== null}
+                  onClick={() => run(() => startResearch(village.id, id))}
+                >
+                  {tr.research}
+                </button>
+              )}
+              {!research && missing.length === 0 && (
                 <form
                   className="inline"
                   onSubmit={(event) => {

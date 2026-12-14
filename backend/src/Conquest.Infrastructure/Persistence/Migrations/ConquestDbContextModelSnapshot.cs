@@ -183,6 +183,12 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid");
 
+                    b.PrimitiveCollection<int[]>("Researched")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasDefaultValueSql("'{}'");
+
                     b.Property<DateTimeOffset>("ResourcesUpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -567,6 +573,18 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasDiscriminator().HasValue("Construction");
                 });
 
+            modelBuilder.Entity("Conquest.Domain.Villages.ResearchOrder", b =>
+                {
+                    b.HasBaseType("Conquest.Domain.Villages.GameEvent");
+
+                    b.Property<int>("UnitId")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("integer")
+                        .HasColumnName("UnitId");
+
+                    b.HasDiscriminator().HasValue("Research");
+                });
+
             modelBuilder.Entity("Conquest.Domain.Villages.TrainingOrder", b =>
                 {
                     b.HasBaseType("Conquest.Domain.Villages.GameEvent");
@@ -578,7 +596,9 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("UnitId")
-                        .HasColumnType("integer");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("integer")
+                        .HasColumnName("UnitId");
 
                     b.Property<int>("UnitSeconds")
                         .HasColumnType("integer");

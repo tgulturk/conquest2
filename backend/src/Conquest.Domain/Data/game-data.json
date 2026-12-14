@@ -10398,5 +10398,35 @@
    "bLevel": 20,
    "wDefense": 107
   }
+ ],
+ "UnitResearch": [
+  {
+   "uID": 3,
+   "wood": 700,
+   "clay": 840,
+   "iron": 820,
+   "time": 600
+  },
+  {
+   "uID": 4,
+   "wood": 560,
+   "clay": 480,
+   "iron": 480,
+   "time": 600
+  },
+  {
+   "uID": 5,
+   "wood": 2200,
+   "clay": 2400,
+   "iron": 2000,
+   "time": 1800
+  },
+  {
+   "uID": 6,
+   "wood": 3000,
+   "clay": 2400,
+   "iron": 2000,
+   "time": 3600
+  }
  ]
 }

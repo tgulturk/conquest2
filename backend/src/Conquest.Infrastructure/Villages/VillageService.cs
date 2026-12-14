@@ -39,6 +39,10 @@ internal sealed class VillageService(
                 .Where(o => o.VillageId == village.Id)
                 .OrderBy(o => o.DueAt).ThenBy(o => o.Id)
                 .ToListAsync(cancellationToken);
+            var research = await db.ResearchOrders
+                .AsNoTracking()
+                .Where(o => o.VillageId == village.Id)
+                .ToListAsync(cancellationToken);
             // Own armies, and attacks on the way here.
             var movements = await db.Movements
                 .AsNoTracking()
@@ -58,7 +62,7 @@ internal sealed class VillageService(
             // Settled for display only: the processor, or the next command, saves it.
             var completed = village.Settle(queue, now, speed);
             states.Add(new VillageState(
-                village, queue.Except(completed).ToList(), training, movements, others, speed, now));
+                village, queue.Except(completed).ToList(), training, research, movements, others, speed, now));
         }
 
         return states;
@@ -127,6 +131,31 @@ internal sealed class VillageService(
             return error?.ToString();
         }, cancellationToken);
 
+    public Task<string?> ResearchAsync(Guid userId, Guid villageId, int unitId, CancellationToken cancellationToken) =>
+        ChangeAsync(userId, villageId, context =>
+        {
+            var (order, error) = context.Village.StartResearch(unitId, context.Research, context.Now, context.Speed);
+            if (order is not null)
+            {
+                db.ResearchOrders.Add(order);
+            }
+
+            return error?.ToString();
+        }, cancellationToken);
+
+    public Task<string?> CancelResearchAsync(
+        Guid userId, Guid villageId, long orderId, CancellationToken cancellationToken) =>
+        ChangeAsync(userId, villageId, context =>
+        {
+            var error = context.Village.CancelResearch(orderId, context.Research);
+            if (error is null)
+            {
+                db.ResearchOrders.Remove(context.Research.Single(o => o.Id == orderId));
+            }
+
+            return error?.ToString();
+        }, cancellationToken);
+
     public async Task<string?> AttackAsync(
         Guid userId, Guid villageId, int x, int y, int[] units, CancellationToken cancellationToken)
     {
@@ -188,6 +217,7 @@ internal sealed class VillageService(
         Village Village,
         List<ConstructionOrder> Construction,
         List<TrainingOrder> Training,
+        List<ResearchOrder> Research,
         List<ArmyMovement> Marching,
         double Speed,
         DateTimeOffset Now);
@@ -221,6 +251,9 @@ internal sealed class VillageService(
             var training = await db.TrainingOrders
                 .Where(o => o.VillageId == villageId)
                 .ToListAsync(cancellationToken);
+            var research = await db.ResearchOrders
+                .Where(o => o.VillageId == villageId)
+                .ToListAsync(cancellationToken);
             var marching = await db.Movements
                 .Where(m => m.VillageId == villageId)
                 .ToListAsync(cancellationToken);
@@ -233,7 +266,7 @@ internal sealed class VillageService(
                 construction.Remove(completed);
             }
 
-            var error = command(new CommandContext(village, construction, training, marching, speed, now));
+            var error = command(new CommandContext(village, construction, training, research, marching, speed, now));
 
             // The concurrency check only runs when the village row itself is written.
             db.Entry(village).Property(v => v.ResourcesUpdatedAt).IsModified = true;

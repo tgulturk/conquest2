@@ -10,6 +10,7 @@ public sealed record VillageState(
     Village Village,
     IReadOnlyList<ConstructionOrder> Queue,
     IReadOnlyList<TrainingOrder> Training,
+    IReadOnlyList<ResearchOrder> Research,
     IReadOnlyList<ArmyMovement> Movements,
     IReadOnlyDictionary<Guid, Village> Others,
     double Speed,
@@ -32,6 +33,10 @@ public interface IVillageService
     Task<string?> TrainAsync(Guid userId, Guid villageId, int unitId, int count, CancellationToken cancellationToken);
 
     Task<string?> CancelTrainingAsync(Guid userId, Guid villageId, long orderId, CancellationToken cancellationToken);
+
+    Task<string?> ResearchAsync(Guid userId, Guid villageId, int unitId, CancellationToken cancellationToken);
+
+    Task<string?> CancelResearchAsync(Guid userId, Guid villageId, long orderId, CancellationToken cancellationToken);
 
     Task<string?> AttackAsync(
         Guid userId, Guid villageId, int x, int y, int[] units, CancellationToken cancellationToken);

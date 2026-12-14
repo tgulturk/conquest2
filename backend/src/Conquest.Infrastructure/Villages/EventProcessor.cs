@@ -82,6 +82,14 @@ internal sealed class EventProcessor(
                 return [village];
             }
 
+            case ResearchOrder research:
+            {
+                var village = await SettleAsync(research.VillageId, research.DueAt, cancellationToken);
+                village.CompleteResearch(research);
+                db.Remove(research);
+                return [village];
+            }
+
             case ArmyMovement { Returning: true } movement:
             {
                 var home = await SettleAsync(movement.VillageId, movement.DueAt, cancellationToken);

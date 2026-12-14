@@ -320,6 +320,35 @@ public class TrainingTests
     }
 
     [Fact]
+    public void A_unit_is_researched_in_the_smithy_before_it_can_be_trained()
+    {
+        Level(BuildingIds.Smithy, 2);
+        (_village.Wood, _village.Clay, _village.Iron) = (1000, 1000, 1000);
+        Assert.Equal(TrainError.NotResearched, Refusal(UnitIds.Axeman, 1));
+
+        var (order, error) = _village.StartResearch(UnitIds.Axeman, [], Now, 1);
+
+        Assert.Null(error);
+        Assert.Equal((300, 160, 180), (_village.Wood, _village.Clay, _village.Iron));
+        Assert.Equal(Now.AddSeconds(498), order!.DueAt); // 600 s at 83%
+        Assert.Equal(
+            ResearchError.ResearchBusy, _village.StartResearch(UnitIds.Axeman, [order], Now, 1).Error);
+
+        _village.CompleteResearch(order);
+
+        Assert.Null(Refusal(UnitIds.Axeman, 1));
+        Assert.Equal(ResearchError.AlreadyResearched, _village.StartResearch(UnitIds.Axeman, [], Now, 1).Error);
+    }
+
+    [Fact]
+    public void Research_needs_the_buildings_and_spearmen_and_swordsmen_need_none()
+    {
+        Assert.Equal(ResearchError.MissingRequirement, _village.StartResearch(UnitIds.Axeman, [], Now, 1).Error);
+        Assert.Equal(ResearchError.InvalidUnit, _village.StartResearch(UnitIds.Spearman, [], Now, 1).Error);
+        Assert.True(_village.HasResearched(UnitIds.Swordsman));
+    }
+
+    [Fact]
     public void A_village_may_own_three_missionaries()
     {
         Level(BuildingIds.Palace, 1);

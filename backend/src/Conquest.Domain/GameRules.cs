@@ -81,6 +81,13 @@ public static class GameRules
     public static int HiddenResources(int level) =>
         Data.HiddenResources.SingleOrDefault(row => row.BLevel == level)?.HiddenResources ?? 0;
 
+    /// <summary>What the smithy charges before a unit can be trained; null if none is needed.</summary>
+    public static ResearchType? Research(int unitId) =>
+        Data.UnitResearch
+            .Where(row => row.UID == unitId)
+            .Select(row => new ResearchType(new ResourceAmounts(row.Wood, row.Clay, row.Iron), row.Time))
+            .SingleOrDefault();
+
     private static Tables Load()
     {
         using var stream = GameData.OpenJson();
@@ -101,7 +108,8 @@ public static class GameRules
         List<UnitRequirementRow> UnitRequirement,
         List<PopulationRow> Population,
         List<WallRow> WallDefense,
-        List<HiddenRow> HiddenResources);
+        List<HiddenRow> HiddenResources,
+        List<ResearchRow> UnitResearch);
 
     private sealed record UnitRow(
         int UID, int U1price, int U2price, int U3price, int UPopulation, int UAttack, int UGDefense,
@@ -114,6 +122,8 @@ public static class GameRules
     private sealed record WallRow(int BLevel, int WDefense);
 
     private sealed record HiddenRow(int BLevel, int HiddenResources);
+
+    private sealed record ResearchRow(int UID, int Wood, int Clay, int Iron, int Time);
 
     private sealed record BuildingPointRow(int BID, int BLevel, int Point);
 
@@ -136,6 +146,8 @@ public sealed record BuildingType(int BID, string BName, int StartingLevel);
 public sealed record UnitType(
     int Id, ResourceAmounts Cost, int Population, int Attack, int InfantryDefense, int CavalryDefense,
     int Speed, int Carry, int TrainSeconds, int BuildingId);
+
+public sealed record ResearchType(ResourceAmounts Cost, int Seconds);
 
 public sealed record BuildingRequirement(int BuildingId, int Level);
 

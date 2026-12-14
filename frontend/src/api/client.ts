@@ -65,6 +65,10 @@ export const train = (villageId: string, unitId: number, count: number) =>
   post(`/api/villages/${villageId}/trainings`, { unitId, count })
 export const cancelTraining = (villageId: string, orderId: number) =>
   send('DELETE', `/api/villages/${villageId}/trainings/${orderId}`)
+export const startResearch = (villageId: string, unitId: number) =>
+  post(`/api/villages/${villageId}/researches`, { unitId })
+export const cancelResearch = (villageId: string, orderId: number) =>
+  send('DELETE', `/api/villages/${villageId}/researches/${orderId}`)
 export const attack = (villageId: string, request: Schemas['AttackRequest']) =>
   post(`/api/villages/${villageId}/attacks`, request)
 export const recall = (villageId: string, movementId: number) =>

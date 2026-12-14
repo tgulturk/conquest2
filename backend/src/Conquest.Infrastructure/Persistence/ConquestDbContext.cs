@@ -17,6 +17,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<GameEvent> Events => Set<GameEvent>();
     public DbSet<ConstructionOrder> ConstructionOrders => Set<ConstructionOrder>();
     public DbSet<TrainingOrder> TrainingOrders => Set<TrainingOrder>();
+    public DbSet<ResearchOrder> ResearchOrders => Set<ResearchOrder>();
     public DbSet<ArmyMovement> Movements => Set<ArmyMovement>();
     public DbSet<BattleReport> BattleReports => Set<BattleReport>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
@@ -44,6 +45,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             village.Ignore(v => v.PopulationCapacity);
             // Villages founded before there were units start with none of each.
             village.Property(v => v.Units).HasDefaultValueSql("'{0,0,0,0,0,0,0}'");
+            village.Property(v => v.Researched).HasDefaultValueSql("'{}'");
             village.HasIndex(v => new { v.WorldId, v.X, v.Y }).IsUnique();
             village.HasIndex(v => v.OwnerId);
             village.HasOne<World>().WithMany().HasForeignKey(v => v.WorldId).OnDelete(DeleteBehavior.Restrict);
@@ -58,7 +60,8 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             gameEvent.HasDiscriminator<string>("Type")
                 .HasValue<ConstructionOrder>("Construction")
                 .HasValue<TrainingOrder>("Training")
-                .HasValue<ArmyMovement>("Movement");
+                .HasValue<ArmyMovement>("Movement")
+                .HasValue<ResearchOrder>("Research");
             gameEvent.Property(e => e.Version).IsRowVersion();
             gameEvent.Property<string>("Type").HasMaxLength(30);
             gameEvent.HasIndex(e => new { e.DueAt, e.Id });
@@ -66,7 +69,10 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             gameEvent.HasOne<Village>().WithMany().HasForeignKey(e => e.VillageId);
         });
         builder.Entity<ConstructionOrder>();
+        // Both name a unit, in one column.
+        builder.Entity<ResearchOrder>().Property(o => o.UnitId).HasColumnName("UnitId");
         builder.Entity<TrainingOrder>().Ignore(o => o.EndsAt);
+        builder.Entity<TrainingOrder>().Property(o => o.UnitId).HasColumnName("UnitId");
         builder.Entity<ArmyMovement>(movement =>
         {
             movement.HasIndex(m => m.TargetVillageId);

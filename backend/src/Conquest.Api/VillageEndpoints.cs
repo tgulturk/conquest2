@@ -18,6 +18,12 @@ public sealed record BuildingResponse(
 
 public sealed record ConstructionResponse(long Id, int BuildingId, int Level, double SecondsLeft, bool Cancellable);
 
+/// <summary>Still to be done in the smithy before the unit can be trained.</summary>
+public sealed record ResearchResponse(
+    ResourcesResponse Cost, int Seconds, IReadOnlyList<RequirementResponse> Missing);
+
+public sealed record ResearchOrderResponse(long Id, int UnitId, double SecondsLeft);
+
 /// <summary>Cost, population, training and march time are all per single unit.</summary>
 public sealed record UnitResponse(
     int Id,
@@ -26,7 +32,8 @@ public sealed record UnitResponse(
     int Population,
     int TrainSeconds,
     double SecondsPerField,
-    IReadOnlyList<RequirementResponse> Missing);
+    IReadOnlyList<RequirementResponse> Missing,
+    ResearchResponse? Research);
 
 public sealed record TrainingResponse(
     long Id, int UnitId, int BuildingId, int Remaining, double NextSecondsLeft, double SecondsLeft);
@@ -67,7 +74,8 @@ public sealed record VillageResponse(
     int PopulationCapacity,
     IReadOnlyList<UnitResponse> Units,
     IReadOnlyList<TrainingResponse> Training,
-    IReadOnlyList<MovementResponse> Movements);
+    IReadOnlyList<MovementResponse> Movements,
+    ResearchOrderResponse? Research);
 
 public sealed record ReportVillageResponse(string Name, int X, int Y);
 
@@ -91,6 +99,7 @@ public sealed record ReportResponse(
 
 public sealed record BuildRequest(int BuildingId);
 public sealed record TrainRequest(int UnitId, int Count);
+public sealed record ResearchRequest(int UnitId);
 public sealed record AttackRequest(int X, int Y, int[] Units);
 
 public static class VillageEndpoints
@@ -120,6 +129,15 @@ public static class VillageEndpoints
         villages.MapDelete("/{villageId:guid}/trainings/{orderId:long}", async (
             Guid villageId, long orderId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.CancelTrainingAsync(UserId(user), villageId, orderId, ct)));
+
+        villages.MapPost("/{villageId:guid}/researches", async (
+            Guid villageId, ResearchRequest request, ClaimsPrincipal user, IVillageService service,
+            CancellationToken ct) =>
+            ToResult(await service.ResearchAsync(UserId(user), villageId, request.UnitId, ct)));
+
+        villages.MapDelete("/{villageId:guid}/researches/{orderId:long}", async (
+            Guid villageId, long orderId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.CancelResearchAsync(UserId(user), villageId, orderId, ct)));
 
         villages.MapPost("/{villageId:guid}/attacks", async (
             Guid villageId, AttackRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -191,7 +209,13 @@ public static class VillageEndpoints
                 unit.Population,
                 village.TrainingSeconds(unit.Id, speed),
                 unit.Speed / 6.0 / speed,
-                ToResponse(village.MissingUnitRequirements(unit.Id))))
+                ToResponse(village.MissingUnitRequirements(unit.Id)),
+                village.HasResearched(unit.Id)
+                    ? null
+                    : new ResearchResponse(
+                        ToResponse(GameRules.Research(unit.Id)!.Cost),
+                        village.ResearchSeconds(unit.Id, speed),
+                        ToResponse(village.MissingResearchRequirements(unit.Id)))))
                 .ToList(),
             state.Training.Select(order => new TrainingResponse(
                 order.Id,
@@ -201,7 +225,11 @@ public static class VillageEndpoints
                 SecondsUntil(order.DueAt, state.Now),
                 SecondsUntil(order.EndsAt, state.Now)))
                 .ToList(),
-            state.Movements.Select(movement => ToResponse(movement, state)).ToList());
+            state.Movements.Select(movement => ToResponse(movement, state)).ToList(),
+            state.Research
+                .Select(order => new ResearchOrderResponse(
+                    order.Id, order.UnitId, SecondsUntil(order.DueAt, state.Now)))
+                .SingleOrDefault());
     }
 
     private static MovementResponse ToResponse(ArmyMovement movement, VillageState state)

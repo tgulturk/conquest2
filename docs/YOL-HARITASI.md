@@ -6,7 +6,7 @@ Sıra, her aşama sonunda çalışan ve denenebilir bir şey olacak şekilde kur
 
 ## Aşama 0: Hazırlık
 
-- [ ] .NET 10 SDK, Docker ve Node kurulu ve çalışır durumda. Node 26 hazır; .NET 10 SDK kurulacak; Docker kurulu ama çalışmıyor.
+- [x] .NET 10 SDK (10.0.405), Docker (23.0.5) ve Node (26) kurulu ve çalışıyor.
 - [x] `conquest2` içindeki mevcut dosyalar commit edildi (`asama-0` dalı).
 - [x] GitHub reposu bağlı (`tgulturk/conquest2`).
 - [x] Eski veritabanı tanımları dışa aktarıldı (`docs/eski-db`).

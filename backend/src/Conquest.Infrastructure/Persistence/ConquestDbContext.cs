@@ -22,6 +22,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<BattleReport> BattleReports => Set<BattleReport>();
     public DbSet<MerchantTrip> Trades => Set<MerchantTrip>();
     public DbSet<TradeReport> TradeReports => Set<TradeReport>();
+    public DbSet<Message> Messages => Set<Message>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -43,6 +44,8 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
         {
             village.Property(v => v.Name).HasMaxLength(50);
             village.Property(v => v.Version).IsRowVersion();
+            // Villages founded before there were missionaries are at full loyalty, whatever the date.
+            village.Property(v => v.LoyaltyChangedAt).HasDefaultValueSql("now()");
             village.Ignore(v => v.Points);
             village.Ignore(v => v.Merchants);
             village.Ignore(v => v.PopulationCapacity);
@@ -124,6 +127,16 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             report.HasIndex(r => new { r.DefenderId, r.At });
             report.HasOne<User>().WithMany().HasForeignKey(r => r.AttackerId).OnDelete(DeleteBehavior.SetNull);
             report.HasOne<User>().WithMany().HasForeignKey(r => r.DefenderId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Message>(message =>
+        {
+            message.Property(m => m.Subject).HasMaxLength(Message.MaxSubjectLength);
+            message.Property(m => m.Body).HasMaxLength(Message.MaxBodyLength);
+            message.HasIndex(m => new { m.RecipientId, m.SentAt });
+            message.HasIndex(m => new { m.SenderId, m.SentAt });
+            message.HasOne<User>().WithMany().HasForeignKey(m => m.SenderId).OnDelete(DeleteBehavior.SetNull);
+            message.HasOne<User>().WithMany().HasForeignKey(m => m.RecipientId).OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<VillageBuilding>().HasKey(b => new { b.VillageId, b.BuildingId });

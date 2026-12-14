@@ -93,8 +93,13 @@ public class BattleTests
     }
 
     [Fact]
-    public void Missionaries_neither_attack_nor_die_when_they_come_alone() =>
-        Losses(Battle.Fight(Army.Of((Missionary, 1)), Army.Of((Spear, 100)), 0, 0), Army.None(), Army.None());
+    public void A_missionary_alone_dies_at_a_defended_village_and_passes_an_empty_one()
+    {
+        Losses(
+            Battle.Fight(Army.Of((Missionary, 1)), Army.Of((Spear, 100)), 0, 0),
+            Army.Of((Missionary, 1)), Army.None());
+        Losses(Battle.Fight(Army.Of((Missionary, 1)), Army.None(), 0, 0), Army.None(), Army.None());
+    }
 
     [Theory]
     [InlineData(20, 0, 0)]
@@ -128,12 +133,16 @@ public class RaidTests
     private readonly Village _home = Village.Found(World.DefaultId, Guid.NewGuid(), "Saldıran", 0, 0, Now);
     private readonly Village _target = Village.Found(World.DefaultId, Guid.NewGuid(), "Savunan", 10, 0, Now);
 
+    private int _loyaltyDrop = 25;
+    private bool _conquerable = true;
+
     private (ArmyMovement Movement, BattleReport Report) Attack(int[] army)
     {
         _home.Units = army.ToArray();
         var (movement, error) = _home.Attack(_target, army, Now, 1);
         Assert.Null(error);
-        return (movement!, Raid.Resolve(movement!, _home, _target, Army.Of((UnitIds.Axeman, 7)), 0));
+        return (movement!, Raid.Resolve(
+            movement!, _home, _target, Army.Of((UnitIds.Axeman, 7)), 0, _loyaltyDrop, _conquerable, 1));
     }
 
     private void Level(Village village, int building, int level) =>
@@ -251,6 +260,71 @@ public class RaidTests
         Assert.Null(_home.Recall(movement, Now.AddSeconds(600)));
         Assert.Equal(Now.AddSeconds(1200), movement.DueAt);
         Assert.Equal(RecallError.NotFound, _home.Recall(movement, Now.AddSeconds(601)));
+    }
+
+    private static readonly int[] Escort = Army.Of((UnitIds.Axeman, 50), (UnitIds.Missionary, 2));
+
+    [Fact]
+    public void A_surviving_missionary_lowers_the_loyalty_once_per_attack()
+    {
+        var (movement, report) = Attack(Escort);
+
+        Assert.Equal((100, 75, false), (report.LoyaltyBefore, report.LoyaltyAfter, report.Conquered));
+        Assert.Equal(75, _target.LoyaltyAt(report.At, 1));
+        Assert.Equal(2, movement.Units[UnitIds.Missionary - 1]);
+    }
+
+    [Fact]
+    public void At_zero_loyalty_the_village_changes_hands_and_one_missionary_stays()
+    {
+        _loyaltyDrop = 100;
+        var loser = _target.OwnerId;
+
+        var (movement, report) = Attack(Escort);
+
+        Assert.True(report.Conquered);
+        Assert.Equal(_home.OwnerId, _target.OwnerId);
+        Assert.Equal(loser, report.DefenderId);
+        Assert.Equal(20, _target.Loyalty);
+        Assert.Equal(Army.None(), _target.Units);
+        Assert.Equal(1, movement.Units[UnitIds.Missionary - 1]);
+    }
+
+    [Fact]
+    public void A_last_village_keeps_its_loyalty()
+    {
+        _conquerable = false;
+        _loyaltyDrop = 100;
+        var owner = _target.OwnerId;
+
+        var (_, report) = Attack(Escort);
+
+        Assert.Null(report.LoyaltyBefore);
+        Assert.Equal((owner, 100), (_target.OwnerId, _target.Loyalty));
+    }
+
+    [Fact]
+    public void A_beaten_army_leaves_the_loyalty_alone()
+    {
+        _target.Units = Army.Of((UnitIds.Spearman, 1000));
+
+        var (_, report) = Attack(Army.Of((UnitIds.Axeman, 1), (UnitIds.Missionary, 1)));
+
+        Assert.Null(report.LoyaltyBefore);
+        Assert.Equal(100, _target.Loyalty);
+    }
+
+    [Fact]
+    public void Loyalty_returns_by_one_an_hour_up_to_a_hundred_without_losing_part_hours()
+    {
+        _target.Sway(60, _home.OwnerId!.Value, Now, 1);
+
+        Assert.Equal(40, _target.LoyaltyAt(Now.AddMinutes(59), 1));
+        // Settling in between must not restart the hour.
+        _target.Settle([], Now.AddMinutes(59), 1);
+        Assert.Equal(41, _target.LoyaltyAt(Now.AddMinutes(60), 1));
+        Assert.Equal(42, _target.LoyaltyAt(Now.AddHours(1), 2));
+        Assert.Equal(100, _target.LoyaltyAt(Now.AddDays(30), 1));
     }
 }
 

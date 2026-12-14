@@ -1,0 +1,174 @@
+using Conquest.Application;
+using Conquest.Domain;
+using Conquest.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Conquest.Infrastructure.Players;
+
+internal sealed class PlayerService(
+    ConquestDbContext db, TimeProvider time, ILookupNormalizer names, IVillageNotifier notifier) : IPlayerService
+{
+    private const int MailCount = 100;
+
+    // ponytail: every ranking is computed from all villages, a few thousand rows at the planned size.
+    // Cache it (HybridCache) if the query shows up in the traces.
+    public async Task<IReadOnlyList<Ranking>> RankingsAsync(CancellationToken cancellationToken)
+    {
+        var villages = await db.Villages
+            .AsNoTracking()
+            .Include(v => v.Buildings)
+            .Where(v => v.OwnerId != null)
+            .ToListAsync(cancellationToken);
+        var users = await db.Users
+            .Where(u => db.Villages.Any(v => v.OwnerId == u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.UserName!, cancellationToken);
+
+        return villages
+            .GroupBy(v => v.OwnerId!.Value)
+            .Where(owner => users.ContainsKey(owner.Key))
+            .Select(owner => (Name: users[owner.Key], Villages: owner.Count(), Points: owner.Sum(v => v.Points)))
+            .OrderByDescending(player => player.Points).ThenBy(player => player.Name, StringComparer.OrdinalIgnoreCase)
+            .Select((player, index) => new Ranking(
+                index + 1, player.Name, player.Villages, player.Points, player.Points / player.Villages))
+            .ToList();
+    }
+
+    public async Task<PlayerProfile?> ProfileAsync(string name, CancellationToken cancellationToken)
+    {
+        var userId = await FindAsync(name, cancellationToken);
+        if (userId is null)
+        {
+            return null;
+        }
+
+        var villages = await db.Villages
+            .AsNoTracking()
+            .Include(v => v.Buildings)
+            .Where(v => v.OwnerId == userId)
+            .OrderBy(v => v.CreatedAt)
+            .ToListAsync(cancellationToken);
+        var normalized = names.NormalizeName(name.Trim());
+        var ranking = (await RankingsAsync(cancellationToken))
+            .SingleOrDefault(r => names.NormalizeName(r.Name) == normalized);
+
+        return ranking is null
+            ? null
+            : new PlayerProfile(
+                ranking.Name,
+                ranking.Rank,
+                ranking.Points,
+                villages.Select(v => new PlayerVillage(v.Name, v.X, v.Y, v.Points)).ToList());
+    }
+
+    public async Task<Notices> NoticesAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var messages = await db.Messages.CountAsync(
+            m => m.RecipientId == userId && m.RecipientFolder == MessageFolder.Inbox && !m.Read, cancellationToken);
+        var battles = await db.BattleReports.CountAsync(
+            r => (r.AttackerId == userId && !r.AttackerRead && !r.AttackerDeleted)
+                || (r.DefenderId == userId && r.DefenderInformed && !r.DefenderRead && !r.DefenderDeleted),
+            cancellationToken);
+        var trades = await db.TradeReports.CountAsync(
+            r => (r.SenderId == userId && !r.SenderRead && !r.SenderDeleted)
+                || (r.ReceiverId == userId && !r.ReceiverRead && !r.ReceiverDeleted),
+            cancellationToken);
+
+        return new Notices(messages, battles + trades);
+    }
+
+    public async Task<IReadOnlyList<MailItem>> MessagesAsync(
+        Guid userId, Mailbox box, CancellationToken cancellationToken)
+    {
+        var outbox = box == Mailbox.Outbox;
+        var folder = box == Mailbox.Trash ? MessageFolder.Trash : MessageFolder.Inbox;
+        var messages = outbox
+            ? db.Messages.Where(m => m.SenderId == userId && !m.SenderDeleted)
+            : db.Messages.Where(m => m.RecipientId == userId && m.RecipientFolder == folder);
+
+        return await messages
+            .AsNoTracking()
+            .OrderByDescending(m => m.SentAt).ThenByDescending(m => m.Id)
+            .Take(MailCount)
+            .Select(m => new MailItem(
+                m.Id,
+                db.Users.Where(u => u.Id == (outbox ? m.RecipientId : m.SenderId)).Select(u => u.UserName)
+                    .FirstOrDefault(),
+                m.Subject,
+                m.Body,
+                m.SentAt,
+                m.Read))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<string?> SendMessageAsync(
+        Guid userId, string to, string subject, string body, CancellationToken cancellationToken)
+    {
+        subject = subject.Trim();
+        if (subject.Length == 0 || string.IsNullOrWhiteSpace(body))
+        {
+            return "EmptyMessage";
+        }
+
+        if (subject.Length > Message.MaxSubjectLength || body.Length > Message.MaxBodyLength)
+        {
+            return "MessageTooLong";
+        }
+
+        if (await FindAsync(to, cancellationToken) is not { } recipient)
+        {
+            return "UnknownPlayer";
+        }
+
+        db.Messages.Add(new Message
+        {
+            SenderId = userId,
+            RecipientId = recipient,
+            Subject = subject,
+            Body = body,
+            SentAt = time.GetUtcNow(),
+        });
+        await db.SaveChangesAsync(cancellationToken);
+        await notifier.MessageReceivedAsync(recipient, cancellationToken);
+
+        return null;
+    }
+
+    public Task MarkMessagesReadAsync(Guid userId, long[] ids, CancellationToken cancellationToken) =>
+        db.Messages
+            .Where(m => ids.Contains(m.Id) && m.RecipientId == userId)
+            .ExecuteUpdateAsync(set => set.SetProperty(m => m.Read, true), cancellationToken);
+
+    public Task DeleteMessagesAsync(Guid userId, Mailbox box, long[] ids, CancellationToken cancellationToken)
+    {
+        var chosen = db.Messages.Where(m => ids.Contains(m.Id));
+
+        if (box == Mailbox.Outbox)
+        {
+            return chosen.Where(m => m.SenderId == userId)
+                .ExecuteUpdateAsync(set => set.SetProperty(m => m.SenderDeleted, true), cancellationToken);
+        }
+
+        var (from, to) = box == Mailbox.Trash
+            ? (MessageFolder.Trash, MessageFolder.Removed)
+            : (MessageFolder.Inbox, MessageFolder.Trash);
+
+        return chosen.Where(m => m.RecipientId == userId && m.RecipientFolder == from)
+            .ExecuteUpdateAsync(set => set.SetProperty(m => m.RecipientFolder, to), cancellationToken);
+    }
+
+    public Task RestoreMessagesAsync(Guid userId, long[] ids, CancellationToken cancellationToken) =>
+        db.Messages
+            .Where(m => ids.Contains(m.Id) && m.RecipientId == userId && m.RecipientFolder == MessageFolder.Trash)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(m => m.RecipientFolder, MessageFolder.Inbox), cancellationToken);
+
+    private async Task<Guid?> FindAsync(string name, CancellationToken cancellationToken)
+    {
+        var normalized = names.NormalizeName(name.Trim());
+        return await db.Users
+            .Where(u => u.NormalizedUserName == normalized)
+            .Select(u => (Guid?)u.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+}

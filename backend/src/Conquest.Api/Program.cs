@@ -45,6 +45,7 @@ if (app.Environment.IsDevelopment())
 app.MapHealth();
 app.MapAuth();
 app.MapVillages();
+app.MapPlayers();
 app.MapHub<GameHub>(GameHub.Path);
 
 app.Run();

@@ -117,6 +117,17 @@ public sealed class RecordingNotifier : IVillageNotifier
     public Task VillageChangedAsync(Guid ownerId, Guid villageId, CancellationToken cancellationToken)
     {
         Villages.Enqueue(villageId);
+        Owners.Enqueue((ownerId, villageId));
+        return Task.CompletedTask;
+    }
+
+    public ConcurrentQueue<(Guid Owner, Guid Village)> Owners { get; } = new();
+
+    public ConcurrentQueue<Guid> Inboxes { get; } = new();
+
+    public Task MessageReceivedAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        Inboxes.Enqueue(userId);
         return Task.CompletedTask;
     }
 }

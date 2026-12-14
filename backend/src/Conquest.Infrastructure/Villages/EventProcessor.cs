@@ -36,7 +36,7 @@ internal sealed class EventProcessor(
                 return;
             }
 
-            List<Village> changed;
+            List<(Guid? Owner, Guid Village)> changed;
             try
             {
                 changed = await ApplyAsync(next, cancellationToken);
@@ -49,18 +49,18 @@ internal sealed class EventProcessor(
                 continue;
             }
 
-            foreach (var village in changed)
+            foreach (var (owner, village) in changed)
             {
-                if (village.OwnerId is { } owner)
+                if (owner is { } id)
                 {
-                    await notifier.VillageChangedAsync(owner, village.Id, cancellationToken);
+                    await notifier.VillageChangedAsync(id, village, cancellationToken);
                 }
             }
         }
     }
 
     /// <summary>Makes the changes of one event and returns the villages whose owners should hear of it.</summary>
-    private async Task<List<Village>> ApplyAsync(GameEvent next, CancellationToken cancellationToken)
+    private async Task<List<(Guid? Owner, Guid Village)>> ApplyAsync(GameEvent next, CancellationToken cancellationToken)
     {
         // Loaded again to be tracked. Gone or moved means another processor or a command got here first.
         var due = await db.Events.SingleOrDefaultAsync(e => e.Id == next.Id, cancellationToken);
@@ -79,7 +79,7 @@ internal sealed class EventProcessor(
                     db.Remove(order);
                 }
 
-                return [village];
+                return [Changed(village)];
             }
 
             case ResearchOrder research:
@@ -87,7 +87,7 @@ internal sealed class EventProcessor(
                 var village = await SettleAsync(research.VillageId, research.DueAt, cancellationToken);
                 village.CompleteResearch(research);
                 db.Remove(research);
-                return [village];
+                return [Changed(village)];
             }
 
             case ArmyMovement { Returning: true } movement:
@@ -95,35 +95,18 @@ internal sealed class EventProcessor(
                 var home = await SettleAsync(movement.VillageId, movement.DueAt, cancellationToken);
                 home.Welcome(movement);
                 db.Remove(movement);
-                return [home];
+                return [Changed(home)];
             }
 
             case ArmyMovement movement:
-            {
-                var target = await SettleAsync(movement.TargetVillageId, movement.DueAt, cancellationToken);
-                var source = await db.Villages.AsNoTracking()
-                    .SingleAsync(v => v.Id == movement.VillageId, cancellationToken);
-                var outside = (await db.Movements.AsNoTracking()
-                        .Where(m => m.VillageId == target.Id)
-                        .ToListAsync(cancellationToken))
-                    .Aggregate(Army.None(), (sum, m) => Army.Add(sum, m.Units));
-
-                var luck = Random.Shared.Next(-Battle.MaxLuck, Battle.MaxLuck + 1);
-                db.BattleReports.Add(Raid.Resolve(movement, source, target, outside, luck));
-                if (movement.Units.All(count => count == 0))
-                {
-                    db.Remove(movement);
-                }
-
-                return [source, target];
-            }
+                return await ArriveAsync(movement, cancellationToken);
 
             case MerchantTrip { Returning: true } trip:
             {
                 var home = await SettleAsync(trip.VillageId, trip.DueAt, cancellationToken);
                 home.Welcome(trip);
                 db.Remove(trip);
-                return [home];
+                return [Changed(home)];
             }
 
             case MerchantTrip trip:
@@ -132,13 +115,68 @@ internal sealed class EventProcessor(
                 var sender = await db.Villages.AsNoTracking()
                     .SingleAsync(v => v.Id == trip.VillageId, cancellationToken);
                 db.TradeReports.Add(target.Unload(trip, sender));
-                return [sender, target];
+                return [Changed(sender), Changed(target)];
             }
 
             default:
                 // A construction: settling the village up to its time completes it.
-                return [await SettleAsync(due.VillageId, due.DueAt, cancellationToken)];
+                return [Changed(await SettleAsync(due.VillageId, due.DueAt, cancellationToken))];
         }
+    }
+
+    private static (Guid? Owner, Guid Village) Changed(Village village) => (village.OwnerId, village.Id);
+
+    private async Task<List<(Guid? Owner, Guid Village)>> ArriveAsync(
+        ArmyMovement movement, CancellationToken cancellationToken)
+    {
+        var target = await SettleAsync(movement.TargetVillageId, movement.DueAt, cancellationToken);
+        var source = await db.Villages.AsNoTracking()
+            .SingleAsync(v => v.Id == movement.VillageId, cancellationToken);
+        var defender = target.OwnerId;
+        if (defender is not null && defender == source.OwnerId)
+        {
+            Village.TurnBack(movement);
+            return [Changed(source)];
+        }
+
+        var outside = (await db.Movements.AsNoTracking()
+                .Where(m => m.VillageId == target.Id)
+                .ToListAsync(cancellationToken))
+            .Aggregate(Army.None(), (sum, m) => Army.Add(sum, m.Units));
+
+        // A player's last village cannot be taken. Bandits have no such protection.
+        var others = defender is null
+            ? []
+            : await db.Villages.Include(v => v.Buildings)
+                .Where(v => v.OwnerId == defender && v.Id != target.Id)
+                .ToListAsync(cancellationToken);
+        var speed = await db.Worlds.Where(w => w.Id == target.WorldId).Select(w => w.Speed)
+            .SingleAsync(cancellationToken);
+
+        var luck = Random.Shared.Next(-Battle.MaxLuck, Battle.MaxLuck + 1);
+        var drop = Random.Shared.Next(Raid.MinLoyaltyDrop, Raid.MaxLoyaltyDrop + 1);
+        var report = Raid.Resolve(
+            movement, source, target, outside, luck, drop, defender is null || others.Count > 0, speed);
+        db.BattleReports.Add(report);
+        if (movement.Units.All(count => count == 0))
+        {
+            db.Remove(movement);
+        }
+
+        if (report.Conquered)
+        {
+            // Rule C8: what the old owner had under way here is gone, troops outside included.
+            await db.DropEventsAsync(target.Id, cancellationToken);
+
+            // Writing the loser's other villages too makes two conquests at once collide, so that
+            // neither takes what has just become the last one.
+            foreach (var other in others)
+            {
+                db.Entry(other).Property(v => v.ResourcesUpdatedAt).IsModified = true;
+            }
+        }
+
+        return [Changed(source), Changed(target), (defender, target.Id)];
     }
 
     private async Task<Village> SettleAsync(Guid villageId, DateTimeOffset until, CancellationToken cancellationToken)

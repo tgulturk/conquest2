@@ -23,6 +23,17 @@ public sealed class BattleReport
     public int Luck { get; set; }
     public bool AttackerWon { get; set; }
 
+    // Set when a missionary got through; loyalty before and after.
+    public int? LoyaltyBefore { get; set; }
+    public int? LoyaltyAfter { get; set; }
+    public bool Conquered { get; set; }
+
+    // Each side reads and deletes its own copy.
+    public bool AttackerRead { get; set; }
+    public bool AttackerDeleted { get; set; }
+    public bool DefenderRead { get; set; }
+    public bool DefenderDeleted { get; set; }
+
     /// <summary>False after a spy mission in which nobody was caught.</summary>
     public bool DefenderInformed { get; set; }
 
@@ -51,13 +62,19 @@ public sealed class BattleReport
 
 public static class Raid
 {
+    public const int MinLoyaltyDrop = 20;
+    public const int MaxLoyaltyDrop = 30;
+
     /// <summary>
     /// Fights the battle of an arriving army: the target loses units and loot, and the movement becomes
     /// the survivors' way home. With no survivors the movement is left empty for the caller to remove.
     /// The target has to be settled up to the arrival.
     /// </summary>
+    /// <param name="loyaltyDrop">What a surviving missionary takes off, once per attack.</param>
+    /// <param name="conquerable">False for a player's last village, which cannot be taken.</param>
     public static BattleReport Resolve(
-        ArmyMovement movement, Village source, Village target, int[] targetOutside, int luck)
+        ArmyMovement movement, Village source, Village target, int[] targetOutside, int luck,
+        int loyaltyDrop, bool conquerable, double speed)
     {
         var sent = movement.Units;
         var defenders = target.Units;
@@ -114,6 +131,21 @@ public static class Raid
         if (SpiesSurvived(90))
         {
             report.SeenOutsideUnits = targetOutside.ToArray();
+        }
+
+        // A missionary who lives means the defenders are gone or there were none.
+        var missionary = UnitIds.Missionary - 1;
+        if (conquerable && report.AttackerWon && survivors[missionary] > 0 && source.OwnerId is { } attacker)
+        {
+            report.LoyaltyBefore = target.LoyaltyAt(movement.DueAt, speed);
+            report.Conquered = target.Sway(loyaltyDrop, attacker, movement.DueAt, speed);
+            report.LoyaltyAfter = target.Loyalty;
+
+            // Taking a village uses up one missionary.
+            if (report.Conquered)
+            {
+                survivors[missionary]--;
+            }
         }
 
         movement.Units = survivors;

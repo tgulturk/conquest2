@@ -8,6 +8,11 @@ internal static class EmailTexts
          $"Merhaba {userName},\n\nHesabını etkinleştirmek için bağlantıyı aç:\n{link}\n\n"
          + "Bu hesabı sen açmadıysan bu iletiyi yok say.\n");
 
+    public static (string Subject, string Body) ChangeEmail(string userName, string link) =>
+        ("Conquest: yeni e-posta adresini doğrula",
+         $"Merhaba {userName},\n\nHesabının e-posta adresini bu adres yapmak için bağlantıyı aç:\n{link}\n\n"
+         + "Bu isteği sen yapmadıysan bu iletiyi yok say.\n");
+
     public static (string Subject, string Body) ResetPassword(string userName, string link) =>
         ("Conquest: parola sıfırlama",
          $"Merhaba {userName},\n\nYeni parola belirlemek için bağlantıyı aç:\n{link}\n\n"

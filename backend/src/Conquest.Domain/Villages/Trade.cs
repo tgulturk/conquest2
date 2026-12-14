@@ -43,6 +43,12 @@ public sealed class TradeReport
     public double Wood { get; set; }
     public double Clay { get; set; }
     public double Iron { get; set; }
+
+    // Each side reads and deletes its own copy.
+    public bool SenderRead { get; set; }
+    public bool SenderDeleted { get; set; }
+    public bool ReceiverRead { get; set; }
+    public bool ReceiverDeleted { get; set; }
 }
 
 public enum TradeError

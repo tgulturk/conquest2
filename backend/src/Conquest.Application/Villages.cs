@@ -58,6 +58,11 @@ public interface IVillageService
     /// <summary>The newest goods the player has sent or received.</summary>
     Task<IReadOnlyList<TradeReport>> TradeReportsAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>Marks the player's copies of the reports as read, or deletes them.</summary>
+    Task MarkReportsAsync(Guid userId, long[] ids, bool delete, CancellationToken cancellationToken);
+
+    Task MarkTradeReportsAsync(Guid userId, long[] ids, bool delete, CancellationToken cancellationToken);
+
     /// <summary>Every village of the world the player plays in.</summary>
     Task<MapState> MapAsync(Guid userId, CancellationToken cancellationToken);
 }

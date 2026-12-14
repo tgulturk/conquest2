@@ -83,7 +83,8 @@ internal sealed class VillageService(
 
         return await db.BattleReports
             .AsNoTracking()
-            .Where(r => r.AttackerId == userId || (r.DefenderId == userId && r.DefenderInformed))
+            .Where(r => (r.AttackerId == userId && !r.AttackerDeleted)
+                || (r.DefenderId == userId && r.DefenderInformed && !r.DefenderDeleted))
             .OrderByDescending(r => r.At).ThenByDescending(r => r.Id)
             .Take(ReportCount)
             .ToListAsync(cancellationToken);
@@ -286,10 +287,46 @@ internal sealed class VillageService(
 
         return await db.TradeReports
             .AsNoTracking()
-            .Where(r => r.SenderId == userId || r.ReceiverId == userId)
+            .Where(r => (r.SenderId == userId && !r.SenderDeleted) || (r.ReceiverId == userId && !r.ReceiverDeleted))
             .OrderByDescending(r => r.At).ThenByDescending(r => r.Id)
             .Take(ReportCount)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task MarkReportsAsync(Guid userId, long[] ids, bool delete, CancellationToken cancellationToken)
+    {
+        var chosen = db.BattleReports.Where(r => ids.Contains(r.Id));
+        var attacked = chosen.Where(r => r.AttackerId == userId);
+        var defended = chosen.Where(r => r.DefenderId == userId);
+
+        if (delete)
+        {
+            await attacked.ExecuteUpdateAsync(set => set.SetProperty(r => r.AttackerDeleted, true), cancellationToken);
+            await defended.ExecuteUpdateAsync(set => set.SetProperty(r => r.DefenderDeleted, true), cancellationToken);
+        }
+        else
+        {
+            await attacked.ExecuteUpdateAsync(set => set.SetProperty(r => r.AttackerRead, true), cancellationToken);
+            await defended.ExecuteUpdateAsync(set => set.SetProperty(r => r.DefenderRead, true), cancellationToken);
+        }
+    }
+
+    public async Task MarkTradeReportsAsync(Guid userId, long[] ids, bool delete, CancellationToken cancellationToken)
+    {
+        var chosen = db.TradeReports.Where(r => ids.Contains(r.Id));
+        var sent = chosen.Where(r => r.SenderId == userId);
+        var received = chosen.Where(r => r.ReceiverId == userId);
+
+        if (delete)
+        {
+            await sent.ExecuteUpdateAsync(set => set.SetProperty(r => r.SenderDeleted, true), cancellationToken);
+            await received.ExecuteUpdateAsync(set => set.SetProperty(r => r.ReceiverDeleted, true), cancellationToken);
+        }
+        else
+        {
+            await sent.ExecuteUpdateAsync(set => set.SetProperty(r => r.SenderRead, true), cancellationToken);
+            await received.ExecuteUpdateAsync(set => set.SetProperty(r => r.ReceiverRead, true), cancellationToken);
+        }
     }
 
     public async Task<MapState> MapAsync(Guid userId, CancellationToken cancellationToken)

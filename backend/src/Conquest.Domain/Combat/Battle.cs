@@ -41,6 +41,14 @@ public static class Battle
 
         var (attackerPercent, defenderPercent) = LossPercents(infantry, cavalry, againstInfantry, againstCavalry);
 
+        // With no attack at all the old formula killed nobody, so a missionary sent alone walked past
+        // any defense. Whoever cannot fight falls to the defenders.
+        var missionary = attacker[UnitIds.Missionary - 1];
+        if (infantry + cavalry == 0 && missionary > 0 && againstInfantry + againstCavalry > 0)
+        {
+            (attackerPercent, defenderPercent) = (100, 0);
+        }
+
         var attackerLosses = attacker.Select(count => Share(count, attackerPercent)).ToArray();
         var defenderLosses = defender.Select(count => Share(count, defenderPercent)).ToArray();
 

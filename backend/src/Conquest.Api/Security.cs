@@ -7,6 +7,7 @@ namespace Conquest.Api;
 public static class RateLimiting
 {
     public const string AuthPolicy = "auth";
+    public const string MessagePolicy = "messages";
 
     /// <summary>
     /// Limits are per client address. Behind a reverse proxy, forwarded headers must be configured
@@ -21,6 +22,8 @@ public static class RateLimiting
                 PerAddress(context, "RateLimiting:RequestsPerMinute", 600));
             options.AddPolicy(AuthPolicy, context =>
                 PerAddress(context, "RateLimiting:AuthRequestsPerMinute", 10));
+            options.AddPolicy(MessagePolicy, context =>
+                PerAddress(context, "RateLimiting:MessagesPerMinute", 20));
         });
 
         return services;

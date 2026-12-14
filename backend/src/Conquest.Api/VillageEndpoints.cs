@@ -13,8 +13,11 @@ public sealed record RequirementResponse(int BuildingId, int Level);
 /// <summary>Null when the building is at its top level.</summary>
 public sealed record UpgradeResponse(int Level, ResourcesResponse Cost, int Seconds);
 
+/// <summary>What the building gives at its level and at the one after, where that is a single number.</summary>
+public sealed record EffectResponse(double Current, double? Next);
+
 public sealed record BuildingResponse(
-    int Id, int Level, UpgradeResponse? Next, IReadOnlyList<RequirementResponse> Missing);
+    int Id, int Level, UpgradeResponse? Next, IReadOnlyList<RequirementResponse> Missing, EffectResponse? Effect);
 
 public sealed record ConstructionResponse(long Id, int BuildingId, int Level, double SecondsLeft, bool Cancellable);
 
@@ -111,7 +114,11 @@ public sealed record ReportResponse(
     ResourcesResponse Loot,
     ResourcesResponse? SeenResources,
     int[]? SeenBuildings,
-    int[]? SeenOutsideUnits);
+    int[]? SeenOutsideUnits,
+    int? LoyaltyBefore,
+    int? LoyaltyAfter,
+    bool Conquered,
+    bool Read);
 
 public sealed record TradeReportResponse(
     long Id,
@@ -119,7 +126,8 @@ public sealed record TradeReportResponse(
     bool Sent,
     ReportVillageResponse Sender,
     ReportVillageResponse Receiver,
-    ResourcesResponse Goods);
+    ResourcesResponse Goods,
+    bool Read);
 
 public sealed record BuildRequest(int BuildingId);
 public sealed record TrainRequest(int UnitId, int Count);
@@ -195,7 +203,8 @@ public static class VillageEndpoints
                 report.SenderId == id,
                 new ReportVillageResponse(report.SenderVillage, report.SenderX, report.SenderY),
                 new ReportVillageResponse(report.ReceiverVillage, report.ReceiverX, report.ReceiverY),
-                new ResourcesResponse(report.Wood, report.Clay, report.Iron))).ToList());
+                new ResourcesResponse(report.Wood, report.Clay, report.Iron),
+                report.SenderId == id ? report.SenderRead : report.ReceiverRead)).ToList());
         }).RequireAuthorization();
 
         app.MapGet("/api/reports", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -205,10 +214,38 @@ public static class VillageEndpoints
             return TypedResults.Ok(reports.Select(report => ToResponse(report, id)).ToList());
         }).RequireAuthorization();
 
+        app.MapPost("/api/reports/read", async (
+            IdsRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        {
+            await service.MarkReportsAsync(UserId(user), request.Ids ?? [], delete: false, ct);
+            return TypedResults.NoContent();
+        }).RequireAuthorization();
+
+        app.MapPost("/api/reports/delete", async (
+            IdsRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        {
+            await service.MarkReportsAsync(UserId(user), request.Ids ?? [], delete: true, ct);
+            return TypedResults.NoContent();
+        }).RequireAuthorization();
+
+        app.MapPost("/api/trade-reports/read", async (
+            IdsRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        {
+            await service.MarkTradeReportsAsync(UserId(user), request.Ids ?? [], delete: false, ct);
+            return TypedResults.NoContent();
+        }).RequireAuthorization();
+
+        app.MapPost("/api/trade-reports/delete", async (
+            IdsRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        {
+            await service.MarkTradeReportsAsync(UserId(user), request.Ids ?? [], delete: true, ct);
+            return TypedResults.NoContent();
+        }).RequireAuthorization();
+
         return app;
     }
 
-    private static Guid UserId(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    internal static Guid UserId(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     private static Results<NoContent, NotFound<ErrorResponse>, BadRequest<ErrorResponse>> ToResult(string? error) =>
         error switch
@@ -229,7 +266,7 @@ public static class VillageEndpoints
             village.Name,
             village.X,
             village.Y,
-            village.Loyalty,
+            village.LoyaltyAt(state.Now, speed),
             village.Points,
             new ResourcesResponse(village.Wood, village.Clay, village.Iron),
             ToResponse(village.HourlyProduction(speed)),
@@ -248,7 +285,8 @@ public static class VillageEndpoints
                 village.NextUpgrade(building.BuildingId, queue, speed) is { } next
                     ? new UpgradeResponse(next.Level, ToResponse(next.Cost), next.DurationSeconds)
                     : null,
-                ToResponse(village.MissingRequirements(building.BuildingId))))
+                ToResponse(village.MissingRequirements(building.BuildingId)),
+                Effect(building, speed)))
                 .ToList(),
             Village.PopulationUsed(village.Owned(state.Movements, state.Training)),
             village.PopulationCapacity,
@@ -350,7 +388,30 @@ public static class VillageEndpoints
                 ? new ResourcesResponse(wood, clay, iron)
                 : null,
             attacking ? report.SeenBuildings : null,
-            attacking ? report.SeenOutsideUnits : null);
+            attacking ? report.SeenOutsideUnits : null,
+            report.LoyaltyBefore,
+            report.LoyaltyAfter,
+            report.Conquered,
+            attacking ? report.AttackerRead : report.DefenderRead);
+    }
+
+    private static EffectResponse? Effect(VillageBuilding building, double speed)
+    {
+        Func<int, double>? at = building.BuildingId switch
+        {
+            BuildingIds.Timber or BuildingIds.Clay or BuildingIds.Iron => level =>
+                GameRules.HourlyProduction(level) * speed,
+            BuildingIds.Farm => level => GameRules.PopulationCapacity(level),
+            BuildingIds.Warehouse => level => GameRules.ResourceCapacity(level),
+            BuildingIds.Wall => level => GameRules.WallDefense(level),
+            _ => null,
+        };
+
+        return at is null
+            ? null
+            : new EffectResponse(
+                at(building.Level),
+                building.Level < GameRules.MaxLevel(building.BuildingId) ? at(building.Level + 1) : null);
     }
 
     private static double SecondsUntil(DateTimeOffset moment, DateTimeOffset now) =>

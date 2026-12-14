@@ -105,6 +105,16 @@ public sealed partial class Village
         return null;
     }
 
+    /// <summary>
+    /// Sends an army home without a fight, for one that arrives at a village its owner has taken since
+    /// it set out.
+    /// </summary>
+    public static void TurnBack(ArmyMovement movement)
+    {
+        movement.Returning = true;
+        movement.DueAt = movement.DueAt.AddSeconds(movement.TravelSeconds);
+    }
+
     /// <summary>Takes a returning army and its loot back in.</summary>
     public void Welcome(ArmyMovement movement)
     {

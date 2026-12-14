@@ -33,12 +33,18 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("At")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("AttackerDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("AttackerId")
                         .HasColumnType("uuid");
 
                     b.PrimitiveCollection<int[]>("AttackerLosses")
                         .IsRequired()
                         .HasColumnType("integer[]");
+
+                    b.Property<bool>("AttackerRead")
+                        .HasColumnType("boolean");
 
                     b.PrimitiveCollection<int[]>("AttackerUnits")
                         .IsRequired()
@@ -61,6 +67,12 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<double>("Clay")
                         .HasColumnType("double precision");
 
+                    b.Property<bool>("Conquered")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("DefenderDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("DefenderId")
                         .HasColumnType("uuid");
 
@@ -70,6 +82,9 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.PrimitiveCollection<int[]>("DefenderLosses")
                         .IsRequired()
                         .HasColumnType("integer[]");
+
+                    b.Property<bool>("DefenderRead")
+                        .HasColumnType("boolean");
 
                     b.PrimitiveCollection<int[]>("DefenderUnits")
                         .IsRequired()
@@ -88,6 +103,12 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.Property<double>("Iron")
                         .HasColumnType("double precision");
+
+                    b.Property<int?>("LoyaltyAfter")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LoyaltyBefore")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Luck")
                         .HasColumnType("integer");
@@ -117,6 +138,51 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasIndex("DefenderId", "At");
 
                     b.ToTable("BattleReports");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Message", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("Read")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RecipientFolder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("RecipientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("SenderDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipientId", "SentAt");
+
+                    b.HasIndex("SenderId", "SentAt");
+
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.GameEvent", b =>
@@ -174,8 +240,14 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<double>("Iron")
                         .HasColumnType("double precision");
 
+                    b.Property<bool>("ReceiverDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("ReceiverId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("ReceiverRead")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("ReceiverVillage")
                         .IsRequired()
@@ -188,8 +260,14 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<int>("ReceiverY")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("SenderDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("SenderId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("SenderRead")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("SenderVillage")
                         .IsRequired()
@@ -231,6 +309,11 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Loyalty")
                         .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("LoyaltyChangedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -728,6 +811,19 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasOne("Conquest.Infrastructure.Persistence.User", null)
                         .WithMany()
                         .HasForeignKey("DefenderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Message", b =>
+                {
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 

@@ -10,6 +10,11 @@ public sealed partial class Village
     public const int StartingLoyalty = 100;
     public const int MaxQueueLength = 2;
     public const double CancelRefund = 0.75;
+    public const int MaxLoyalty = 100;
+    public const string BanditName = "Haydut Köyü";
+
+    /// <summary>What a village is left with right after it has been taken (rule C4).</summary>
+    public const int ConqueredLoyalty = 20;
 
     public Guid Id { get; set; }
     public int WorldId { get; set; }
@@ -20,7 +25,13 @@ public sealed partial class Village
     public required string Name { get; set; }
     public int X { get; set; }
     public int Y { get; set; }
+    /// <summary>
+    /// Loyalty as of <see cref="LoyaltyChangedAt"/>. It recovers from there, see <see cref="LoyaltyAt"/>;
+    /// only a missionary writes these two, so that no fraction of an hour is lost along the way.
+    /// </summary>
     public int Loyalty { get; set; }
+
+    public DateTimeOffset LoyaltyChangedAt { get; set; }
 
     /// <summary>Resource amounts as of <see cref="ResourcesUpdatedAt"/>.</summary>
     public double Wood { get; set; }
@@ -181,6 +192,7 @@ public sealed partial class Village
             X = x,
             Y = y,
             Loyalty = StartingLoyalty,
+            LoyaltyChangedAt = now,
             Wood = StartingResource,
             Clay = StartingResource,
             Iron = StartingResource,
@@ -191,6 +203,33 @@ public sealed partial class Village
                 .Select(type => new VillageBuilding { VillageId = id, BuildingId = type.BID, Level = type.StartingLevel })
                 .ToList(),
         };
+    }
+
+    /// <summary>One point back per hour, up to 100. The world speed applies, as it does to production.</summary>
+    public int LoyaltyAt(DateTimeOffset time, double speed)
+    {
+        var recovered = Math.Floor(Math.Max(0, (time - LoyaltyChangedAt).TotalHours) * speed);
+        return (int)Math.Min(MaxLoyalty, Loyalty + recovered);
+    }
+
+    /// <summary>
+    /// Lowers the loyalty. At zero or below the village goes to <paramref name="newOwnerId"/>, stripped of
+    /// its troops, and true is returned. The caller drops whatever the old owner had under way.
+    /// </summary>
+    public bool Sway(int drop, Guid newOwnerId, DateTimeOffset at, double speed)
+    {
+        var left = LoyaltyAt(at, speed) - drop;
+        LoyaltyChangedAt = at;
+        if (left > 0)
+        {
+            Loyalty = left;
+            return false;
+        }
+
+        OwnerId = newOwnerId;
+        Loyalty = ConqueredLoyalty;
+        Units = Army.None();
+        return true;
     }
 
     /// <summary>Adds resources brought from elsewhere, as far as the warehouse has room (rule B3).</summary>

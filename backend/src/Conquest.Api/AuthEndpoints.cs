@@ -13,6 +13,10 @@ public sealed record ResetPasswordRequest(Guid UserId, string Token, string Pass
 public sealed record ErrorResponse(IReadOnlyList<string> Errors);
 public sealed record CsrfResponse(string Token);
 public sealed record MeResponse(string UserName);
+public sealed record ConfirmEmailChangeRequest(Guid UserId, string Email, string Token);
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+public sealed record ChangeEmailRequest(string Password, string Email);
+public sealed record DeleteAccountRequest(string Password);
 
 public static class AuthEndpoints
 {
@@ -68,6 +72,32 @@ public static class AuthEndpoints
 
         limited.MapPost("/reset-password", async (ResetPasswordRequest request, IAccountService accounts) =>
             ToResult(await accounts.ResetPasswordAsync(request.UserId, request.Token ?? "", request.Password ?? "")));
+
+        limited.MapPost("/confirm-email-change", async (ConfirmEmailChangeRequest request, IAccountService accounts) =>
+            ToResult(await accounts.ConfirmEmailChangeAsync(
+                request.UserId, request.Email ?? "", request.Token ?? "")));
+
+        app.MapGet("/api/account", async Task<Results<Ok<AccountDetails>, NotFound>> (
+            ClaimsPrincipal user, IAccountService accounts, CancellationToken ct) =>
+            await accounts.DetailsAsync(VillageEndpoints.UserId(user), ct) is { } details
+                ? TypedResults.Ok(details)
+                : TypedResults.NotFound()).RequireAuthorization();
+
+        var account = app.MapGroup("/api/account").RequireAuthorization().RequireRateLimiting(RateLimiting.AuthPolicy);
+
+        account.MapPost("/password", async (
+            ChangePasswordRequest request, ClaimsPrincipal user, IAccountService accounts) =>
+            ToResult(await accounts.ChangePasswordAsync(
+                VillageEndpoints.UserId(user), request.CurrentPassword ?? "", request.NewPassword ?? "")));
+
+        account.MapPost("/email", async (
+            ChangeEmailRequest request, ClaimsPrincipal user, IAccountService accounts, CancellationToken ct) =>
+            ToResult(await accounts.RequestEmailChangeAsync(
+                VillageEndpoints.UserId(user), request.Password ?? "", request.Email ?? "", ct)));
+
+        account.MapPost("/delete", async (
+            DeleteAccountRequest request, ClaimsPrincipal user, IAccountService accounts, CancellationToken ct) =>
+            ToResult(await accounts.DeleteAsync(VillageEndpoints.UserId(user), request.Password ?? "", ct)));
 
         return app;
     }

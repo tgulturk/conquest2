@@ -10,4 +10,7 @@ public interface IVillageNotifier
 {
     /// <summary>Tells the owner's open clients that a village changed.</summary>
     Task VillageChangedAsync(Guid ownerId, Guid villageId, CancellationToken cancellationToken);
+
+    /// <summary>Tells the player's open clients that a message arrived.</summary>
+    Task MessageReceivedAsync(Guid userId, CancellationToken cancellationToken);
 }

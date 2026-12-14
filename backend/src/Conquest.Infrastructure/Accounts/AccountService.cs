@@ -1,6 +1,8 @@
 using System.Buffers.Text;
 using System.Text;
 using Conquest.Application;
+using Conquest.Infrastructure.Villages;
+using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Email;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -16,6 +18,7 @@ internal sealed class AccountService(
     UserManager<User> users,
     SignInManager<User> signIn,
     VillageFounder founder,
+    IEventProcessor events,
     IOptions<EmailOptions> email,
     TimeProvider time) : IAccountService
 {
@@ -33,8 +36,7 @@ internal sealed class AccountService(
             return AccountResult.Failed("InvalidUserName");
         }
 
-        if (emailAddress.Length > 256 || !emailAddress.Contains('@')
-            || !MailboxAddress.TryParse(emailAddress, out var parsed) || parsed.Address != emailAddress)
+        if (!IsAddress(emailAddress))
         {
             return AccountResult.Failed("InvalidEmail");
         }
@@ -160,6 +162,163 @@ internal sealed class AccountService(
         return AccountResult.Success;
     }
 
+    public async Task<AccountDetails?> DetailsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return null;
+        }
+
+        var logins = await db.LoginRecords
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.At).ThenByDescending(r => r.Id)
+            .Take(10)
+            .Select(r => new LoginEntry(r.At, r.IpAddress, r.Succeeded))
+            .ToListAsync(cancellationToken);
+
+        return new AccountDetails(user.UserName!, user.Email!, logins);
+    }
+
+    public async Task<AccountResult> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword)
+    {
+        var (user, refused) = await ConfirmAsync(userId, currentPassword);
+        if (user is null)
+        {
+            return refused!;
+        }
+
+        var result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (!result.Succeeded)
+        {
+            return Failed(result);
+        }
+
+        // The change ends every other session; this one gets a new cookie.
+        await signIn.RefreshSignInAsync(user);
+        return AccountResult.Success;
+    }
+
+    public async Task<AccountResult> RequestEmailChangeAsync(
+        Guid userId, string password, string emailAddress, CancellationToken cancellationToken)
+    {
+        emailAddress = emailAddress.Trim();
+        var (user, refused) = await ConfirmAsync(userId, password);
+        if (user is null)
+        {
+            return refused!;
+        }
+
+        if (!IsAddress(emailAddress))
+        {
+            return AccountResult.Failed("InvalidEmail");
+        }
+
+        if (await users.FindByEmailAsync(emailAddress) is not null)
+        {
+            return AccountResult.Failed("DuplicateEmail");
+        }
+
+        var token = Encode(await users.GenerateChangeEmailTokenAsync(user, emailAddress));
+        var link = $"{Link("e-posta-degistir", user.Id, token)}&email={Uri.EscapeDataString(emailAddress)}";
+        Queue(emailAddress, EmailTexts.ChangeEmail(user.UserName!, link));
+        await db.SaveChangesAsync(cancellationToken);
+
+        return AccountResult.Success;
+    }
+
+    public async Task<AccountResult> ConfirmEmailChangeAsync(Guid userId, string emailAddress, string token)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is null || Decode(token) is not { } decoded)
+        {
+            return AccountResult.Failed("InvalidToken");
+        }
+
+        try
+        {
+            var result = await users.ChangeEmailAsync(user, emailAddress, decoded);
+            if (!result.Succeeded)
+            {
+                return Failed(result);
+            }
+        }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            return AccountResult.Failed("DuplicateEmail");
+        }
+
+        // The link may be opened in the browser that is signed in; keep that session alive.
+        if (users.GetUserId(signIn.Context.User) == userId.ToString())
+        {
+            await signIn.RefreshSignInAsync(user);
+        }
+
+        return AccountResult.Success;
+    }
+
+    public async Task<AccountResult> DeleteAsync(Guid userId, string password, CancellationToken cancellationToken)
+    {
+        var (confirmed, refused) = await ConfirmAsync(userId, password);
+        if (confirmed is null)
+        {
+            return refused!;
+        }
+
+        // Battles already due are fought while the villages are still the player's.
+        await events.ProcessDueAsync(cancellationToken);
+        db.ChangeTracker.Clear();
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var villages = await db.Villages.Where(v => v.OwnerId == userId).ToListAsync(cancellationToken);
+        foreach (var village in villages)
+        {
+            village.OwnerId = null;
+            village.Name = Village.BanditName;
+            await db.DropEventsAsync(village.Id, cancellationToken);
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return AccountResult.Failed("TryAgain");
+        }
+
+        var user = await users.FindByIdAsync(userId.ToString());
+        var deleted = await users.DeleteAsync(user!);
+        if (!deleted.Succeeded)
+        {
+            return Failed(deleted);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        await signIn.SignOutAsync();
+        return AccountResult.Success;
+    }
+
+    // Asks for the password again before a change to the account, with the same lockout as signing in.
+    private async Task<(User? User, AccountResult? Refused)> ConfirmAsync(Guid userId, string password)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return (null, AccountResult.Failed("NotFound"));
+        }
+
+        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        return result.Succeeded
+            ? (user, null)
+            : (null, AccountResult.Failed(result.IsLockedOut ? "LockedOut" : "PasswordMismatch"));
+    }
+
+    private static bool IsAddress(string address) =>
+        address.Length <= 256 && address.Contains('@')
+        && MailboxAddress.TryParse(address, out var parsed) && parsed.Address == address;
+
     private async Task<SignInOutcome> CheckAsync(User user, string password)
     {
         var result = await signIn.PasswordSignInAsync(user, password, isPersistent: true, lockoutOnFailure: true);
@@ -187,12 +346,14 @@ internal sealed class AccountService(
         Queue(user, EmailTexts.ConfirmEmail(user.UserName!, Link("e-posta-dogrula", user.Id, token)));
     }
 
-    private void Queue(User user, (string Subject, string Body) message)
+    private void Queue(User user, (string Subject, string Body) message) => Queue(user.Email!, message);
+
+    private void Queue(string to, (string Subject, string Body) message)
     {
         var now = time.GetUtcNow();
         db.OutboxEmails.Add(new OutboxEmail
         {
-            To = user.Email!,
+            To = to,
             Subject = message.Subject,
             Body = message.Body,
             CreatedAt = now,

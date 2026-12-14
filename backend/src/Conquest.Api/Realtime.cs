@@ -10,12 +10,16 @@ public sealed class GameHub : Hub
 {
     public const string Path = "/hubs/game";
     public const string VillageChanged = "villageChanged";
+    public const string MessageReceived = "messageReceived";
 }
 
 internal sealed class HubVillageNotifier(IHubContext<GameHub> hub) : IVillageNotifier
 {
     public Task VillageChangedAsync(Guid ownerId, Guid villageId, CancellationToken cancellationToken) =>
         hub.Clients.User(ownerId.ToString()).SendAsync(GameHub.VillageChanged, villageId, cancellationToken);
+
+    public Task MessageReceivedAsync(Guid userId, CancellationToken cancellationToken) =>
+        hub.Clients.User(userId.ToString()).SendAsync(GameHub.MessageReceived, cancellationToken);
 }
 
 public static class Realtime

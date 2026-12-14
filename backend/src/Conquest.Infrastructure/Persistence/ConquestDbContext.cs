@@ -1,4 +1,5 @@
 using Conquest.Domain;
+using Conquest.Domain.Combat;
 using Conquest.Domain.Villages;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -15,6 +16,9 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<Village> Villages => Set<Village>();
     public DbSet<GameEvent> Events => Set<GameEvent>();
     public DbSet<ConstructionOrder> ConstructionOrders => Set<ConstructionOrder>();
+    public DbSet<TrainingOrder> TrainingOrders => Set<TrainingOrder>();
+    public DbSet<ArmyMovement> Movements => Set<ArmyMovement>();
+    public DbSet<BattleReport> BattleReports => Set<BattleReport>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -37,6 +41,9 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             village.Property(v => v.Name).HasMaxLength(50);
             village.Property(v => v.Version).IsRowVersion();
             village.Ignore(v => v.Points);
+            village.Ignore(v => v.PopulationCapacity);
+            // Villages founded before there were units start with none of each.
+            village.Property(v => v.Units).HasDefaultValueSql("'{0,0,0,0,0,0,0}'");
             village.HasIndex(v => new { v.WorldId, v.X, v.Y }).IsUnique();
             village.HasIndex(v => v.OwnerId);
             village.HasOne<World>().WithMany().HasForeignKey(v => v.WorldId).OnDelete(DeleteBehavior.Restrict);
@@ -48,13 +55,34 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
         builder.Entity<GameEvent>(gameEvent =>
         {
             gameEvent.ToTable("GameEvents");
-            gameEvent.HasDiscriminator<string>("Type").HasValue<ConstructionOrder>("Construction");
+            gameEvent.HasDiscriminator<string>("Type")
+                .HasValue<ConstructionOrder>("Construction")
+                .HasValue<TrainingOrder>("Training")
+                .HasValue<ArmyMovement>("Movement");
+            gameEvent.Property(e => e.Version).IsRowVersion();
             gameEvent.Property<string>("Type").HasMaxLength(30);
             gameEvent.HasIndex(e => new { e.DueAt, e.Id });
             gameEvent.HasIndex(e => e.VillageId);
             gameEvent.HasOne<Village>().WithMany().HasForeignKey(e => e.VillageId);
         });
         builder.Entity<ConstructionOrder>();
+        builder.Entity<TrainingOrder>().Ignore(o => o.EndsAt);
+        builder.Entity<ArmyMovement>(movement =>
+        {
+            movement.HasIndex(m => m.TargetVillageId);
+            movement.HasOne<Village>().WithMany().HasForeignKey(m => m.TargetVillageId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<BattleReport>(report =>
+        {
+            report.Property(r => r.AttackerVillage).HasMaxLength(50);
+            report.Property(r => r.DefenderVillage).HasMaxLength(50);
+            report.HasIndex(r => new { r.AttackerId, r.At });
+            report.HasIndex(r => new { r.DefenderId, r.At });
+            report.HasOne<User>().WithMany().HasForeignKey(r => r.AttackerId).OnDelete(DeleteBehavior.SetNull);
+            report.HasOne<User>().WithMany().HasForeignKey(r => r.DefenderId).OnDelete(DeleteBehavior.SetNull);
+        });
 
         builder.Entity<VillageBuilding>().HasKey(b => new { b.VillageId, b.BuildingId });
 

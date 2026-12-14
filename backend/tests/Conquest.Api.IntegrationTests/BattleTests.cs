@@ -1,0 +1,152 @@
+using System.Net;
+using System.Net.Http.Json;
+using Conquest.Domain.Villages;
+using Microsoft.EntityFrameworkCore;
+
+namespace Conquest.Api.IntegrationTests;
+
+public sealed class BattleTests : ConstructionTest
+{
+    private static Task<HttpResponseMessage> Train(HttpClient client, VillageResponse village, int unit, int count) =>
+        Post(client, $"/api/villages/{village.Id}/trainings", new TrainRequest(unit, count));
+
+    private static Task<HttpResponseMessage> Attack(
+        HttpClient client, VillageResponse from, VillageResponse to, params (int, int)[] units) =>
+        Post(client, $"/api/villages/{from.Id}/attacks", new AttackRequest(to.X, to.Y, Army.Of(units)));
+
+    private static async Task<List<ReportResponse>> Reports(HttpClient client) =>
+        (await client.GetFromJsonAsync<List<ReportResponse>>("/api/reports"))!;
+
+    private Task Garrison(VillageResponse village, params (int, int)[] units)
+    {
+        var army = Army.Of(units);
+        return Db(db => db.Villages.Where(v => v.Id == village.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(v => v.Units, army)));
+    }
+
+    private Task Barracks(VillageResponse village) => Db(db => db.Set<VillageBuilding>()
+        .Where(b => b.VillageId == village.Id && b.BuildingId == BuildingIds.Barracks)
+        .ExecuteUpdateAsync(set => set.SetProperty(b => b.Level, 1)));
+
+    [Fact]
+    public async Task Two_players_attack_each_other_and_both_get_reports()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var (other, away) = await Player("Other");
+        await Garrison(home, (UnitIds.Axeman, 100));
+        await Garrison(away, (UnitIds.Axeman, 30));
+
+        await Succeeds(Attack(deniz, home, away, (UnitIds.Axeman, 100)));
+        var incoming = Assert.Single((await VillageOf(other)).Movements);
+        Assert.Equal(("Incoming", (int[]?)null), (incoming.Kind, incoming.Units));
+        await Succeeds(Attack(other, away, home, (UnitIds.Axeman, 30)));
+
+        Clock.Advance(TimeSpan.FromHours(12));
+        await ProcessEvents();
+
+        foreach (var client in new[] { deniz, other })
+        {
+            var reports = await Reports(client);
+            Assert.Equal(2, reports.Count);
+            Assert.Single(reports, r => r.Attacking);
+        }
+
+        await Db(async db =>
+        {
+            Assert.Empty(await db.Events.ToListAsync());
+            Assert.Equal(2, await db.BattleReports.CountAsync());
+        });
+
+        // The hundred met thirty defenders and came home with loot.
+        var raid = (await Reports(deniz)).Single(r => r.Attacking);
+        Assert.True(raid.AttackerWon);
+        Assert.True(raid.Loot.Wood > 0);
+        var after = await VillageOf(deniz);
+        Assert.Equal(
+            raid.AttackerUnits[2] - raid.AttackerLosses[2],
+            after.Units.Single(u => u.Id == UnitIds.Axeman).Home);
+    }
+
+    [Fact]
+    public async Task Units_are_trained_one_by_one_and_use_the_farm()
+    {
+        var (client, village) = await Player("Deniz");
+        await Barracks(village);
+
+        await Succeeds(Train(client, village, UnitIds.Spearman, 3));
+        var ordered = await VillageOf(client);
+        Assert.Equal(3, ordered.Population);
+        Clock.Advance(TimeSpan.FromSeconds(ordered.Training.Single().NextSecondsLeft + 1));
+
+        var later = await VillageOf(client);
+        Assert.Equal(1, later.Units.Single(u => u.Id == UnitIds.Spearman).Home);
+        Assert.Equal(2, later.Training.Single().Remaining);
+
+        await Succeeds(Send(
+            client, HttpMethod.Delete, $"/api/villages/{village.Id}/trainings/{later.Training.Single().Id}"));
+        var cancelled = await VillageOf(client);
+        Assert.Empty(cancelled.Training);
+        Assert.Equal(later.Resources.Wood + 2 * 50 * 0.75, cancelled.Resources.Wood, 2);
+    }
+
+    [Fact]
+    public async Task Bad_orders_are_refused()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var (other, away) = await Player("Other");
+        await Barracks(home);
+        await Garrison(home, (UnitIds.Axeman, 10));
+
+        await Fails(Train(deniz, home, UnitIds.Spearman, -1), HttpStatusCode.BadRequest, "InvalidCount");
+        await Fails(
+            Attack(deniz, home, away, (UnitIds.Axeman, -5), (UnitIds.Spearman, 1)),
+            HttpStatusCode.BadRequest, "InvalidCount");
+        await Fails(Attack(deniz, home, home, (UnitIds.Axeman, 1)), HttpStatusCode.BadRequest, "OwnVillage");
+        await Fails(Attack(other, home, away, (UnitIds.Axeman, 1)), HttpStatusCode.NotFound, "NotFound");
+    }
+
+    [Fact]
+    public async Task The_same_units_cannot_be_sent_twice_by_simultaneous_requests()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var (_, away) = await Player("Other");
+        await Garrison(home, (UnitIds.Axeman, 10));
+
+        var responses = await Task.WhenAll(
+            Enumerable.Range(0, 2).Select(_ => Attack(deniz, home, away, (UnitIds.Axeman, 10))));
+
+        Assert.Single(responses, r => r.IsSuccessStatusCode);
+        await Db(async db => Assert.Single(await db.Movements.ToListAsync()));
+    }
+
+    [Fact]
+    public async Task An_attack_can_be_recalled_by_its_owner_within_ten_minutes()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var (other, away) = await Player("Other");
+        await Garrison(home, (UnitIds.Missionary, 2));
+        await Db(db => db.Villages.Where(v => v.Id == home.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(v => v.X, 0).SetProperty(v => v.Y, 0)));
+        await Db(db => db.Villages.Where(v => v.Id == away.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(v => v.X, 40).SetProperty(v => v.Y, 0)));
+        away = await VillageOf(other);
+        await Succeeds(Attack(deniz, home, away, (UnitIds.Missionary, 1)));
+        var old = (await VillageOf(deniz)).Movements.Single();
+        Clock.Advance(TimeSpan.FromMinutes(6));
+        await Succeeds(Attack(deniz, home, away, (UnitIds.Missionary, 1)));
+        var fresh = (await VillageOf(deniz)).Movements.Single(m => m.Id != old.Id);
+        Clock.Advance(TimeSpan.FromMinutes(5));
+        string Url(long id) => $"/api/villages/{home.Id}/attacks/{id}";
+
+        await Fails(
+            Send(other, HttpMethod.Delete, $"/api/villages/{away.Id}/attacks/{fresh.Id}"),
+            HttpStatusCode.NotFound, "NotFound");
+        await Fails(Send(deniz, HttpMethod.Delete, Url(old.Id)), HttpStatusCode.BadRequest, "TooLate");
+        await Succeeds(Send(deniz, HttpMethod.Delete, Url(fresh.Id)));
+
+        var returning = (await VillageOf(deniz)).Movements.Single(m => m.Id == fresh.Id);
+        Assert.Equal("Returning", returning.Kind);
+        Assert.Equal(300, returning.SecondsLeft, 0);
+        Assert.Single((await VillageOf(other)).Movements);
+    }
+}

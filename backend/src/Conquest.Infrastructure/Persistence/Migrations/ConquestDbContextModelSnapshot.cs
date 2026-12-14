@@ -22,6 +22,103 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Conquest.Domain.Combat.BattleReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AttackerId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<int[]>("AttackerLosses")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.PrimitiveCollection<int[]>("AttackerUnits")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<string>("AttackerVillage")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("AttackerWon")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("AttackerX")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AttackerY")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Clay")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid?>("DefenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("DefenderInformed")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<int[]>("DefenderLosses")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.PrimitiveCollection<int[]>("DefenderUnits")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<string>("DefenderVillage")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("DefenderX")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DefenderY")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Iron")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("Luck")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<int[]>("SeenBuildings")
+                        .HasColumnType("integer[]");
+
+                    b.Property<double?>("SeenClay")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("SeenIron")
+                        .HasColumnType("double precision");
+
+                    b.PrimitiveCollection<int[]>("SeenOutsideUnits")
+                        .HasColumnType("integer[]");
+
+                    b.Property<double?>("SeenWood")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Wood")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttackerId", "At");
+
+                    b.HasIndex("DefenderId", "At");
+
+                    b.ToTable("BattleReports");
+                });
+
             modelBuilder.Entity("Conquest.Domain.Villages.GameEvent", b =>
                 {
                     b.Property<long>("Id")
@@ -37,6 +134,12 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.Property<Guid>("VillageId")
                         .HasColumnType("uuid");
@@ -82,6 +185,12 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTimeOffset>("ResourcesUpdatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<int[]>("Units")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasDefaultValueSql("'{0,0,0,0,0,0,0}'");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -384,6 +493,52 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Conquest.Domain.Villages.ArmyMovement", b =>
+                {
+                    b.HasBaseType("Conquest.Domain.Villages.GameEvent");
+
+                    b.Property<double>("Clay")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Iron")
+                        .HasColumnType("double precision");
+
+                    b.Property<bool>("Returning")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetVillageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TravelSeconds")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<int[]>("Units")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<double>("Wood")
+                        .HasColumnType("double precision");
+
+                    b.HasIndex("TargetVillageId");
+
+                    b.ToTable("GameEvents", t =>
+                        {
+                            t.Property("Clay")
+                                .HasColumnName("ArmyMovement_Clay");
+
+                            t.Property("Iron")
+                                .HasColumnName("ArmyMovement_Iron");
+
+                            t.Property("Wood")
+                                .HasColumnName("ArmyMovement_Wood");
+                        });
+
+                    b.HasDiscriminator().HasValue("Movement");
+                });
+
             modelBuilder.Entity("Conquest.Domain.Villages.ConstructionOrder", b =>
                 {
                     b.HasBaseType("Conquest.Domain.Villages.GameEvent");
@@ -410,6 +565,44 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasColumnType("double precision");
 
                     b.HasDiscriminator().HasValue("Construction");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.TrainingOrder", b =>
+                {
+                    b.HasBaseType("Conquest.Domain.Villages.GameEvent");
+
+                    b.Property<int>("BuildingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Remaining")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UnitSeconds")
+                        .HasColumnType("integer");
+
+                    b.ToTable("GameEvents", t =>
+                        {
+                            t.Property("BuildingId")
+                                .HasColumnName("TrainingOrder_BuildingId");
+                        });
+
+                    b.HasDiscriminator().HasValue("Training");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Combat.BattleReport", b =>
+                {
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("AttackerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("DefenderId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.GameEvent", b =>
@@ -476,6 +669,15 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.ArmyMovement", b =>
+                {
+                    b.HasOne("Conquest.Domain.Villages.Village", null)
+                        .WithMany()
+                        .HasForeignKey("TargetVillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

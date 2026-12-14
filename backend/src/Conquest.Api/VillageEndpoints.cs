@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using Conquest.Application;
+using Conquest.Domain;
+using Conquest.Domain.Combat;
 using Conquest.Domain.Villages;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -16,6 +18,38 @@ public sealed record BuildingResponse(
 
 public sealed record ConstructionResponse(long Id, int BuildingId, int Level, double SecondsLeft, bool Cancellable);
 
+/// <summary>Cost, population, training and march time are all per single unit.</summary>
+public sealed record UnitResponse(
+    int Id,
+    int Home,
+    ResourcesResponse Cost,
+    int Population,
+    int TrainSeconds,
+    double SecondsPerField,
+    IReadOnlyList<RequirementResponse> Missing);
+
+public sealed record TrainingResponse(
+    long Id, int UnitId, int BuildingId, int Remaining, double NextSecondsLeft, double SecondsLeft);
+
+public enum MovementKind
+{
+    Outgoing,
+    Returning,
+    Incoming,
+}
+
+/// <summary>The army and loot of an incoming attack are not told.</summary>
+public sealed record MovementResponse(
+    long Id,
+    string Kind,
+    string VillageName,
+    int X,
+    int Y,
+    int[]? Units,
+    ResourcesResponse? Loot,
+    double SecondsLeft,
+    double RecallSecondsLeft);
+
 public sealed record VillageResponse(
     Guid Id,
     string Name,
@@ -28,9 +62,36 @@ public sealed record VillageResponse(
     int Capacity,
     int QueueSize,
     IReadOnlyList<ConstructionResponse> Queue,
-    IReadOnlyList<BuildingResponse> Buildings);
+    IReadOnlyList<BuildingResponse> Buildings,
+    long Population,
+    int PopulationCapacity,
+    IReadOnlyList<UnitResponse> Units,
+    IReadOnlyList<TrainingResponse> Training,
+    IReadOnlyList<MovementResponse> Movements);
+
+public sealed record ReportVillageResponse(string Name, int X, int Y);
+
+/// <summary>Units are counted unit 1 first, building levels building 1 first. Null means not learnt.</summary>
+public sealed record ReportResponse(
+    long Id,
+    DateTimeOffset At,
+    bool Attacking,
+    bool AttackerWon,
+    int Luck,
+    ReportVillageResponse Attacker,
+    ReportVillageResponse Defender,
+    int[] AttackerUnits,
+    int[] AttackerLosses,
+    int[]? DefenderUnits,
+    int[]? DefenderLosses,
+    ResourcesResponse Loot,
+    ResourcesResponse? SeenResources,
+    int[]? SeenBuildings,
+    int[]? SeenOutsideUnits);
 
 public sealed record BuildRequest(int BuildingId);
+public sealed record TrainRequest(int UnitId, int Count);
+public sealed record AttackRequest(int X, int Y, int[] Units);
 
 public static class VillageEndpoints
 {
@@ -52,6 +113,30 @@ public static class VillageEndpoints
             Guid villageId, long orderId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.CancelAsync(UserId(user), villageId, orderId, ct)));
 
+        villages.MapPost("/{villageId:guid}/trainings", async (
+            Guid villageId, TrainRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.TrainAsync(UserId(user), villageId, request.UnitId, request.Count, ct)));
+
+        villages.MapDelete("/{villageId:guid}/trainings/{orderId:long}", async (
+            Guid villageId, long orderId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.CancelTrainingAsync(UserId(user), villageId, orderId, ct)));
+
+        villages.MapPost("/{villageId:guid}/attacks", async (
+            Guid villageId, AttackRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.AttackAsync(
+                UserId(user), villageId, request.X, request.Y, request.Units ?? [], ct)));
+
+        villages.MapDelete("/{villageId:guid}/attacks/{movementId:long}", async (
+            Guid villageId, long movementId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.RecallAsync(UserId(user), villageId, movementId, ct)));
+
+        app.MapGet("/api/reports", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        {
+            var id = UserId(user);
+            var reports = await service.ReportsAsync(id, ct);
+            return TypedResults.Ok(reports.Select(report => ToResponse(report, id)).ToList());
+        }).RequireAuthorization();
+
         return app;
     }
 
@@ -67,7 +152,9 @@ public static class VillageEndpoints
 
     private static VillageResponse ToResponse(VillageState state)
     {
-        var (village, queue, speed, now) = state;
+        var village = state.Village;
+        var queue = state.Queue;
+        var speed = state.Speed;
 
         return new VillageResponse(
             village.Id,
@@ -84,7 +171,7 @@ public static class VillageEndpoints
                 order.Id,
                 order.BuildingId,
                 order.TargetLevel,
-                Math.Max(0, (order.DueAt - now).TotalSeconds),
+                SecondsUntil(order.DueAt, state.Now),
                 !queue.Any(other => other.BuildingId == order.BuildingId && other.TargetLevel > order.TargetLevel)))
                 .ToList(),
             village.Buildings.Select(building => new BuildingResponse(
@@ -93,12 +180,81 @@ public static class VillageEndpoints
                 village.NextUpgrade(building.BuildingId, queue, speed) is { } next
                     ? new UpgradeResponse(next.Level, ToResponse(next.Cost), next.DurationSeconds)
                     : null,
-                village.MissingRequirements(building.BuildingId)
-                    .Select(r => new RequirementResponse(r.BuildingId, r.Level))
-                    .ToList()))
-                .ToList());
+                ToResponse(village.MissingRequirements(building.BuildingId))))
+                .ToList(),
+            Village.PopulationUsed(village.Owned(state.Movements, state.Training)),
+            village.PopulationCapacity,
+            GameRules.Units.Select(unit => new UnitResponse(
+                unit.Id,
+                village.Units[unit.Id - 1],
+                ToResponse(unit.Cost),
+                unit.Population,
+                village.TrainingSeconds(unit.Id, speed),
+                unit.Speed / 6.0 / speed,
+                ToResponse(village.MissingUnitRequirements(unit.Id))))
+                .ToList(),
+            state.Training.Select(order => new TrainingResponse(
+                order.Id,
+                order.UnitId,
+                order.BuildingId,
+                order.Remaining,
+                SecondsUntil(order.DueAt, state.Now),
+                SecondsUntil(order.EndsAt, state.Now)))
+                .ToList(),
+            state.Movements.Select(movement => ToResponse(movement, state)).ToList());
     }
 
-    private static ResourcesResponse ToResponse(Conquest.Domain.ResourceAmounts amounts) =>
+    private static MovementResponse ToResponse(ArmyMovement movement, VillageState state)
+    {
+        var own = movement.VillageId == state.Village.Id;
+        var other = state.Others[own ? movement.TargetVillageId : movement.VillageId];
+        var kind = !own ? MovementKind.Incoming
+            : movement.Returning ? MovementKind.Returning
+            : MovementKind.Outgoing;
+
+        return new MovementResponse(
+            movement.Id,
+            kind.ToString(),
+            other.Name,
+            other.X,
+            other.Y,
+            own ? movement.Units : null,
+            kind == MovementKind.Returning ? new ResourcesResponse(movement.Wood, movement.Clay, movement.Iron) : null,
+            SecondsUntil(movement.DueAt, state.Now),
+            kind == MovementKind.Outgoing ? SecondsUntil(movement.SentAt + Village.RecallWindow, state.Now) : 0);
+    }
+
+    private static ReportResponse ToResponse(BattleReport report, Guid userId)
+    {
+        var attacking = report.AttackerId == userId;
+        var seesDefenders = !attacking || report.AttackerSawDefenders;
+
+        return new ReportResponse(
+            report.Id,
+            report.At,
+            attacking,
+            report.AttackerWon,
+            report.Luck,
+            new ReportVillageResponse(report.AttackerVillage, report.AttackerX, report.AttackerY),
+            new ReportVillageResponse(report.DefenderVillage, report.DefenderX, report.DefenderY),
+            report.AttackerUnits,
+            report.AttackerLosses,
+            seesDefenders ? report.DefenderUnits : null,
+            seesDefenders ? report.DefenderLosses : null,
+            new ResourcesResponse(report.Wood, report.Clay, report.Iron),
+            attacking && report is { SeenWood: { } wood, SeenClay: { } clay, SeenIron: { } iron }
+                ? new ResourcesResponse(wood, clay, iron)
+                : null,
+            attacking ? report.SeenBuildings : null,
+            attacking ? report.SeenOutsideUnits : null);
+    }
+
+    private static double SecondsUntil(DateTimeOffset moment, DateTimeOffset now) =>
+        Math.Max(0, (moment - now).TotalSeconds);
+
+    private static List<RequirementResponse> ToResponse(IEnumerable<BuildingRequirement> requirements) =>
+        requirements.Select(r => new RequirementResponse(r.BuildingId, r.Level)).ToList();
+
+    private static ResourcesResponse ToResponse(ResourceAmounts amounts) =>
         new(amounts.Wood, amounts.Clay, amounts.Iron);
 }

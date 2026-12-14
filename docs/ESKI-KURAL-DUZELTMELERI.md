@@ -176,7 +176,7 @@ Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranı
 
 - Silinen hesabın köyleri "Haydut Köyü" adıyla sahipsiz kalır; köydeki askerler savunmada kalır, sıralar ve seferler silinir.
 - E-posta adresi, yeni adrese gönderilen bağlantı açılınca değişir (eskide hemen değişiyordu).
-- Ayarlardaki "Baştan Başla" sayfası eski oyunda boştu; yapılmadı.
+- Ayarlardaki "Baştan Başla" sayfası eski oyunda boştu; yapılmayacak (karar verildi).
 
 **Mesaj, rapor ve sıralama**
 

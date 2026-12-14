@@ -66,7 +66,7 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 - [x] Mesajlar, sıralama, toplu bakış, ayarlar.
 - [ ] Haritada gerçek cihazda dokunma (sürükleme, iki parmakla yakınlaştırma) denemesi.
 - [x] Giriş sayfası haberleri.
-- [ ] "Baştan Başla" için karar (eski oyunda sayfa boştu).
+- [x] "Baştan Başla": yapılmayacak (eski oyunda sayfa boştu).
 
 **Bitti:** eski oyundaki özelliklerin tamamı çalışır.
 

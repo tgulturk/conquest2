@@ -57,6 +57,20 @@ public sealed record MovementResponse(
     double SecondsLeft,
     double RecallSecondsLeft);
 
+/// <summary>Incoming goods are told, as the legacy game did.</summary>
+public sealed record TradeResponse(
+    long Id,
+    string Kind,
+    string VillageName,
+    int X,
+    int Y,
+    ResourcesResponse Cargo,
+    int Merchants,
+    double SecondsLeft,
+    double RecallSecondsLeft);
+
+public sealed record MerchantsResponse(int Free, int Total, int Capacity, double SecondsPerField);
+
 public sealed record VillageResponse(
     Guid Id,
     string Name,
@@ -75,7 +89,9 @@ public sealed record VillageResponse(
     IReadOnlyList<UnitResponse> Units,
     IReadOnlyList<TrainingResponse> Training,
     IReadOnlyList<MovementResponse> Movements,
-    ResearchOrderResponse? Research);
+    ResearchOrderResponse? Research,
+    MerchantsResponse Merchants,
+    IReadOnlyList<TradeResponse> Trades);
 
 public sealed record ReportVillageResponse(string Name, int X, int Y);
 
@@ -97,10 +113,19 @@ public sealed record ReportResponse(
     int[]? SeenBuildings,
     int[]? SeenOutsideUnits);
 
+public sealed record TradeReportResponse(
+    long Id,
+    DateTimeOffset At,
+    bool Sent,
+    ReportVillageResponse Sender,
+    ReportVillageResponse Receiver,
+    ResourcesResponse Goods);
+
 public sealed record BuildRequest(int BuildingId);
 public sealed record TrainRequest(int UnitId, int Count);
 public sealed record ResearchRequest(int UnitId);
 public sealed record AttackRequest(int X, int Y, int[] Units);
+public sealed record TradeRequest(int X, int Y, int Wood, int Clay, int Iron);
 
 public static class VillageEndpoints
 {
@@ -147,6 +172,31 @@ public static class VillageEndpoints
         villages.MapDelete("/{villageId:guid}/attacks/{movementId:long}", async (
             Guid villageId, long movementId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.RecallAsync(UserId(user), villageId, movementId, ct)));
+
+        villages.MapPost("/{villageId:guid}/trades", async (
+            Guid villageId, TradeRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.SendAsync(
+                UserId(user), villageId, request.X, request.Y, request.Wood, request.Clay, request.Iron, ct)));
+
+        villages.MapDelete("/{villageId:guid}/trades/{tripId:long}", async (
+            Guid villageId, long tripId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.RecallTradeAsync(UserId(user), villageId, tripId, ct)));
+
+        app.MapGet("/api/map", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            TypedResults.Ok(await service.MapAsync(UserId(user), ct))).RequireAuthorization();
+
+        app.MapGet("/api/trade-reports", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        {
+            var id = UserId(user);
+            var reports = await service.TradeReportsAsync(id, ct);
+            return TypedResults.Ok(reports.Select(report => new TradeReportResponse(
+                report.Id,
+                report.At,
+                report.SenderId == id,
+                new ReportVillageResponse(report.SenderVillage, report.SenderX, report.SenderY),
+                new ReportVillageResponse(report.ReceiverVillage, report.ReceiverX, report.ReceiverY),
+                new ResourcesResponse(report.Wood, report.Clay, report.Iron))).ToList());
+        }).RequireAuthorization();
 
         app.MapGet("/api/reports", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
         {
@@ -229,7 +279,33 @@ public static class VillageEndpoints
             state.Research
                 .Select(order => new ResearchOrderResponse(
                     order.Id, order.UnitId, SecondsUntil(order.DueAt, state.Now)))
-                .SingleOrDefault());
+                .SingleOrDefault(),
+            new MerchantsResponse(
+                village.FreeMerchants(state.Trades),
+                village.Merchants,
+                Village.MerchantCapacity,
+                Village.MerchantSecondsPerField / speed),
+            state.Trades.Select(trip => ToResponse(trip, state)).ToList());
+    }
+
+    private static TradeResponse ToResponse(MerchantTrip trip, VillageState state)
+    {
+        var own = trip.VillageId == state.Village.Id;
+        var other = state.Others[own ? trip.TargetVillageId : trip.VillageId];
+        var kind = !own ? MovementKind.Incoming
+            : trip.Returning ? MovementKind.Returning
+            : MovementKind.Outgoing;
+
+        return new TradeResponse(
+            trip.Id,
+            kind.ToString(),
+            other.Name,
+            other.X,
+            other.Y,
+            new ResourcesResponse(trip.Wood, trip.Clay, trip.Iron),
+            trip.Merchants,
+            SecondsUntil(trip.DueAt, state.Now),
+            kind == MovementKind.Outgoing ? SecondsUntil(trip.SentAt + Village.RecallWindow, state.Now) : 0);
     }
 
     private static MovementResponse ToResponse(ArmyMovement movement, VillageState state)

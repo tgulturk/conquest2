@@ -157,6 +157,63 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("Conquest.Domain.Villages.TradeReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double>("Clay")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Iron")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid?>("ReceiverId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReceiverVillage")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("ReceiverX")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReceiverY")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SenderVillage")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("SenderX")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SenderY")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Wood")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiverId", "At");
+
+                    b.HasIndex("SenderId", "At");
+
+                    b.ToTable("TradeReports");
+                });
+
             modelBuilder.Entity("Conquest.Domain.Villages.Village", b =>
                 {
                     b.Property<Guid>("Id")
@@ -504,43 +561,45 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasBaseType("Conquest.Domain.Villages.GameEvent");
 
                     b.Property<double>("Clay")
-                        .HasColumnType("double precision");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("double precision")
+                        .HasColumnName("ArmyMovement_Clay");
 
                     b.Property<double>("Iron")
-                        .HasColumnType("double precision");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("double precision")
+                        .HasColumnName("ArmyMovement_Iron");
 
                     b.Property<bool>("Returning")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("boolean")
+                        .HasColumnName("Returning");
 
                     b.Property<DateTimeOffset>("SentAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("SentAt");
 
                     b.Property<Guid>("TargetVillageId")
-                        .HasColumnType("uuid");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("uuid")
+                        .HasColumnName("TargetVillageId");
 
                     b.Property<int>("TravelSeconds")
-                        .HasColumnType("integer");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("integer")
+                        .HasColumnName("TravelSeconds");
 
                     b.PrimitiveCollection<int[]>("Units")
                         .IsRequired()
                         .HasColumnType("integer[]");
 
                     b.Property<double>("Wood")
-                        .HasColumnType("double precision");
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("double precision")
+                        .HasColumnName("ArmyMovement_Wood");
 
                     b.HasIndex("TargetVillageId");
-
-                    b.ToTable("GameEvents", t =>
-                        {
-                            t.Property("Clay")
-                                .HasColumnName("ArmyMovement_Clay");
-
-                            t.Property("Iron")
-                                .HasColumnName("ArmyMovement_Iron");
-
-                            t.Property("Wood")
-                                .HasColumnName("ArmyMovement_Wood");
-                        });
 
                     b.HasDiscriminator().HasValue("Movement");
                 });
@@ -571,6 +630,53 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasColumnType("double precision");
 
                     b.HasDiscriminator().HasValue("Construction");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.MerchantTrip", b =>
+                {
+                    b.HasBaseType("Conquest.Domain.Villages.GameEvent");
+
+                    b.Property<double>("Clay")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("double precision")
+                        .HasColumnName("ArmyMovement_Clay");
+
+                    b.Property<double>("Iron")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("double precision")
+                        .HasColumnName("ArmyMovement_Iron");
+
+                    b.Property<int>("Merchants")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Returning")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("boolean")
+                        .HasColumnName("Returning");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("SentAt");
+
+                    b.Property<Guid>("TargetVillageId")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("uuid")
+                        .HasColumnName("TargetVillageId");
+
+                    b.Property<int>("TravelSeconds")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("integer")
+                        .HasColumnName("TravelSeconds");
+
+                    b.Property<double>("Wood")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("double precision")
+                        .HasColumnName("ArmyMovement_Wood");
+
+                    b.HasIndex("TargetVillageId");
+
+                    b.HasDiscriminator().HasValue("Trade");
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.ResearchOrder", b =>
@@ -634,6 +740,19 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Conquest.Domain.Villages.TradeReport", b =>
+                {
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("Conquest.Domain.Villages.Village", b =>
                 {
                     b.HasOne("Conquest.Infrastructure.Persistence.User", null)
@@ -693,6 +812,15 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.ArmyMovement", b =>
+                {
+                    b.HasOne("Conquest.Domain.Villages.Village", null)
+                        .WithMany()
+                        .HasForeignKey("TargetVillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.MerchantTrip", b =>
                 {
                     b.HasOne("Conquest.Domain.Villages.Village", null)
                         .WithMany()

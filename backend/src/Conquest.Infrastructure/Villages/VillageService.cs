@@ -1,4 +1,5 @@
 using Conquest.Application;
+using Conquest.Domain;
 using Conquest.Domain.Combat;
 using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Persistence;
@@ -49,8 +50,15 @@ internal sealed class VillageService(
                 .Where(m => m.VillageId == village.Id || (m.TargetVillageId == village.Id && !m.Returning))
                 .OrderBy(m => m.DueAt).ThenBy(m => m.Id)
                 .ToListAsync(cancellationToken);
+            // Own merchants, and goods on the way here.
+            var trades = await db.Trades
+                .AsNoTracking()
+                .Where(t => t.VillageId == village.Id || (t.TargetVillageId == village.Id && !t.Returning))
+                .OrderBy(t => t.DueAt).ThenBy(t => t.Id)
+                .ToListAsync(cancellationToken);
             var otherIds = movements
                 .Select(m => m.VillageId == village.Id ? m.TargetVillageId : m.VillageId)
+                .Concat(trades.Select(t => t.VillageId == village.Id ? t.TargetVillageId : t.VillageId))
                 .ToList();
             var others = await db.Villages
                 .AsNoTracking()
@@ -62,7 +70,8 @@ internal sealed class VillageService(
             // Settled for display only: the processor, or the next command, saves it.
             var completed = village.Settle(queue, now, speed);
             states.Add(new VillageState(
-                village, queue.Except(completed).ToList(), training, research, movements, others, speed, now));
+                village, queue.Except(completed).ToList(), training, research, movements, trades, others,
+                speed, now));
         }
 
         return states;
@@ -213,12 +222,108 @@ internal sealed class VillageService(
         return error;
     }
 
+    public async Task<string?> SendAsync(
+        Guid userId, Guid villageId, int x, int y, int wood, int clay, int iron, CancellationToken cancellationToken)
+    {
+        Guid? targetOwner = null;
+        var targetId = Guid.Empty;
+        var error = await ChangeAsync(userId, villageId, context =>
+        {
+            var target = db.Villages.AsNoTracking()
+                .SingleOrDefault(v => v.WorldId == context.Village.WorldId && v.X == x && v.Y == y);
+            if (target is null)
+            {
+                return nameof(TradeError.NoVillageThere);
+            }
+
+            var (trip, refused) = context.Village.Send(
+                target, wood, clay, iron, context.Trading, context.Now, context.Speed);
+            if (trip is not null)
+            {
+                db.Trades.Add(trip);
+                (targetOwner, targetId) = (target.OwnerId, target.Id);
+            }
+
+            return refused?.ToString();
+        }, cancellationToken);
+
+        if (error is null && targetOwner is { } owner)
+        {
+            await notifier.VillageChangedAsync(owner, targetId, cancellationToken);
+        }
+
+        return error;
+    }
+
+    public async Task<string?> RecallTradeAsync(
+        Guid userId, Guid villageId, long tripId, CancellationToken cancellationToken)
+    {
+        var targetId = Guid.Empty;
+        var error = await ChangeAsync(userId, villageId, context =>
+        {
+            if (context.Trading.SingleOrDefault(t => t.Id == tripId) is not { } trip)
+            {
+                return NotFound;
+            }
+
+            targetId = trip.TargetVillageId;
+            return context.Village.Recall(trip, context.Now)?.ToString();
+        }, cancellationToken);
+
+        if (error is null
+            && await db.Villages.Where(v => v.Id == targetId).Select(v => v.OwnerId)
+                .SingleAsync(cancellationToken) is { } owner)
+        {
+            await notifier.VillageChangedAsync(owner, targetId, cancellationToken);
+        }
+
+        return error;
+    }
+
+    public async Task<IReadOnlyList<TradeReport>> TradeReportsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        await events.ProcessDueAsync(cancellationToken);
+
+        return await db.TradeReports
+            .AsNoTracking()
+            .Where(r => r.SenderId == userId || r.ReceiverId == userId)
+            .OrderByDescending(r => r.At).ThenByDescending(r => r.Id)
+            .Take(ReportCount)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<MapState> MapAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var worldId = await db.Villages
+            .Where(v => v.OwnerId == userId)
+            .Select(v => (int?)v.WorldId)
+            .FirstOrDefaultAsync(cancellationToken) ?? World.DefaultId;
+        var size = await db.Worlds.Where(w => w.Id == worldId).Select(w => w.MapSize).SingleAsync(cancellationToken);
+        var villages = await db.Villages
+            .AsNoTracking()
+            .Include(v => v.Buildings)
+            .Where(v => v.WorldId == worldId)
+            .ToListAsync(cancellationToken);
+        var owners = await db.Users
+            .Where(u => db.Villages.Any(v => v.WorldId == worldId && v.OwnerId == u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.UserName!, cancellationToken);
+
+        return new MapState(size, villages
+            .Select(v => new MapVillage(
+                v.Id, v.Name, v.X, v.Y,
+                v.OwnerId is { } owner ? owners.GetValueOrDefault(owner) : null,
+                v.OwnerId == userId,
+                v.Points))
+            .ToList());
+    }
+
     private sealed record CommandContext(
         Village Village,
         List<ConstructionOrder> Construction,
         List<TrainingOrder> Training,
         List<ResearchOrder> Research,
         List<ArmyMovement> Marching,
+        List<MerchantTrip> Trading,
         double Speed,
         DateTimeOffset Now);
 
@@ -257,6 +362,9 @@ internal sealed class VillageService(
             var marching = await db.Movements
                 .Where(m => m.VillageId == villageId)
                 .ToListAsync(cancellationToken);
+            var trading = await db.Trades
+                .Where(t => t.VillageId == villageId)
+                .ToListAsync(cancellationToken);
             var speed = await SpeedOfAsync(village, cancellationToken);
             var now = time.GetUtcNow();
 
@@ -266,7 +374,7 @@ internal sealed class VillageService(
                 construction.Remove(completed);
             }
 
-            var error = command(new CommandContext(village, construction, training, research, marching, speed, now));
+            var error = command(new CommandContext(village, construction, training, research, marching, trading, speed, now));
 
             // The concurrency check only runs when the village row itself is written.
             db.Entry(village).Property(v => v.ResourcesUpdatedAt).IsModified = true;

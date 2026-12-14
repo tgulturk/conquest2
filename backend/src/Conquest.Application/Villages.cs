@@ -5,16 +5,23 @@ namespace Conquest.Application;
 
 /// <summary>A village brought up to <see cref="Now"/>, with everything still under way.</summary>
 /// <param name="Movements">Its own armies, and attacks on the way to it.</param>
-/// <param name="Others">The villages at the other end of those movements.</param>
+/// <param name="Trades">Its own merchants, and those on the way to it.</param>
+/// <param name="Others">The villages at the other end of those movements and trades.</param>
 public sealed record VillageState(
     Village Village,
     IReadOnlyList<ConstructionOrder> Queue,
     IReadOnlyList<TrainingOrder> Training,
     IReadOnlyList<ResearchOrder> Research,
     IReadOnlyList<ArmyMovement> Movements,
+    IReadOnlyList<MerchantTrip> Trades,
     IReadOnlyDictionary<Guid, Village> Others,
     double Speed,
     DateTimeOffset Now);
+
+/// <summary>A village as everyone sees it on the map. A null owner is a bandit village.</summary>
+public sealed record MapVillage(Guid Id, string Name, int X, int Y, string? Owner, bool Own, int Points);
+
+public sealed record MapState(int Size, IReadOnlyList<MapVillage> Villages);
 
 /// <summary>
 /// The commands return null on success, otherwise an error code. "NotFound" also covers foreign villages.
@@ -42,4 +49,15 @@ public interface IVillageService
         Guid userId, Guid villageId, int x, int y, int[] units, CancellationToken cancellationToken);
 
     Task<string?> RecallAsync(Guid userId, Guid villageId, long movementId, CancellationToken cancellationToken);
+
+    Task<string?> SendAsync(
+        Guid userId, Guid villageId, int x, int y, int wood, int clay, int iron, CancellationToken cancellationToken);
+
+    Task<string?> RecallTradeAsync(Guid userId, Guid villageId, long tripId, CancellationToken cancellationToken);
+
+    /// <summary>The newest goods the player has sent or received.</summary>
+    Task<IReadOnlyList<TradeReport>> TradeReportsAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Every village of the world the player plays in.</summary>
+    Task<MapState> MapAsync(Guid userId, CancellationToken cancellationToken);
 }

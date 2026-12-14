@@ -118,6 +118,23 @@ internal sealed class EventProcessor(
                 return [source, target];
             }
 
+            case MerchantTrip { Returning: true } trip:
+            {
+                var home = await SettleAsync(trip.VillageId, trip.DueAt, cancellationToken);
+                home.Welcome(trip);
+                db.Remove(trip);
+                return [home];
+            }
+
+            case MerchantTrip trip:
+            {
+                var target = await SettleAsync(trip.TargetVillageId, trip.DueAt, cancellationToken);
+                var sender = await db.Villages.AsNoTracking()
+                    .SingleAsync(v => v.Id == trip.VillageId, cancellationToken);
+                db.TradeReports.Add(target.Unload(trip, sender));
+                return [sender, target];
+            }
+
             default:
                 // A construction: settling the village up to its time completes it.
                 return [await SettleAsync(due.VillageId, due.DueAt, cancellationToken)];

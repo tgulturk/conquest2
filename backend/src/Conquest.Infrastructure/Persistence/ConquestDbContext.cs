@@ -20,6 +20,8 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<ResearchOrder> ResearchOrders => Set<ResearchOrder>();
     public DbSet<ArmyMovement> Movements => Set<ArmyMovement>();
     public DbSet<BattleReport> BattleReports => Set<BattleReport>();
+    public DbSet<MerchantTrip> Trades => Set<MerchantTrip>();
+    public DbSet<TradeReport> TradeReports => Set<TradeReport>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -42,6 +44,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             village.Property(v => v.Name).HasMaxLength(50);
             village.Property(v => v.Version).IsRowVersion();
             village.Ignore(v => v.Points);
+            village.Ignore(v => v.Merchants);
             village.Ignore(v => v.PopulationCapacity);
             // Villages founded before there were units start with none of each.
             village.Property(v => v.Units).HasDefaultValueSql("'{0,0,0,0,0,0,0}'");
@@ -61,7 +64,8 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
                 .HasValue<ConstructionOrder>("Construction")
                 .HasValue<TrainingOrder>("Training")
                 .HasValue<ArmyMovement>("Movement")
-                .HasValue<ResearchOrder>("Research");
+                .HasValue<ResearchOrder>("Research")
+                .HasValue<MerchantTrip>("Trade");
             gameEvent.Property(e => e.Version).IsRowVersion();
             gameEvent.Property<string>("Type").HasMaxLength(30);
             gameEvent.HasIndex(e => new { e.DueAt, e.Id });
@@ -78,6 +82,38 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             movement.HasIndex(m => m.TargetVillageId);
             movement.HasOne<Village>().WithMany().HasForeignKey(m => m.TargetVillageId)
                 .OnDelete(DeleteBehavior.Restrict);
+            // Armies and merchants share these columns. The names are spelled out so that adding an
+            // event kind cannot move existing rows to differently named columns.
+            movement.Property(m => m.TargetVillageId).HasColumnName("TargetVillageId");
+            movement.Property(m => m.Returning).HasColumnName("Returning");
+            movement.Property(m => m.SentAt).HasColumnName("SentAt");
+            movement.Property(m => m.TravelSeconds).HasColumnName("TravelSeconds");
+            movement.Property(m => m.Wood).HasColumnName("ArmyMovement_Wood");
+            movement.Property(m => m.Clay).HasColumnName("ArmyMovement_Clay");
+            movement.Property(m => m.Iron).HasColumnName("ArmyMovement_Iron");
+        });
+        builder.Entity<MerchantTrip>(trip =>
+        {
+            trip.HasIndex(t => t.TargetVillageId);
+            trip.HasOne<Village>().WithMany().HasForeignKey(t => t.TargetVillageId)
+                .OnDelete(DeleteBehavior.Restrict);
+            trip.Property(t => t.TargetVillageId).HasColumnName("TargetVillageId");
+            trip.Property(t => t.Returning).HasColumnName("Returning");
+            trip.Property(t => t.SentAt).HasColumnName("SentAt");
+            trip.Property(t => t.TravelSeconds).HasColumnName("TravelSeconds");
+            trip.Property(t => t.Wood).HasColumnName("ArmyMovement_Wood");
+            trip.Property(t => t.Clay).HasColumnName("ArmyMovement_Clay");
+            trip.Property(t => t.Iron).HasColumnName("ArmyMovement_Iron");
+        });
+
+        builder.Entity<TradeReport>(report =>
+        {
+            report.Property(r => r.SenderVillage).HasMaxLength(50);
+            report.Property(r => r.ReceiverVillage).HasMaxLength(50);
+            report.HasIndex(r => new { r.SenderId, r.At });
+            report.HasIndex(r => new { r.ReceiverId, r.At });
+            report.HasOne<User>().WithMany().HasForeignKey(r => r.SenderId).OnDelete(DeleteBehavior.SetNull);
+            report.HasOne<User>().WithMany().HasForeignKey(r => r.ReceiverId).OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<BattleReport>(report =>

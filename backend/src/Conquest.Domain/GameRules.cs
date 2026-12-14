@@ -77,6 +77,9 @@ public static class GameRules
     public static int WallDefense(int wallLevel) =>
         Data.WallDefense.SingleOrDefault(row => row.BLevel == wallLevel)?.WDefense ?? 0;
 
+    public static int Merchants(int marketLevel) =>
+        Data.MarketMerchants.SingleOrDefault(row => row.BLevel == marketLevel)?.Merchants ?? 0;
+
     /// <summary>Amount of each resource a Hidden Store of this level keeps from looters.</summary>
     public static int HiddenResources(int level) =>
         Data.HiddenResources.SingleOrDefault(row => row.BLevel == level)?.HiddenResources ?? 0;
@@ -109,13 +112,16 @@ public static class GameRules
         List<PopulationRow> Population,
         List<WallRow> WallDefense,
         List<HiddenRow> HiddenResources,
-        List<ResearchRow> UnitResearch);
+        List<ResearchRow> UnitResearch,
+        List<MerchantRow> MarketMerchants);
 
     private sealed record UnitRow(
         int UID, int U1price, int U2price, int U3price, int UPopulation, int UAttack, int UGDefense,
         int UCDefense, int USpeed, int UCarry, int UTime, int BId);
 
     private sealed record UnitRequirementRow(int UID, int BID, int BLevel);
+
+    private sealed record MerchantRow(int BLevel, int Merchants);
 
     private sealed record PopulationRow(int BLevel, int Population);
 

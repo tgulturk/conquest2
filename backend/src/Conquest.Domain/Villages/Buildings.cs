@@ -13,6 +13,7 @@ public static class BuildingIds
     public const int Stable = 9;
     public const int Smithy = 10;
     public const int Wall = 11;
+    public const int Market = 12;
     public const int Palace = 13;
     public const int HiddenStore = 15;
 

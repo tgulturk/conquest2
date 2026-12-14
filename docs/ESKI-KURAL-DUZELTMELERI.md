@@ -108,6 +108,9 @@ Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
 - Asker iptalinde %75 iade yalnızca henüz yetişmemiş askerler için yapılır (eski trigger partinin tamamını iade ediyordu) ve depo kapasitesini aşmaz.
 - Yağma, sağ kalanların taşıyabileceğinden fazla olamaz.
 - Kendi köyüne saldırı yasağı (C9) oyuncunun bütün köylerini kapsar.
+- Üçte birler yukarı yuvarlanınca yağma kapasiteyi 1 aşabiliyordu; fazlalık demirden düşülür.
+- Saldıranın kazanması için en az bir askerin sağ kalması da gerekir (eskide yalnızca kayıp oranı %100'ün altında mı diye bakılıyordu).
+- Haydut köylerine saldırılabilir; savunana rapor üretilmez.
 
 **Formülden aynen korunanlar**
 

@@ -42,7 +42,7 @@ Canlı veritabanında zaten çözülmüş olduğu için listeden çıkanlar: B1 
 | C8 | Ele geçirilen köyün sıraları için kural yok | Sıralar iadesiz silinir; dışarıdaki askerler dağılır |
 | C9 | Kendi köyüne saldırı serbest | Yasak |
 | C10 | Gizli Depo canlı veritabanında **yok**; yalnızca `conquest2` içindeki `static-data.json` dosyasında var (Mancınık da öyle) | Eklenecek: Gizli Depo yağmadan kaynak korur (veri `static-data.json` içinden) |
-| C11 | Saldıran tamamen yenilince hayatta kalan casuslar yol süresi beklemeden eve dönüyor (`db:723-725`, trigger) | Casus mekaniği eski oyunda yanlış; sonradan baştan ele alınacak |
+| C11 | Saldıran tamamen yenilince hayatta kalan casuslar yol süresi beklemeden eve dönüyor (`db:723-725`, trigger) | Casuslar normal yürüme süresiyle döner; kuralların tamamı "Casus mekaniği" bölümünde |
 | C12 | Kışla ve ahır için süre kısaltma verisi (`TimeReduce`) var ama asker yetiştirmede kullanılmıyor | Kışla ve ahır seviyesi yetiştirme süresini kısaltacak (`TimeReduce`) |
 
 ## Aşama 3'te netleşen inşaat kuralları
@@ -52,6 +52,33 @@ Canlı veritabanında zaten çözülmüş olduğu için listeden çıkanlar: B1 
 - Aynı binanın iki seviyesi sıradaysa önce sonraki iptal edilir; aksi halde sonraki iş bir seviye atlar.
 - Gereksinimler mevcut seviyeye bakar; sıradaki yükseltmeler sayılmaz.
 - Dünya hızı üretimi çarpar, inşaat süresini böler.
+
+## Casus mekaniği
+
+Eski kuralın yerine geçer (eskide saldıran, savunanın casusu kadar casus kaybediyordu; `db:567-574`). Kayıp ve bilgi kuralları Klanlar (106. dünya) simülatöründe ölçülerek çıkarıldı; formül resmi değildir, ölçümlerin hepsine uyar. Casus araştırma seviyesi yoktur.
+
+**Kayıp** (S: saldıran casus, D: savunan casus)
+
+- D = 0 ise saldıran casus kaybetmez.
+- D > 0 ise kayıp `S × min(1, ((D + 1) / S)^1,5)`, en yakın tam sayıya yuvarlanır.
+- Kayıp yalnızca iki tarafın casus sayısına bağlıdır; ordular etkilemez.
+- Saldıran casus savaşa girmez: saldırı gücü eklemez, savaşta ölmez.
+- Savunan casus savaşa diğer savunucular gibi katılır (piyadeye karşı 2, atlıya karşı 1) ve onlarla aynı oranda ölür. Yalnız casus saldırısında savunan hiçbir birim kaybetmez.
+
+Sınama değerleri (S, D, kayıp): (20,0,0) (20,1,1) (20,3,2) (20,5,3) (20,8,6) (20,10,8) (20,12,10) (20,15,14) (20,18,19) (20,20,20) (100,25,13) (1000,500,355).
+
+**Bilgi**
+
+| Koşul | Raporda görünen |
+| --- | --- |
+| Saldırandan herhangi bir birim sağ | Köydeki askerler |
+| Casusların en az %50'si sağ | Kaynaklar (yağmadan sonra kalan, Gizli Depo'nun korumadığı miktar) |
+| Casusların en az %70'i sağ | Bina seviyeleri ve sur |
+| Casusların en az %90'ı sağ | Köyün dışındaki askerleri |
+
+- Ordu tamamen yok olsa da sağ kalan casuslar rapor getirir.
+- Sağ kalan casuslar normal yürüme süresiyle döner.
+- Yalnız casus saldırısında savunana, ancak en az bir casus yakalanırsa rapor gider.
 
 ## Canlı veritabanından korunacak kurallar
 

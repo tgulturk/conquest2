@@ -46,7 +46,7 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 ## Aşama 4: Asker ve savaş
 
 - [ ] Kışla, ahır, saray; asker yetiştirme ve nüfus.
-- [ ] Casus mekaniğinin yeniden tasarımı (başlamadan önce).
+- [x] Casus mekaniğinin yeniden tasarımı: [Casus mekaniği](ESKI-KURAL-DUZELTMELERI.md#casus-mekaniği).
 - [ ] Saldırı gönderme, yürüme süresi, iptal (ilk 10 dakika).
 - [ ] Savaş (eski formül, şans -%25 ile +%25), sur, casusluk, yağma, gizli depo.
 - [ ] Raporlar.

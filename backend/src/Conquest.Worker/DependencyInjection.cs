@@ -4,9 +4,10 @@ namespace Conquest.Worker;
 
 public static class DependencyInjection
 {
-    /// <summary>Background processing hosted inside the API process. The event processor arrives in stage 3.</summary>
+    /// <summary>Background processing hosted inside the API process.</summary>
     public static IServiceCollection AddWorker(this IServiceCollection services)
     {
+        services.AddHostedService<EventWorker>();
         services.AddHostedService<OutboxWorker>();
         return services;
     }

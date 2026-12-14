@@ -13,6 +13,8 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
 
     public DbSet<World> Worlds => Set<World>();
     public DbSet<Village> Villages => Set<Village>();
+    public DbSet<GameEvent> Events => Set<GameEvent>();
+    public DbSet<ConstructionOrder> ConstructionOrders => Set<ConstructionOrder>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -41,6 +43,18 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             village.HasOne<User>().WithMany().HasForeignKey(v => v.OwnerId).OnDelete(DeleteBehavior.SetNull);
             village.HasMany(v => v.Buildings).WithOne().HasForeignKey(b => b.VillageId);
         });
+
+        // All event kinds share one table, so that they have a single time order.
+        builder.Entity<GameEvent>(gameEvent =>
+        {
+            gameEvent.ToTable("GameEvents");
+            gameEvent.HasDiscriminator<string>("Type").HasValue<ConstructionOrder>("Construction");
+            gameEvent.Property<string>("Type").HasMaxLength(30);
+            gameEvent.HasIndex(e => new { e.DueAt, e.Id });
+            gameEvent.HasIndex(e => e.VillageId);
+            gameEvent.HasOne<Village>().WithMany().HasForeignKey(e => e.VillageId);
+        });
+        builder.Entity<ConstructionOrder>();
 
         builder.Entity<VillageBuilding>().HasKey(b => new { b.VillageId, b.BuildingId });
 

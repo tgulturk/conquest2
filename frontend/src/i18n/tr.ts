@@ -35,6 +35,17 @@ export const tr = {
   buildings: 'Binalar',
   level: 'Seviye',
 
+  perHour: '/saat',
+  construction: 'İnşaat sırası',
+  queueEmpty: 'Sırada inşaat yok.',
+  build: 'Yükselt',
+  cancel: 'İptal et',
+  cancelHint: 'Ödenenin %75\'i geri verilir.',
+  topLevel: 'En üst seviye',
+  requires: 'Gerekli',
+  queueFull: 'Sıra dolu',
+  notEnough: 'Kaynak yetersiz',
+
   buildingNames: {
     1: 'Ana Bina',
     2: 'Oduncu',
@@ -53,6 +64,13 @@ export const tr = {
   } as Record<number, string>,
 
   errors: {
+    InvalidBuilding: 'Bu bina yapılamaz.',
+    QueueFull: 'İnşaat sırası dolu.',
+    MaxLevel: 'Bina en üst seviyede.',
+    MissingRequirement: 'Önce gerekli binaları yükselt.',
+    NotEnoughResources: 'Kaynak yetersiz.',
+    CancelLaterFirst: 'Önce bu binanın sıradaki sonraki seviyesini iptal et.',
+    NotFound: 'Bu iş artık sırada değil.',
     InvalidUserName: 'Kullanıcı adı 3-20 karakter olmalı; harf, rakam, nokta, tire ve alt çizgi kullanılabilir.',
     DuplicateUserName: 'Bu kullanıcı adı alınmış.',
     InvalidEmail: 'Geçerli bir e-posta adresi yaz.',

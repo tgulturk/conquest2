@@ -20,41 +20,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/villages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["VillageResponse"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/auth/csrf": {
         parameters: {
             query?: never;
@@ -416,6 +381,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/villages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VillageResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/villages/{villageId}/constructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BuildRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/villages/{villageId}/constructions/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                    orderId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -425,11 +536,28 @@ export interface components {
             id: number | string;
             /** Format: int32 */
             level: number | string;
+            next: null | components["schemas"]["UpgradeResponse"];
+            missing: components["schemas"]["RequirementResponse"][];
+        };
+        BuildRequest: {
+            /** Format: int32 */
+            buildingId: number | string;
         };
         ConfirmEmailRequest: {
             /** Format: uuid */
             userId: string;
             token: string;
+        };
+        ConstructionResponse: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: int32 */
+            buildingId: number | string;
+            /** Format: int32 */
+            level: number | string;
+            /** Format: double */
+            secondsLeft: number | string;
+            cancellable: boolean;
         };
         CsrfResponse: {
             token: string;
@@ -456,11 +584,32 @@ export interface components {
             email: string;
             password: string;
         };
+        RequirementResponse: {
+            /** Format: int32 */
+            buildingId: number | string;
+            /** Format: int32 */
+            level: number | string;
+        };
         ResetPasswordRequest: {
             /** Format: uuid */
             userId: string;
             token: string;
             password: string;
+        };
+        ResourcesResponse: {
+            /** Format: double */
+            wood: number | string;
+            /** Format: double */
+            clay: number | string;
+            /** Format: double */
+            iron: number | string;
+        };
+        UpgradeResponse: {
+            /** Format: int32 */
+            level: number | string;
+            cost: components["schemas"]["ResourcesResponse"];
+            /** Format: int32 */
+            seconds: number | string;
         };
         VillageResponse: {
             /** Format: uuid */
@@ -474,14 +623,13 @@ export interface components {
             loyalty: number | string;
             /** Format: int32 */
             points: number | string;
-            /** Format: int32 */
-            wood: number | string;
-            /** Format: int32 */
-            clay: number | string;
-            /** Format: int32 */
-            iron: number | string;
+            resources: components["schemas"]["ResourcesResponse"];
+            perHour: components["schemas"]["ResourcesResponse"];
             /** Format: int32 */
             capacity: number | string;
+            /** Format: int32 */
+            queueSize: number | string;
+            queue: components["schemas"]["ConstructionResponse"][];
             buildings: components["schemas"]["BuildingResponse"][];
         };
     };

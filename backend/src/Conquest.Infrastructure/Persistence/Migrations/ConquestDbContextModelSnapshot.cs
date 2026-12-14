@@ -22,6 +22,38 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Conquest.Domain.Villages.GameEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VillageId");
+
+                    b.HasIndex("DueAt", "Id");
+
+                    b.ToTable("GameEvents", (string)null);
+
+                    b.HasDiscriminator<string>("Type").HasValue("GameEvent");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("Conquest.Domain.Villages.Village", b =>
                 {
                     b.Property<Guid>("Id")
@@ -350,6 +382,43 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.ConstructionOrder", b =>
+                {
+                    b.HasBaseType("Conquest.Domain.Villages.GameEvent");
+
+                    b.Property<int>("BuildingId")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Clay")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("DurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Iron")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TargetLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Wood")
+                        .HasColumnType("double precision");
+
+                    b.HasDiscriminator().HasValue("Construction");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.GameEvent", b =>
+                {
+                    b.HasOne("Conquest.Domain.Villages.Village", null)
+                        .WithMany()
+                        .HasForeignKey("VillageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.Village", b =>

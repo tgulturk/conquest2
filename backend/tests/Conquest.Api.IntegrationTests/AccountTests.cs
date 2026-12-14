@@ -1,34 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.RegularExpressions;
-using Conquest.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Testcontainers.PostgreSql;
 
 namespace Conquest.Api.IntegrationTests;
 
-public sealed class AccountTests : IAsyncLifetime
+public sealed class AccountTests : ApiTest
 {
-    private const string Password = "correct horse battery";
-
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
-    private WebApplicationFactory<Program> _factory = null!;
-
-    public async Task InitializeAsync()
-    {
-        await _postgres.StartAsync();
-        _factory = CreateFactory(authRequestsPerMinute: 1000);
-    }
-
-    public async Task DisposeAsync()
-    {
-        await _factory.DisposeAsync();
-        await _postgres.DisposeAsync();
-    }
-
     [Fact]
     public async Task A_new_player_registers_confirms_signs_in_and_sees_the_village()
     {
@@ -41,7 +18,9 @@ public sealed class AccountTests : IAsyncLifetime
 
         var village = Assert.Single((await client.GetFromJsonAsync<List<VillageResponse>>("/api/villages"))!);
         Assert.Equal("Deniz köyü", village.Name);
-        Assert.Equal((750, 750, 750), (village.Wood, village.Clay, village.Iron));
+        Assert.Equal(
+            (750, 750, 750),
+            ((int)village.Resources.Wood, (int)village.Resources.Clay, (int)village.Resources.Iron));
         Assert.Equal((100, 39, 1000), (village.Loyalty, village.Points, village.Capacity));
         Assert.InRange(village.X, 0, 49);
         Assert.InRange(village.Y, 0, 49);
@@ -138,55 +117,5 @@ public sealed class AccountTests : IAsyncLifetime
         await Login(client, "nobody");
 
         Assert.Equal(HttpStatusCode.TooManyRequests, (await Login(client, "nobody")).StatusCode);
-    }
-
-    private WebApplicationFactory<Program> CreateFactory(int authRequestsPerMinute) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-        {
-            builder.UseSetting("ConnectionStrings:Conquest", _postgres.GetConnectionString());
-            builder.UseSetting("Seq:Url", "");
-            builder.UseSetting("Email:Enabled", "false");
-            builder.UseSetting("RateLimiting:AuthRequestsPerMinute", authRequestsPerMinute.ToString());
-        });
-
-    private static async Task<HttpResponseMessage> Post<T>(HttpClient client, string url, T body)
-    {
-        var csrf = await client.GetFromJsonAsync<CsrfResponse>("/api/auth/csrf");
-        using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(body) };
-        request.Headers.Add(CookieSecurity.CsrfHeader, csrf!.Token);
-        return await client.SendAsync(request);
-    }
-
-    private static Task<HttpResponseMessage> Register(HttpClient client, string userName) =>
-        Post(client, "/api/auth/register", new RegisterRequest(userName, $"{userName}@example.test", Password));
-
-    private static Task<HttpResponseMessage> Login(HttpClient client, string name, string password = Password) =>
-        Post(client, "/api/auth/login", new LoginRequest(name, password));
-
-    private static async Task Succeeds(Task<HttpResponseMessage> sending)
-    {
-        var response = await sending;
-        Assert.True(response.IsSuccessStatusCode, $"{response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
-    }
-
-    private static async Task Fails(Task<HttpResponseMessage> sending, HttpStatusCode status, string error)
-    {
-        var response = await sending;
-        Assert.Equal(status, response.StatusCode);
-        Assert.Contains(error, (await response.Content.ReadFromJsonAsync<ErrorResponse>())!.Errors);
-    }
-
-    private async Task<(Guid UserId, string Token)> LastLink(string to)
-    {
-        var body = "";
-        await Db(async db => body = (await db.OutboxEmails.Where(e => e.To == to).OrderBy(e => e.Id).LastAsync()).Body);
-        var match = Regex.Match(body, @"userId=([0-9a-f-]+)&token=([A-Za-z0-9_-]+)");
-        return (Guid.Parse(match.Groups[1].Value), match.Groups[2].Value);
-    }
-
-    private async Task Db(Func<ConquestDbContext, Task> work)
-    {
-        await using var scope = _factory.Services.CreateAsyncScope();
-        await work(scope.ServiceProvider.GetRequiredService<ConquestDbContext>());
     }
 }

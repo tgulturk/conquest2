@@ -14,6 +14,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCookieSecurity(builder.Environment);
 builder.Services.AddRateLimits();
+builder.Services.AddRealtime();
 
 if (!generatingDocument)
 {
@@ -31,6 +32,7 @@ if (app.Environment.IsDevelopment() && !generatingDocument)
 
 app.UseSerilogRequestLogging();
 app.UseRateLimiter();
+app.UseHubOriginCheck(app.Configuration["Email:PublicUrl"]);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCsrfProtection();
@@ -43,5 +45,6 @@ if (app.Environment.IsDevelopment())
 app.MapHealth();
 app.MapAuth();
 app.MapVillages();
+app.MapHub<GameHub>(GameHub.Path);
 
 app.Run();

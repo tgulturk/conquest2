@@ -36,10 +36,10 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 
 ## Aşama 3: Kaynak, inşaat ve olay motoru
 
-- [ ] Kaynak üretimi (istek anında hesaplama) ve depo kapasitesi.
-- [ ] Olay tablosu ve `Worker`; transaction ve sürüm kontrolü.
-- [ ] Binalar, gereksinimler, 2'lik inşaat sırası, %75 iadeli iptal.
-- [ ] Köy ekranı, tarayıcıda işleyen sayaçlar, SignalR bildirimi.
+- [x] Kaynak üretimi (istek anında hesaplama) ve depo kapasitesi.
+- [x] Olay tablosu ve `Worker`; transaction ve sürüm kontrolü.
+- [x] Binalar, gereksinimler, 2'lik inşaat sırası, %75 iadeli iptal.
+- [x] Köy ekranı, tarayıcıda işleyen sayaçlar, SignalR bildirimi.
 
 **Bitti:** oyuncu kapalıyken de inşaat zamanında tamamlanır; aynı kaynağın iki kez harcanamadığı testle gösterilir.
 

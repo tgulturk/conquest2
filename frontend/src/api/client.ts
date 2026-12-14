@@ -24,17 +24,19 @@ async function read<T>(response: Response): Promise<T> {
 }
 
 // A fresh token each time: it is tied to who is signed in, which login and logout change.
-async function post(url: string, body: object = {}): Promise<void> {
+async function send(method: 'POST' | 'DELETE', url: string, body?: object): Promise<void> {
   const { token } = await read<Schemas['CsrfResponse']>(await fetch('/api/auth/csrf'))
 
   await read<void>(
     await fetch(url, {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
-      body: JSON.stringify(body),
+      body: body && JSON.stringify(body),
     }),
   )
 }
+
+const post = (url: string, body: object = {}) => send('POST', url, body)
 
 /** Returns null when nobody is signed in. */
 export async function getMe(): Promise<Schemas['MeResponse'] | null> {
@@ -51,3 +53,8 @@ export const login = (request: Schemas['LoginRequest']) => post('/api/auth/login
 export const logout = () => post('/api/auth/logout')
 export const forgotPassword = (email: string) => post('/api/auth/forgot-password', { email })
 export const resetPassword = (request: Schemas['ResetPasswordRequest']) => post('/api/auth/reset-password', request)
+
+export const build = (villageId: string, buildingId: number) =>
+  post(`/api/villages/${villageId}/constructions`, { buildingId })
+export const cancelConstruction = (villageId: string, orderId: number) =>
+  send('DELETE', `/api/villages/${villageId}/constructions/${orderId}`)

@@ -2,6 +2,7 @@ using Conquest.Application;
 using Conquest.Infrastructure.Accounts;
 using Conquest.Infrastructure.Email;
 using Conquest.Infrastructure.Persistence;
+using Conquest.Infrastructure.Villages;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +48,8 @@ public static class DependencyInjection
         services.AddScoped<VillageFounder>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
-        services.AddScoped<IVillageQueries, VillageQueries>();
+        services.AddScoped<IVillageService, VillageService>();
+        services.AddScoped<IEventProcessor, EventProcessor>();
 
         return services;
     }

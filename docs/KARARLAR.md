@@ -198,3 +198,5 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 - **Kayıt formu** bir e-posta adresinin kayıtlı olup olmadığını söylüyor (`DuplicateEmail`); istenmiyorsa değiştirilecek.
 - **Yayında (Aşama 7):** ters vekil için `ForwardedHeaders` (yoksa bütün oyuncular tek istek sınırını paylaşır) ve dağıtım sırasında veritabanı migration adımı.
 - **Hesap kilidi:** 5 hatalı parolada hesap 5 dakika kilitleniyor. Kullanıcı adını bilen biri rakibini bilerek kilitli tutabilir; kilidi kaldırıp yalnızca IP sınırına güvenmek değerlendirilecek.
+- **Olay işleyici** tek kopya çalışmalı: birden fazla API örneği açılırsa olayların zaman sırası garanti edilmez.
+- **Yayında canlı bildirim:** hub, sayfa adresini `Email:PublicUrl` ile karşılaştırıyor; bu ayar yanlışsa bildirimler sessizce kesilir, ekran yalnızca geri sayımla yenilenir.

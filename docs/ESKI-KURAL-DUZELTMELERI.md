@@ -45,6 +45,14 @@ Canlı veritabanında zaten çözülmüş olduğu için listeden çıkanlar: B1 
 | C11 | Saldıran tamamen yenilince hayatta kalan casuslar yol süresi beklemeden eve dönüyor (`db:723-725`, trigger) | Casus mekaniği eski oyunda yanlış; sonradan baştan ele alınacak |
 | C12 | Kışla ve ahır için süre kısaltma verisi (`TimeReduce`) var ama asker yetiştirmede kullanılmıyor | Kışla ve ahır seviyesi yetiştirme süresini kısaltacak (`TimeReduce`) |
 
+## Aşama 3'te netleşen inşaat kuralları
+
+- İptal iadesi depo kapasitesini aşamaz (B3 ile aynı yaklaşım).
+- Üretim, kapasitenin üstündeki stoku azaltmaz.
+- Aynı binanın iki seviyesi sıradaysa önce sonraki iptal edilir; aksi halde sonraki iş bir seviye atlar.
+- Gereksinimler mevcut seviyeye bakar; sıradaki yükseltmeler sayılmaz.
+- Dünya hızı üretimi çarpar, inşaat süresini böler.
+
 ## Canlı veritabanından korunacak kurallar
 
 - Yeni köy: her kaynaktan 750, sadakat 100, 1–7 numaralı binalar 1. seviye, diğerleri 0; boş koordinatlardan rastgele biri (`db:252-384`). `engine.ts` 800 kullanıyor; 750 esas alınır.

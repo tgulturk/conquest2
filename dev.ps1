@@ -1,4 +1,4 @@
-﻿# Starts PostgreSQL, Seq, the API and the web app. Ctrl+C stops the API and the web app.
+﻿# Starts PostgreSQL, Seq, Mailpit, the API and the web app. Ctrl+C stops the API and the web app.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
@@ -12,7 +12,7 @@ if (-not (Test-Path frontend/node_modules)) {
 
 $api = Start-Process dotnet -ArgumentList 'run', '--project', 'backend/src/Conquest.Api' -PassThru -NoNewWindow
 try {
-    Write-Host 'Web: http://localhost:5173   API: http://localhost:5080   Seq: http://localhost:5341'
+    Write-Host 'Web: http://localhost:5173   API: http://localhost:5080   Seq: http://localhost:5341   Mail: http://localhost:8025'
     npm --prefix frontend run dev
 }
 finally {

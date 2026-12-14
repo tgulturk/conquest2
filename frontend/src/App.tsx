@@ -1,26 +1,56 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './api/client'
+import { useCallback, useEffect, useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { getMe, logout } from './api/client'
 import { tr } from './i18n/tr'
+import ConfirmEmail from './pages/ConfirmEmail'
+import ForgotPassword from './pages/ForgotPassword'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import ResetPassword from './pages/ResetPassword'
+import VillagePage from './pages/VillagePage'
 
 export default function App() {
-  const [message, setMessage] = useState<string>(tr.checking)
+  // Undefined until the server has said who is signed in.
+  const [signedIn, setSignedIn] = useState<boolean>()
+  const [unreachable, setUnreachable] = useState(false)
+
+  const refresh = useCallback(async () => setSignedIn((await getMe()) !== null), [])
 
   useEffect(() => {
-    const controller = new AbortController()
-
-    getHealth(controller.signal)
-      .then((health) => setMessage(health.database === 'ok' ? tr.healthy : tr.databaseDown))
-      .catch(() => {
-        if (!controller.signal.aborted) setMessage(tr.serverDown)
-      })
-
-    return () => controller.abort()
+    getMe().then(
+      (me) => setSignedIn(me !== null),
+      () => setUnreachable(true),
+    )
   }, [])
 
+  if (unreachable) return <p>{tr.serverDown}</p>
+  if (signedIn === undefined) return <p>{tr.loading}</p>
+
   return (
-    <main>
-      <h1>{tr.title}</h1>
-      <p>{message}</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            signedIn ? (
+              <VillagePage
+                onLogout={async () => {
+                  await logout()
+                  setSignedIn(false)
+                }}
+              />
+            ) : (
+              <Navigate to="/giris" replace />
+            )
+          }
+        />
+        <Route path="/giris" element={signedIn ? <Navigate to="/" replace /> : <Login onSignedIn={refresh} />} />
+        <Route path="/kayit" element={<Register />} />
+        <Route path="/e-posta-dogrula" element={<ConfirmEmail />} />
+        <Route path="/parolami-unuttum" element={<ForgotPassword />} />
+        <Route path="/parola-sifirla" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }

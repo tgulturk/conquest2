@@ -4,22 +4,13 @@
     {
       "name": "api",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": [
-        "run",
-        "--project",
-        "backend/src/Conquest.Api"
-      ],
+      "runtimeArgs": ["run", "--project", "backend/src/Conquest.Api"],
       "port": 5080
     },
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "frontend",
-        "run",
-        "dev"
-      ],
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
       "port": 5173
     }
   ]

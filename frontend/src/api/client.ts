@@ -1,14 +1,53 @@
-import type { paths } from './schema'
+import type { components } from './schema'
 
-export type Health = paths['/api/health']['get']['responses']['200']['content']['application/json']
+type Schemas = components['schemas']
+export type Village = Schemas['VillageResponse']
 
-export async function getHealth(signal?: AbortSignal): Promise<Health> {
-  const response = await fetch('/api/health', { signal })
+export class ApiError extends Error {
+  readonly codes: string[]
 
-  // 503 carries the same body and means the API is up but the database is not.
-  if (response.ok || response.status === 503) {
-    return (await response.json()) as Health
+  constructor(codes: string[]) {
+    super(codes.join(', '))
+    this.codes = codes
+  }
+}
+
+async function read<T>(response: Response): Promise<T> {
+  if (response.status === 429) throw new ApiError(['TooManyRequests'])
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as Partial<Schemas['ErrorResponse']> | null
+    throw new ApiError(body?.errors ?? ['Unknown'])
   }
 
-  throw new Error(`Health check failed with status ${response.status}`)
+  return (response.status === 204 ? undefined : await response.json()) as T
 }
+
+// A fresh token each time: it is tied to who is signed in, which login and logout change.
+async function post(url: string, body: object = {}): Promise<void> {
+  const { token } = await read<Schemas['CsrfResponse']>(await fetch('/api/auth/csrf'))
+
+  await read<void>(
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+      body: JSON.stringify(body),
+    }),
+  )
+}
+
+/** Returns null when nobody is signed in. */
+export async function getMe(): Promise<Schemas['MeResponse'] | null> {
+  const response = await fetch('/api/auth/me')
+  return response.status === 401 ? null : read(response)
+}
+
+export const getVillages = async () => read<Village[]>(await fetch('/api/villages'))
+
+export const register = (request: Schemas['RegisterRequest']) => post('/api/auth/register', request)
+export const confirmEmail = (request: Schemas['ConfirmEmailRequest']) => post('/api/auth/confirm-email', request)
+export const resendConfirmation = (email: string) => post('/api/auth/resend-confirmation', { email })
+export const login = (request: Schemas['LoginRequest']) => post('/api/auth/login', request)
+export const logout = () => post('/api/auth/logout')
+export const forgotPassword = (email: string) => post('/api/auth/forgot-password', { email })
+export const resetPassword = (request: Schemas['ResetPasswordRequest']) => post('/api/auth/reset-password', request)

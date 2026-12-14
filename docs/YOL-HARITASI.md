@@ -27,8 +27,8 @@ Sıra, her aşama sonunda çalışan ve denenebilir bir şey olacak şekilde kur
 
 ## Aşama 2: Hesap ve ilk köy
 
-- [ ] Kayıt, e-posta doğrulama, giriş, parola sıfırlama, CSRF, rate limiting.
-- [ ] Veritabanı şeması (`WorldId` dahil), harita 50×50, kayıtta köy oluşturma.
+- [x] Kayıt, e-posta doğrulama, giriş, parola sıfırlama, CSRF, rate limiting.
+- [x] Veritabanı şeması (`WorldId` dahil), harita 50×50, kayıtta köy oluşturma.
 
 **Bitti:** yeni oyuncu kayıt olup köyünü görür.
 

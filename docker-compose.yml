@@ -18,6 +18,13 @@ services:
       timeout: 3s
       retries: 10
 
+  # Fake mail server: catches everything the app sends. Inbox at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   seq:
     image: datalust/seq:2026.2
     environment:

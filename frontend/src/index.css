@@ -1,8 +1,87 @@
 :root {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
+  line-height: 1.5;
 }
 
 body {
-  margin: 2rem;
+  margin: 0;
+  padding: 1rem;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+main.card {
+  max-width: 22rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+form,
+label,
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+form {
+  gap: 1rem;
+}
+
+nav {
+  margin-top: 1rem;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+
+.error {
+  color: light-dark(#b00020, #ff8a8a);
+}
+
+.resources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.resources div {
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+
+dd {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  font-weight: normal;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid GrayText;
+}
+
+td {
+  text-align: right;
 }

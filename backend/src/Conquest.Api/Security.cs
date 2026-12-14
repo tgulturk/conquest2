@@ -1,0 +1,98 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Identity;
+
+namespace Conquest.Api;
+
+public static class RateLimiting
+{
+    public const string AuthPolicy = "auth";
+
+    /// <summary>
+    /// Limits are per client address. Behind a reverse proxy, forwarded headers must be configured
+    /// first, or every player shares one limit.
+    /// </summary>
+    public static IServiceCollection AddRateLimits(this IServiceCollection services)
+    {
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                PerAddress(context, "RateLimiting:RequestsPerMinute", 600));
+            options.AddPolicy(AuthPolicy, context =>
+                PerAddress(context, "RateLimiting:AuthRequestsPerMinute", 10));
+        });
+
+        return services;
+    }
+
+    private static RateLimitPartition<string> PerAddress(HttpContext context, string setting, int fallback) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue(setting, fallback),
+                Window = TimeSpan.FromMinutes(1),
+            });
+}
+
+public static class CookieSecurity
+{
+    public const string CsrfHeader = "X-XSRF-TOKEN";
+
+    public static IServiceCollection AddCookieSecurity(this IServiceCollection services, IHostEnvironment environment)
+    {
+        // Development runs on plain HTTP; everywhere else the cookies require HTTPS.
+        var secure = environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+
+        services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+        services.AddAuthorization();
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = "conquest_auth";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = secure;
+            options.ExpireTimeSpan = TimeSpan.FromDays(14);
+            options.SlidingExpiration = true;
+            options.Events.OnRedirectToLogin = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+        });
+
+        services.AddAntiforgery(options =>
+        {
+            options.HeaderName = CsrfHeader;
+            options.Cookie.Name = "conquest_csrf";
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = secure;
+        });
+
+        return services;
+    }
+
+    /// <summary>Every request that changes data must carry a valid CSRF token.</summary>
+    public static IApplicationBuilder UseCsrfProtection(this IApplicationBuilder app) =>
+        app.Use(async (context, next) =>
+        {
+            var method = context.Request.Method;
+            var safe = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
+
+            if (!safe && !await context.RequestServices.GetRequiredService<IAntiforgery>().IsRequestValidAsync(context))
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await context.Response.WriteAsJsonAsync(new ErrorResponse(["InvalidCsrfToken"]));
+                return;
+            }
+
+            await next(context);
+        });
+}

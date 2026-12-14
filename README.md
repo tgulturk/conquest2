@@ -17,6 +17,7 @@
 | http://localhost:5173 | Oyun arayüzü |
 | http://localhost:5080/api/health | API sağlık kontrolü |
 | http://localhost:5341 | Seq: log, iz ve metrikler (yerelde girişsiz) |
+| http://localhost:8025 | Mailpit: uygulamanın gönderdiği e-postalar (dışarı çıkmaz) |
 
 ## Testler
 

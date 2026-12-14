@@ -1,0 +1,56 @@
+using Conquest.Domain;
+using Conquest.Domain.Villages;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace Conquest.Infrastructure.Persistence;
+
+public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> options)
+    : IdentityUserContext<User, Guid>(options), IDataProtectionKeyContext
+{
+    public const string EmailIndex = "EmailIndex";
+
+    public DbSet<World> Worlds => Set<World>();
+    public DbSet<Village> Villages => Set<Village>();
+    public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
+    public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // One account per e-mail address, enforced by the database too.
+        builder.Entity<User>().HasIndex(u => u.NormalizedEmail).HasDatabaseName(EmailIndex).IsUnique();
+
+        builder.Entity<World>(world =>
+        {
+            world.Property(w => w.Name).HasMaxLength(50);
+            world.HasData(new World { Id = World.DefaultId, Name = "Dünya 1" });
+        });
+
+        builder.Entity<Village>(village =>
+        {
+            village.Property(v => v.Name).HasMaxLength(50);
+            village.Property(v => v.Version).IsRowVersion();
+            village.Ignore(v => v.Points);
+            village.HasIndex(v => new { v.WorldId, v.X, v.Y }).IsUnique();
+            village.HasIndex(v => v.OwnerId);
+            village.HasOne<World>().WithMany().HasForeignKey(v => v.WorldId).OnDelete(DeleteBehavior.Restrict);
+            village.HasOne<User>().WithMany().HasForeignKey(v => v.OwnerId).OnDelete(DeleteBehavior.SetNull);
+            village.HasMany(v => v.Buildings).WithOne().HasForeignKey(b => b.VillageId);
+        });
+
+        builder.Entity<VillageBuilding>().HasKey(b => new { b.VillageId, b.BuildingId });
+
+        builder.Entity<LoginRecord>(record =>
+        {
+            record.Property(r => r.IpAddress).HasMaxLength(45);
+            record.HasIndex(r => new { r.UserId, r.At });
+            record.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<OutboxEmail>().HasIndex(e => e.NextAttemptAt).HasFilter("\"SentAt\" IS NULL");
+    }
+}

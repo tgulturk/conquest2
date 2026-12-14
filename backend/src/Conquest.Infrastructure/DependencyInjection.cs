@@ -1,3 +1,10 @@
+using Conquest.Application;
+using Conquest.Infrastructure.Accounts;
+using Conquest.Infrastructure.Email;
+using Conquest.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -6,7 +13,10 @@ namespace Conquest.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    private const string UserNameCharacters =
+        "abcçdefgğhıijklmnoöpqrsştuüvwxyzABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ0123456789-._";
+
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         // Resolved lazily: nothing may connect at startup, because the build runs startup code
         // to generate the OpenAPI document.
@@ -14,6 +24,44 @@ public static class DependencyInjection
             provider.GetRequiredService<IConfiguration>().GetConnectionString("Conquest")
             ?? throw new InvalidOperationException("Connection string 'Conquest' is not configured.")));
 
+        services.AddDbContext<ConquestDbContext>((provider, options) =>
+            options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
+
+        services.AddIdentityCore<User>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.User.AllowedUserNameCharacters = UserNameCharacters;
+                options.SignIn.RequireConfirmedEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+            })
+            .AddSignInManager()
+            .AddEntityFrameworkStores<ConquestDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.Configure<EmailOptions>(configuration.GetSection("Email"));
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<VillageFounder>();
+        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
+        services.AddScoped<IVillageQueries, VillageQueries>();
+
         return services;
+    }
+
+    /// <summary>Keeps cookie and e-mail token keys in the database, so they survive a redeploy.</summary>
+    public static IServiceCollection AddPersistedDataProtection(this IServiceCollection services)
+    {
+        services.AddDataProtection().SetApplicationName("Conquest").PersistKeysToDbContext<ConquestDbContext>();
+        return services;
+    }
+
+    public static async Task MigrateDatabaseAsync(this IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ConquestDbContext>().Database.MigrateAsync();
     }
 }

@@ -2,6 +2,7 @@ import type { components } from './schema'
 
 type Schemas = components['schemas']
 export type Village = Schemas['VillageResponse']
+export type Report = Schemas['ReportResponse']
 
 export class ApiError extends Error {
   readonly codes: string[]
@@ -58,3 +59,13 @@ export const build = (villageId: string, buildingId: number) =>
   post(`/api/villages/${villageId}/constructions`, { buildingId })
 export const cancelConstruction = (villageId: string, orderId: number) =>
   send('DELETE', `/api/villages/${villageId}/constructions/${orderId}`)
+
+export const getReports = async () => read<Report[]>(await fetch('/api/reports'))
+export const train = (villageId: string, unitId: number, count: number) =>
+  post(`/api/villages/${villageId}/trainings`, { unitId, count })
+export const cancelTraining = (villageId: string, orderId: number) =>
+  send('DELETE', `/api/villages/${villageId}/trainings/${orderId}`)
+export const attack = (villageId: string, request: Schemas['AttackRequest']) =>
+  post(`/api/villages/${villageId}/attacks`, request)
+export const recall = (villageId: string, movementId: number) =>
+  send('DELETE', `/api/villages/${villageId}/attacks/${movementId}`)

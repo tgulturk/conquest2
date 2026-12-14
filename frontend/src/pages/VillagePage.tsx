@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { errorText } from '../errorText'
 import { tr } from '../i18n/tr'
+import Reports from '../Reports'
 import { useVillages } from '../useVillages'
 import VillageView from '../VillageView'
 
 export default function VillagePage({ onLogout }: { onLogout: () => Promise<void> }) {
-  const { villages, elapsed, error, reload } = useVillages()
+  const { villages, loadedAt, elapsed, error, reload } = useVillages()
   const [logoutError, setLogoutError] = useState('')
   const message = logoutError || error
 
@@ -26,6 +27,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
       {villages?.map((village) => (
         <VillageView key={village.id} village={village} elapsed={elapsed} reload={reload} />
       ))}
+      {villages && <Reports loadedAt={loadedAt} />}
     </main>
   )
 }

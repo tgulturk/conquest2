@@ -52,12 +52,19 @@ export function useVillages() {
   const elapsed = data ? Math.max(0, (now - data.at) / 1000) : 0
 
   // A finished countdown is fetched again, in case the notification did not arrive.
-  const finished = data?.villages.some((v) => v.queue.some((o) => Number(o.secondsLeft) <= elapsed)) ?? false
+  const finished =
+    data?.villages.some((v) =>
+      [
+        ...v.queue.map((o) => o.secondsLeft),
+        ...v.training.map((o) => o.nextSecondsLeft),
+        ...v.movements.map((m) => m.secondsLeft),
+      ].some((left) => Number(left) <= elapsed),
+    ) ?? false
   useEffect(() => {
     if (!finished) return
     const retry = setTimeout(() => void reload(), 1500)
     return () => clearTimeout(retry)
   }, [finished, data, reload])
 
-  return { villages: data?.villages, elapsed, error, reload }
+  return { villages: data?.villages, loadedAt: data?.at, elapsed, error, reload }
 }

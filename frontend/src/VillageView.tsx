@@ -1,19 +1,9 @@
-import { useState } from 'react'
 import { build, cancelConstruction, type Village } from './api/client'
-import { errorText } from './errorText'
+import ArmySection from './ArmySection'
+import { duration, resources } from './format'
 import { tr } from './i18n/tr'
-
-const resources = [
-  ['wood', tr.wood],
-  ['clay', tr.clay],
-  ['iron', tr.iron],
-] as const
-
-function duration(seconds: number): string {
-  const total = Math.ceil(seconds)
-  const part = (value: number) => String(value).padStart(2, '0')
-  return `${part(Math.floor(total / 3600))}:${part(Math.floor(total / 60) % 60)}:${part(total % 60)}`
-}
+import MarchSection from './MarchSection'
+import { useAction } from './useAction'
 
 interface Props {
   village: Village
@@ -22,8 +12,7 @@ interface Props {
 }
 
 export default function VillageView({ village, elapsed, reload }: Props) {
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { error, busy, run } = useAction(reload)
   const capacity = Number(village.capacity)
 
   // The same arithmetic as the server, for display only. The server decides what can be spent.
@@ -31,18 +20,6 @@ export default function VillageView({ village, elapsed, reload }: Props) {
     const amount = Number(village.resources[key])
     const produced = amount + (Number(village.perHour[key]) * elapsed) / 3600
     return Math.floor(Math.max(amount, Math.min(capacity, produced)))
-  }
-
-  async function run(action: () => Promise<void>) {
-    setBusy(true)
-    setError('')
-    try {
-      await action()
-    } catch (caught) {
-      setError(errorText(caught))
-    }
-    await reload()
-    setBusy(false)
   }
 
   const queueFull = village.queue.length >= Number(village.queueSize)
@@ -69,6 +46,9 @@ export default function VillageView({ village, elapsed, reload }: Props) {
           <dd>{capacity}</dd>
         </div>
       </dl>
+
+      <MarchSection village={village} elapsed={elapsed} reload={reload} />
+      <ArmySection village={village} elapsed={elapsed} reload={reload} />
 
       <h3>{tr.construction}</h3>
       {error && (

@@ -86,3 +86,28 @@ dd {
 .rows button {
   flex-shrink: 0;
 }
+
+.inline {
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.inline input {
+  width: 5rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+
+.fields input {
+  min-width: 0;
+}
+
+.report {
+  border-bottom: 1px solid GrayText;
+  padding: 0.5rem 0;
+}

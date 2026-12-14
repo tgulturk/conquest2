@@ -45,11 +45,11 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 
 ## Aşama 4: Asker ve savaş
 
-- [ ] Kışla, ahır, saray; asker yetiştirme ve nüfus.
+- [x] Kışla, ahır, saray; asker yetiştirme ve nüfus.
 - [x] Casus mekaniğinin yeniden tasarımı: [Casus mekaniği](ESKI-KURAL-DUZELTMELERI.md#casus-mekaniği).
-- [ ] Saldırı gönderme, yürüme süresi, iptal (ilk 10 dakika).
-- [ ] Savaş (eski formül, şans -%25 ile +%25), sur, casusluk, yağma, gizli depo.
-- [ ] Raporlar.
+- [x] Saldırı gönderme, yürüme süresi, iptal (ilk 10 dakika).
+- [x] Savaş (eski formül, şans -%25 ile +%25), sur, casusluk, yağma, gizli depo.
+- [x] Raporlar.
 
 **Bitti:** iki oyuncu birbirine saldırıp rapor alır; savaş formülleri birim testlidir.
 

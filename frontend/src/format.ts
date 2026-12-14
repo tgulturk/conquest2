@@ -1,0 +1,25 @@
+import { tr } from './i18n/tr'
+
+export const resources = [
+  ['wood', tr.wood],
+  ['clay', tr.clay],
+  ['iron', tr.iron],
+] as const
+
+type Amounts = Record<(typeof resources)[number][0], number | string>
+
+export const amounts = (value: Amounts) =>
+  resources.map(([key, label]) => `${label} ${Math.floor(Number(value[key]))}`).join(' · ')
+
+export function duration(seconds: number): string {
+  const total = Math.ceil(seconds)
+  const part = (value: number) => String(value).padStart(2, '0')
+  return `${part(Math.floor(total / 3600))}:${part(Math.floor(total / 60) % 60)}:${part(total % 60)}`
+}
+
+/** "Baltacı 30, Casus 2" from counts listed unit 1 first. */
+export const army = (units: (number | string)[]) =>
+  units
+    .map((count, i) => (Number(count) > 0 ? `${tr.unitNames[i + 1]} ${count}` : ''))
+    .filter(Boolean)
+    .join(', ') || tr.none

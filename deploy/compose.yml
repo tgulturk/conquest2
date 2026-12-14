@@ -1,0 +1,94 @@
+name: conquest-prod
+
+# Production. Settings come from deploy/.env (see .env.example). Steps: docs/YAYIN.md.
+
+x-api: &api
+  image: conquest-api
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+    target: api
+  environment:
+    ConnectionStrings__Conquest: Host=postgres;Database=conquest;Username=conquest;Password=${POSTGRES_PASSWORD:?}
+    # The API is reachable only through Caddy, which sets the client address and scheme.
+    # Without this every player would share one rate limit and cookies would be refused.
+    ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    AllowedHosts: ${DOMAIN:?}
+    # Must equal the address in the browser, or live notifications are refused.
+    Email__PublicUrl: https://${DOMAIN:?}
+    Email__Host: ${SMTP_HOST:?}
+    Email__Port: ${SMTP_PORT:-587}
+    Email__UseTls: ${SMTP_USE_TLS:-true}
+    Email__UserName: ${SMTP_USERNAME:-}
+    Email__Password: ${SMTP_PASSWORD:-}
+    Email__From: ${EMAIL_FROM:?}
+    Seq__Url: http://seq
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: conquest
+      POSTGRES_USER: conquest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: during first start the temporary server only listens on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U conquest -d conquest"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *api
+    command: ["migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Exactly one copy: two event processors would apply game events out of order.
+  api:
+    <<: *api
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: conquest-web
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+  # Not exposed to the internet: open it through an SSH tunnel.
+  seq:
+    image: datalust/seq:2026.2
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_ADMINPASSWORD: ${SEQ_ADMIN_PASSWORD:?}
+    ports:
+      - "127.0.0.1:${SEQ_PORT:-5341}:80"
+    volumes:
+      - seq-data:/data
+
+volumes:
+  postgres-data:
+  seq-data:
+  caddy-data:
+  caddy-config:

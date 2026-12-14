@@ -1,0 +1,19 @@
+# Runs the production stack on this machine for the end-to-end tests:
+#   docker compose --env-file deploy/e2e.env -f deploy/compose.yml -f deploy/compose.e2e.yml up -d --build
+# Differences from production: https://localhost:8443 with Caddy's own certificate, a fake
+# mail server at http://localhost:8026, and no rate limit on sign-in (the tests share one address).
+name: conquest-e2e
+
+services:
+  api:
+    environment:
+      Email__PublicUrl: https://localhost:8443
+      RateLimiting__AuthRequestsPerMinute: "1000"
+    depends_on:
+      mailpit:
+        condition: service_started
+
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:8026:8025"

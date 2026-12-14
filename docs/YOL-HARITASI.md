@@ -64,7 +64,7 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 
 - [x] Misyoner, sadakat, köy ele geçirme.
 - [x] Mesajlar, sıralama, toplu bakış, ayarlar.
-- [ ] Haritada gerçek cihazda dokunma (sürükleme, iki parmakla yakınlaştırma) denemesi.
+- [ ] Haritada gerçek cihazda dokunma (sürükleme, iki parmakla yakınlaştırma) denemesi. Aşama 7'deki küçük grup denemesine bırakıldı.
 - [x] Giriş sayfası haberleri.
 - [x] "Baştan Başla": yapılmayacak (eski oyunda sayfa boştu).
 
@@ -74,10 +74,12 @@ Sadakat saatte 1 artar.
 
 ## Aşama 7: Yayın
 
-- [ ] VPS, alan adı, HTTPS, Docker Compose ile dağıtım.
-- [ ] Veritabanı yedeği ve geri yükleme denemesi.
-- [ ] Uçtan uca testler, küçük bir grupla deneme.
-- [ ] Görsel kullanım hakkı teyidi.
+- [x] Docker Compose dağıtımı, HTTPS, migration adımı ([YAYIN.md](YAYIN.md)); yerelde `https://localhost:8443` üzerinde denendi.
+- [ ] VPS, alan adı ve SMTP servisinin alınması, sunucuya kurulum.
+- [x] Veritabanı yedeği ve geri yükleme denemesi (yerel yayın yığınında).
+- [x] Uçtan uca testler (Playwright: kayıt, inşaat, saldırı, harita).
+- [ ] Küçük bir grupla deneme ([liste](YAYIN.md#8-küçük-grupla-deneme)).
+- [x] Görsel kullanım hakkı: teyit edilemedi; yayında eski görsel yok.
 
 **Bitti:** oyun dışarıdan erişilebilir ve yedekten geri dönülebildiği denenmiştir.
 

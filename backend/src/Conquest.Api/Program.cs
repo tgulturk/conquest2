@@ -24,7 +24,14 @@ if (!generatingDocument)
 
 var app = builder.Build();
 
-// Deployed environments are migrated as part of the release, which stage 7 sets up.
+// Deployed environments are migrated as part of the release: deploy/compose.yml runs this
+// image once with the "migrate" argument and starts the API only when it has succeeded.
+if (args is ["migrate"])
+{
+    await app.Services.MigrateDatabaseAsync();
+    return;
+}
+
 if (app.Environment.IsDevelopment() && !generatingDocument)
 {
     await app.Services.MigrateDatabaseAsync();

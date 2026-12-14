@@ -78,7 +78,7 @@ Belirleyici ölçüt: oyuncuya en iyi performans ve deneyim. Kod bakımı Claude
 
 - **4.1** Harita canvas ile çizilecek (PixiJS).
 - **4.2** Arayüz baştan mobil uyumlu olacak.
-- **4.3** Eski görselleri kullanma hakkı varsa onlar kalacak, yoksa yenileri hazırlanacak. Kullanım hakkı henüz teyit edilmedi.
+- **4.3** Eski görselleri kullanma hakkı varsa onlar kalacak, yoksa yenileri hazırlanacak. Kullanım hakkı teyit edilmedi (2026-12-14). Repoda eski oyundan görsel yok; hak teyit edilmeden eklenmeyecek.
 - **4.4** `conquest2` içindeki Next.js başlangıcından oyun verisi alınacak, kalanı bırakılacak. Silmeden önce mevcut dosyalar commit edilecek (o aşamada onay istenecek).
 
 ## 5. Mimari
@@ -185,17 +185,22 @@ Seçenekler: broker yok (veritabanı tablosu), RabbitMQ, Kafka.
 
 ---
 
+## Yayın kararları (Aşama 7)
+
+- **Sunucu ve bütçe:** henüz sunucu ve alan adı yok; aylık bütçe en fazla 20–30 $, olabildiğince az.
+- **SMTP:** servis henüz seçilmedi; ayarlar genel SMTP olarak hazır (`deploy/.env`).
+- **Seq:** canlıda kullanılacak; kullanıcı lisans metnini okudu ve uygun buldu (2026-12-14).
+- **Dağıtım:** Caddy HTTPS ve statik dosyaları sunar, `/api` ve `/hubs` isteklerini API'ye iletir; migration ayrı bir adımda uygulanır. Adımlar: [YAYIN.md](YAYIN.md).
+- **Gerçek cihazda dokunma:** küçük grupla denemede, HTTPS adresinde denenecek.
+
 ## Açık kalanlar
 
-- **Seq lisansı:** $0 Individual lisansı tek kişiliktir; canlıda kullanım koşulu doğrulanmadı. Yayından önce [lisans metni](https://datalust.co/doc/eula-current.pdf) okunmalı.
+- **Yayın:** sunucu, alan adı ve SMTP servisi alınacak.
+
 - **Docker sürümü:** bu makinedeki Docker Engine 23 eski; güncellenene kadar konteyner testi `DOCKER_API_VERSION=1.42` ister.
-- **Görsel kullanım hakkı** (4.3).
-- **Aylık sunucu bütçesi** (13.3).
-- **SMTP servisi:** yerelde Mailpit kullanılıyor (`http://localhost:8025`); canlı servis yayından önce seçilecek.
 - **Doğrulanmamış hesaplar** kullanıcı adını ve haritada bir kareyi tutuyor; silinme süresi belirlenecek.
 - **E-posta sıklığı:** doğrulama ve sıfırlama istekleri yalnızca IP başına sınırlı; adres başına sınır yok.
 - **Kayıt formu** bir e-posta adresinin kayıtlı olup olmadığını söylüyor (`DuplicateEmail`); istenmiyorsa değiştirilecek.
-- **Yayında (Aşama 7):** ters vekil için `ForwardedHeaders` (yoksa bütün oyuncular tek istek sınırını paylaşır) ve dağıtım sırasında veritabanı migration adımı.
 - **Hesap kilidi:** 5 hatalı parolada hesap 5 dakika kilitleniyor. Kullanıcı adını bilen biri rakibini bilerek kilitli tutabilir; kilidi kaldırıp yalnızca IP sınırına güvenmek değerlendirilecek.
 - **Olay işleyici** tek kopya çalışmalı: birden fazla API örneği açılırsa olayların zaman sırası garanti edilmez.
 - **Yayında canlı bildirim:** hub, sayfa adresini `Email:PublicUrl` ile karşılaştırıyor; bu ayar yanlışsa bildirimler sessizce kesilir, ekran yalnızca geri sayımla yenilenir.

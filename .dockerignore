@@ -1,0 +1,18 @@
+# Only what deploy/Dockerfile copies.
+*
+!global.json
+!backend
+!frontend
+!deploy/Caddyfile
+
+**/bin
+**/obj
+**/TestResults
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+backend/src/Conquest.Api/appsettings.Development.json
+frontend/e2e
+frontend/test-results
+frontend/playwright-report

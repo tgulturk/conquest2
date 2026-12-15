@@ -146,18 +146,18 @@ Testler:
 
 Oyuncular klan kurar, birbirini davet eder, klan içi mesajlaşır ve klanlar arası diplomasi (müttefik, düşman) kurar. Bugün oyuncular arasında hiçbir bağ yok; yalnızca harita renk anahtarında ve popup'ta klan yerleri hazır ("Klan" alanı, lacivert / turkuaz / kırmızı parlama, legend satırları).
 
-Kararlar (onay bekliyor, önerilen cevaplar yazıldı):
+Kararlar (onaylandı; sohbet ayrıca istendi):
 
-- [ ] **Üyelik:** Bir oyuncu en fazla bir klanda olur. Klan adı (en çok 32) ve kısa etiket (2–5 harf, oyuncu adının yanında görünür) benzersiz. Önerilen üye üst sınırı 50, ileride ayarlanabilir.
-- [ ] **Roller:** Lider (1 kişi, devredilebilir), Yönetici (davet, atma, diplomasi, duyuru), Üye. Lider klandan ayrılamaz; önce devreder ya da klanı dağıtır. Lider hesabı silinirse en eski yönetici lider olur, yönetici yoksa en eski üye; kimse kalmazsa klan kapanır.
-- [ ] **Katılım:** Yalnızca davetle. Davet 7 gün geçerli, oyuncu kabul ya da reddeder, bir oyuncunun en çok 10 bekleyen daveti olur. (Başvuru sistemi sonraya.)
-- [ ] **Diplomasi:** Klan ilişkisi ikili ve karşılıklı: Tarafsız (varsayılan), Müttefik (iki yönetici/lider onaylar), Düşman (tek taraf ilan eder, karşı taraf onaylamaz). Müttefiklik tek taraflı bozulabilir. Oyun kuralına etkisi yok: müttefike saldırı engellenmez, yalnızca renk ve rapor etiketi değişir. Önerilen: müttefik sayısı sınırsız değil, en çok 5.
-- [ ] **Savaş kuralları:** Aynı klanın üyesine saldırı engellenir (`SameClan` hatası). Destek zaten herkese gidebilir (Aşama 9), klan kuralı eklemez. Klan üyeleri birbirinin köy listesini göremez; harita ve sıralama yeterli.
-- [ ] **Klan puanı:** Üyelerin köy puanı toplamı. Sıralamada oyuncu listesinin yanında klan sıralaması.
+- [x] **Üyelik:** Bir oyuncu en fazla bir klanda olur. Klan adı (en çok 32) ve kısa etiket (2–5 harf, oyuncu adının yanında görünür) benzersiz. Önerilen üye üst sınırı 50, ileride ayarlanabilir.
+- [x] **Roller:** Lider (1 kişi, devredilebilir), Yönetici (davet, atma, diplomasi, duyuru), Üye. Lider klandan ayrılamaz; önce devreder ya da klanı dağıtır. Lider hesabı silinirse en eski yönetici lider olur, yönetici yoksa en eski üye; kimse kalmazsa klan kapanır.
+- [x] **Katılım:** Yalnızca davetle. Davet 7 gün geçerli, oyuncu kabul ya da reddeder, bir oyuncunun en çok 10 bekleyen daveti olur. (Başvuru sistemi sonraya.)
+- [x] **Diplomasi:** Klan ilişkisi ikili ve karşılıklı: Tarafsız (varsayılan), Müttefik (iki yönetici/lider onaylar), Düşman (tek taraf ilan eder, karşı taraf onaylamaz). Müttefiklik tek taraflı bozulabilir. Oyun kuralına etkisi yok: müttefike saldırı engellenmez, yalnızca renk ve rapor etiketi değişir. Önerilen: müttefik sayısı sınırsız değil, en çok 5.
+- [x] **Savaş kuralları:** Aynı klanın üyesine saldırı engellenir (`SameClan` hatası). Destek zaten herkese gidebilir (Aşama 9), klan kuralı eklemez. Klan üyeleri birbirinin köy listesini göremez; harita ve sıralama yeterli.
+- [x] **Klan puanı:** Üyelerin köy puanı toplamı. Sıralamada oyuncu listesinin yanında klan sıralaması.
 
 Veri:
 
-- [ ] `Clan` (Id, Name, Tag, Description, CreatedAt, `Version`), `ClanMember` (ClanId, UserId unique, Role, JoinedAt), `ClanInvite` (Id, ClanId, UserId, InvitedBy, ExpiresAt), `ClanRelation` (ClanA, ClanB, Kind, Pending, ProposedBy). Migration: üç dört yeni tablo, yabancı anahtarlar `Restrict`.
+- [ ] `Clan` (Id, Name, Tag, Description, CreatedAt, `Version`), `ClanMember` (ClanId, UserId unique, Role, JoinedAt), `ClanInvite` (Id, ClanId, UserId, InvitedBy, ExpiresAt), `ClanRelation` (ClanA, ClanB, Kind, Pending, ProposedBy), `ClanMessage` (Id, ClanId, UserId, Text, CreatedAt, Pinned). Migration: dört beş yeni tablo, yabancı anahtarlar `Restrict`.
 - [ ] Oyuncu hesabı silinince (onaylanmamış hesap temizliği dahil) üyelik ve davetleri silinir; klan yönetim kuralı yukarıdaki gibi işler.
 - [ ] Köy listesi ve harita yanıtı `ClanId` / `ClanTag` taşır; `MapVillage` sahibinin klan etiketini ve oyuncunun klanına göre ilişkiyi (`Relation`: Own, Clan, Ally, Enemy, Neutral, Bandit) sunucuda hesaplar, istemci renk seçer.
 
@@ -169,12 +169,14 @@ Kurallar ve API:
 - [ ] `PUT /api/clans/mine/relations/{clanId}` (müttefik teklifi, düşman ilanı, tarafsıza dönüş), `POST .../relations/{clanId}/accept`.
 - [ ] Saldırı: aynı klan üyesine `SameClan` hatası; destek ve kaynak gönderme serbest.
 - [ ] Rapor ve haber: klan kurulduğunda ve üye girip çıktığında klan içi olay günlüğü; saldırı raporlarında saldıranın klan etiketi görünür.
-- [ ] Klan mesajı: mevcut mesaj sistemi (`Messages`) üzerine "Klanıma yaz" (tüm üyelere iletilir), yönetici duyurusu. Ayrı sohbet kanalı yok.
+- [ ] **Klan sohbeti:** klanın tek ortak sohbet odası. Mesaj en çok 500 karakter, sıralı (Id), klana özel; üye olmayan okuyamaz ve yazamaz, klandan çıkan geçmişi göremez. Geçmiş 30 gün ya da son 500 mesaj tutulur, eskileri temizlenir (Worker). Yazan, mesajı kendi başına silebilir; yönetici ve lider herkesinkini siler. Yönetici duyurusu sabit mesaj olarak odanın başında durur.
+- [ ] Sohbet API: `GET /api/clans/mine/chat?after={id}` (geçmiş ve yeni mesajlar), `POST /api/clans/mine/chat`, `DELETE /api/clans/mine/chat/{id}`, `PUT /api/clans/mine/chat/pin/{id}`. Yazma hız sınırlı (dakikada en çok 20). Gerçek zamanlı teslim mevcut SignalR hub'ıyla: klan grubuna `ClanMessage` olayı; üyelik değişince gruba katılım/çıkış sunucuda yenilenir. Mesajlar düz metin olarak gösterilir (HTML yorumlanmaz).
+- [ ] Okunmamış sayısı: son okunan Id üyede saklanır (`ClanMember.LastReadChatId`), menüde klan düğmesinde rozet.
 - [ ] Hız sınırı ve doğrulama: ad, etiket, açıklama temizlenir, küfür/boşluk kuralı oyuncu adıyla aynı.
 
 Arayüz:
 
-- [ ] Menüde "Klan" (şu an "Yakında" yazan düğme): klansızken "Klan kur" formu ve gelen davetler; klanlıyken Genel, Üyeler, Diplomasi, Mesaj sekmeleri.
+- [ ] Menüde "Klan" (şu an "Yakında" yazan düğme): klansızken "Klan kur" formu ve gelen davetler; klanlıyken Genel, Üyeler, Diplomasi, Sohbet sekmeleri. Sohbet: mesaj listesi, yazma kutusu, sabit duyuru, canlı güncelleme.
 - [ ] Harita: popup'ta klan alanı, parlama renkleri gerçek ilişkiden gelir, legend satırları görünür kalır.
 - [ ] Oyuncu profili ve sıralama: klan etiketi, klan sıralaması sekmesi.
 - [ ] Köy popup'ı "Saldırı" sekmesi aynı klan üyesinde kapalı, nedeni yazılı.
@@ -187,10 +189,10 @@ Testler:
 - [ ] Müttefik teklifi karşı onay ister, düşman ilanı tek taraflıdır; ilişki iki tarafta aynı görünür.
 - [ ] Aynı klana saldırı `SameClan`; müttefik ve düşmana saldırı serbesttir.
 - [ ] Harita `Relation` alanı doğru; rapor etiketi; klan puanı toplamı.
-- [ ] Klan mesajı tüm üyelere ulaşır, klan dışına ulaşmaz.
+- [ ] Sohbet: üye yazar ve diğer üyeler görür; klan dışı kişi okuyamaz ve yazamaz; klandan çıkan yeni mesajları alamaz; 500 karakter üstü reddedilir; yazan kendi mesajını, yönetici herkesinkini siler, sıradan üye başkasınınkini silemez; eski mesajlar temizlenir; hız sınırı çalışır.
 
 **Bitti:** oyuncular klan kurar, davetle büyütür, diplomasi kurar; harita, rapor ve sıralama klanı doğru gösterir; aynı klana saldırı engellenir.
 
 ## Sonrası
 
-Görevler, klan başvuru sistemi, klan içi köy görünürlüğü ve ortak sefer planı.
+Görevler, klan başvuru sistemi, özel mesajlaşma yerine geçmeyen klan dışı sohbet, klan içi köy görünürlüğü ve ortak sefer planı.

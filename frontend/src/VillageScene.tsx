@@ -209,10 +209,10 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
     </button>
     <button type="button" className="scene-zoom" onClick={() => navigate('/harita')}>
       <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="M7.5 10.5h6M15.5 15.5l5 5" />
+        <path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" />
+        <path d="M9 4v13.5M15 6.5V20" />
       </svg>
-      {tr.zoomOut}
+      {tr.map}
     </button>
     </div>
   )

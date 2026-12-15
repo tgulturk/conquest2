@@ -35,3 +35,23 @@ for building, row in BUILDINGS.items():
 for unit in UNITS:
     icon(1383.7, unit - 1, f'unit-{unit}.png')
 print('done')
+
+# The badge of each drawer, drawn on its own on white (docs/art/constructionlist.jpeg and units.jpeg)
+import numpy as np
+from PIL import ImageChops, ImageFilter
+
+for source, name in (('constructionlist.jpeg', 'icon-construction.png'), ('units.jpeg', 'icon-troops.png')):
+    badge = Image.open(root / 'docs' / 'art' / source).convert('RGB')
+    solid = Image.fromarray(((np.array(badge).min(axis=2) < 205) * 255).astype('uint8'))
+    solid = solid.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
+    padded = Image.new('L', (solid.width + 2, solid.height + 2), 0)
+    padded.paste(solid, (1, 1))
+    ImageDraw.floodfill(padded, (0, 0), 128)
+    solid = padded.point(lambda v: 0 if v == 128 else 255).crop((1, 1, solid.width + 1, solid.height + 1))
+    solid = solid.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(1.2))
+    piece = badge.convert('RGBA')
+    piece.putalpha(solid)
+    piece = piece.crop(solid.point(lambda v: 255 if v > 40 else 0).getbbox())
+    piece = piece.resize((192, round(192 * piece.height / piece.width)), Image.LANCZOS)
+    piece.save(out / name, optimize=True)
+    print(name, piece.size)

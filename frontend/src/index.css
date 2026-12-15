@@ -529,12 +529,13 @@
     position: absolute;
     top: 50%;
     z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 1.6em;
-    height: 4.5em;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    width: auto;
+    height: auto;
     min-height: 0;
-    padding: 0;
+    padding: 0.35em 0.5em;
     translate: 0 -50%;
     background: linear-gradient(135deg, #8c6d3f, #5a4326);
     border: 1px solid #c8a05a;
@@ -543,21 +544,64 @@
   .drawer.left .drawer-tab {
     left: 100%;
     border-left: 0;
-    border-radius: 0 0.5em 0.5em 0;
+    border-radius: 0 0.6em 0.6em 0;
   }
 
   .drawer.right .drawer-tab {
     right: 100%;
+    flex-direction: row-reverse;
     border-right: 0;
-    border-radius: 0.5em 0 0 0.5em;
+    border-radius: 0.6em 0 0 0.6em;
+  }
+
+  .drawer-badge,
+  .drawer-tab i {
+    flex: none;
+  }
+
+  .drawer-badge {
+    position: relative;
+    display: block;
+  }
+
+  .drawer-badge img {
+    display: block;
+    width: 3.8em;
+    height: auto;
+  }
+
+  /* How many are under way, like the count on an app's icon. */
+  .drawer-badge b {
+    position: absolute;
+    top: -0.5em;
+    right: -0.6em;
+    display: grid;
+    place-items: center;
+    min-width: 1.7em;
+    height: 1.7em;
+    padding: 0 0.3em;
+    font-size: 0.9em;
+    line-height: 1;
+    color: #fff;
+    background: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 1em;
+    box-shadow: 0 1px 3px #0009;
   }
 
   /* The arrow points to where the drawer goes when it is pressed. */
+  .drawer:not(.shut) .drawer-tab {
+    min-height: 6em;
+    padding: 0.35em 0.7em;
+    justify-content: center;
+  }
+
   .drawer-tab i {
-    width: 0.5em;
-    height: 0.5em;
+    width: 0.85em;
+    height: 0.85em;
     border: solid #f3ead2;
-    border-width: 0 0 2px 2px;
+    border-width: 0 0 3px 3px;
+    filter: drop-shadow(0 1px 1px #000);
   }
 
   .drawer.left .drawer-tab i {

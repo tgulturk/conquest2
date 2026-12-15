@@ -19,10 +19,16 @@ const panelBuildings = new Set([1, 5, 8, 10, 12, 14])
 const unitIds = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 /** A panel that slides out of the screen's edge; its brass tab on the inner side opens and closes it. */
-function Drawer({ side, title, open, onToggle, children }: { side: 'left' | 'right'; title: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+function Drawer({ side, title, badge, count, open, onToggle, children }: { side: 'left' | 'right'; title: string; badge: string; count?: number; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
     <aside className={`drawer ${side}${open ? '' : ' shut'}`} aria-label={title}>
       <button type="button" className="drawer-tab" aria-expanded={open} aria-label={`${title}: ${open ? tr.close : tr.open}`} onClick={onToggle}>
+        {!open && (
+          <span className="drawer-badge">
+            <img src={`/assets/panel/icon-${badge}.png`} alt="" />
+            {count !== undefined && count > 0 && <b aria-label={`${count}`}>{count}</b>}
+          </span>
+        )}
         <i />
       </button>
       <h3 className="drawer-title">{title}</h3>
@@ -45,7 +51,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
 
   return (
     <>
-      <Drawer side="left" title={tr.constructionList} open={left} onToggle={() => setLeft(!left)}>
+      <Drawer side="left" title={tr.constructionList} badge="construction" count={village.queue.length} open={left} onToggle={() => setLeft(!left)}>
         {village.queue.length === 0 ? (
           <p className="drawer-empty">{tr.queueEmpty}</p>
         ) : (
@@ -90,7 +96,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
         )}
       </Drawer>
 
-      <Drawer side="right" title={tr.troopsAtHome} open={right} onToggle={() => setRight(!right)}>
+      <Drawer side="right" title={tr.troopsAtHome} badge="troops" open={right} onToggle={() => setRight(!right)}>
         {atHome.length === 0 ? (
           <p className="drawer-empty">{tr.noUnitsHome}</p>
         ) : (

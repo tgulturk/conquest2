@@ -347,6 +347,11 @@
     opacity: 1;
   }
 
+  /* The near part of the wall covers whatever stands against it. */
+  .wall-layer.front {
+    z-index: 90;
+  }
+
   .stage.on-wall > .wall-layer {
     filter: drop-shadow(0 0 0.4cqw var(--color-gold)) brightness(1.15);
   }
@@ -389,11 +394,6 @@
     pointer-events: none;
   }
 
-  .house:hover,
-  .house:focus-visible {
-    z-index: 99 !important;
-  }
-
   .house:hover > .layer,
   .house:focus-visible > .layer {
     filter: drop-shadow(0 0 0.4cqw var(--color-gold)) brightness(1.1);
@@ -431,8 +431,15 @@
     border-radius: 1rem;
   }
 
-  .house:hover .tag,
-  .house:focus-visible .tag {
+  /* The name sits beside its building, above every picture, so nothing in front can hide it. */
+  .stage > .top-tag {
+    z-index: 160;
+    bottom: auto;
+    translate: -50% -50%;
+  }
+
+  .house:hover + .top-tag,
+  .house:focus-visible + .top-tag {
     opacity: 1;
   }
 

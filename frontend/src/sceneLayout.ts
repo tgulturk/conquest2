@@ -32,16 +32,16 @@ export const spots: Record<number, Spot> = {
     layer: { src: '/assets/scene/iron-mine.png', box: [79.87, 8.2, 19.79, 25.33] },
   },
   5: {
-    hit: [80.75, 53.49, 15.14, 29.33],
-    layer: { src: '/assets/scene/farm.png', box: [80.54, 53.24, 19.46, 36.18] },
+    hit: [77.64, 53.49, 22.36, 46.51],
+    layer: { src: '/assets/scene/farm.png', box: [63.65, 53.24, 36.35, 46.76] },
   },
   6: {
-    hit: [64.44, 43.48, 18.83, 22.08],
-    layer: { src: '/assets/scene/rally-point.png', box: [64.51, 43.32, 18.38, 22.16] },
+    hit: [63.66, 38.65, 16.69, 20.91],
+    layer: { src: '/assets/scene/rally-point.png', box: [63.66, 38.65, 16.69, 20.91] },
   },
   7: {
-    hit: [55.12, 65.56, 12.81, 15.53],
-    layer: { src: '/assets/scene/warehouse.png', box: [55.02, 65.21, 13.17, 16.27] },
+    hit: [53.18, 62.8, 12.81, 15.53],
+    layer: { src: '/assets/scene/warehouse.png', box: [53.08, 62.45, 13.17, 16.27] },
   },
   8: {
     hit: [35.13, 16.91, 11.26, 12.77],
@@ -52,8 +52,8 @@ export const spots: Record<number, Spot> = {
     layer: { src: '/assets/scene/stable.png', box: [19.57, 28.64, 15.77, 19.51] },
   },
   10: {
-    hit: [24.26, 47.62, 11.45, 13.8],
-    layer: { src: '/assets/scene/smithy.png', box: [24.03, 47.62, 13.24, 18.98] },
+    hit: [25.43, 46.79, 11.45, 13.8],
+    layer: { src: '/assets/scene/smithy.png', box: [23.45, 46.79, 14.99, 18.98] },
     smoke: [[27.72, 49.14]],
   },
   11: {
@@ -61,7 +61,7 @@ export const spots: Record<number, Spot> = {
   },
   12: {
     hit: [32.8, 61.77, 14.36, 18.63],
-    layer: { src: '/assets/scene/market.png', box: [32.78, 61.24, 14.4, 19.51] },
+    layer: { src: '/assets/scene/market.png', box: [35.12, 61.24, 12.05, 13.29] },
   },
   13: {
     hit: [56.09, 16.91, 23.68, 29.33],
@@ -95,7 +95,7 @@ export const extras: Record<'board' | 'post' | 'clan', Spot> = {
     layer: { src: '/assets/scene/post.png', box: [53.77, 40.44, 2.72, 8.63] },
   },
   clan: {
-    hit: [51.82, 55.21, 9.7, 11.39],
-    layer: { src: '/assets/scene/community.png', box: [51.82, 55.03, 9.71, 11.57] },
+    hit: [50.08, 53.49, 9.7, 11.39],
+    layer: { src: '/assets/scene/community.png', box: [50.08, 53.3, 9.71, 11.57] },
   },
 }

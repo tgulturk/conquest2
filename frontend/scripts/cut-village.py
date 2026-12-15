@@ -9,6 +9,7 @@ Writes the background, the scene layers, the building pictures and frontend/src/
 Needs Pillow.
 """
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 root = Path(__file__).resolve().parents[2]
@@ -39,7 +40,10 @@ shapes = {
     'hidden-stash': ['2335,650 2380,625 2440,605 2500,630 2535,665 2530,720 2490,745 2420,745 2345,715 2330,690'],
     'farm': ['2262,790 2290,772 2345,840 2400,800 2430,815 2375,865 2405,940 2395,985 2305,985 2300,940 2265,910 2262,895 2320,865',
              '2075,1055 2130,1010 2165,990 2170,950 2195,950 2200,970 2285,935 2350,1010 2465,1080 2450,1150 2480,1145 2480,1185 2425,1210 2345,1205 2200,1175 2095,1115',
-             '2435,1010 2490,983 2530,1020 2530,1075 2440,1070', '2485,1070 2540,1048 2576,1080 2576,1125 2490,1125', '2320,1250 2370,1230 2412,1270 2405,1295 2325,1285'],
+             '2435,1010 2490,983 2530,1020 2530,1075 2440,1070', '2485,1070 2540,1048 2576,1080 2576,1125 2490,1125', '2320,1250 2370,1230 2412,1270 2405,1295 2325,1285',
+             # the fenced pasture with its animals, and the fence along the field
+             '1640,1320 1700,1290 1955,1150 1990,1150 2060,1190 2300,1300 2400,1449 1900,1449 1650,1380',
+             '2300,1230 2400,1150 2576,1150 2576,1320 2480,1340 2400,1300'],
     'community': ['1335,850 1435,797 1508,825 1505,855 1395,908 1370,910 1335,885', '1492,880 1545,860 1555,875 1500,900', '1522,903 1575,880 1585,895 1532,922',
                     '1410,920 1470,898 1480,915 1420,940', '1440,942 1500,920 1508,938 1448,965'],
     'warehouse': ['1435,1040 1650,945 1715,1020 1750,1040 1760,1100 1600,1150 1540,1180 1520,1150 1465,1165 1418,1135 1418,1100 1445,1095'],
@@ -48,10 +52,9 @@ shapes = {
     'stable': ['505,548 560,490 740,415 785,470 780,505 910,570 905,600 690,678 670,665 585,697 525,615'],
     'smithy': ['620,815 655,768 650,755 690,712 700,718 735,690 920,802 908,815 905,870 960,875 955,895 900,895 900,915 835,945 830,965 730,955 725,915 690,918 635,880'],
     'market': ['1000,912 1058,888 1112,918 1112,1005 1008,975', '905,975 960,945 1012,990 1032,1050 1000,1080 910,1030', '1100,965 1175,938 1213,970 1215,1045 1110,1075 1100,1040',
-               '845,1075 885,1038 965,1080 975,1150 930,1170 850,1120'],
+               ],
     'palace': ['1442,510 1470,465 1575,425 1578,400 1620,370 1612,320 1662,240 1705,325 1700,350 1835,292 1860,310 1905,295 1950,370 1950,415 2040,465 2058,505 2030,540 1900,610 1765,665 1650,670 1565,630 1568,590 1500,600 1445,545'],
     'extra/barn': ['1325,285 1380,218 1545,310 1538,375 1455,398 1420,395 1335,325'],
-    'rally-point': ['1662,765 1680,710 1700,745 1885,672 1882,645 1960,628 2132,715 2118,740 2120,780 2140,790 1905,948 1795,890 1795,850 1760,865 1662,810'],
     'notice-board': ['1150,740 1235,728 1240,760 1236,805 1224,812 1214,800 1165,815 1155,805'],
 }
 
@@ -75,21 +78,23 @@ def mask_of(polys, hole=None):
 
 # parts whose colour is too close to the ground for the difference to find: kept whole
 solid = {
+    'farm': ['1640,1320 1700,1290 1955,1150 1990,1150 2060,1190 2300,1300 2400,1449 1900,1449 1650,1380', '2300,1230 2400,1150 2576,1150 2576,1320 2480,1340 2400,1300'],
     'community': ['1338,848 1420,812 1420,806 1446,805 1448,815 1468,805 1504,826 1503,852 1400,900 1388,903 1372,904 1340,884'],
     'hidden-stash': ['2335,650 2380,625 2440,605 2500,630 2535,665 2530,720 2490,745 2420,745 2345,715 2330,690'],
     'iron-mine': ['2058,196 2144,148 2260,124 2365,119 2452,158 2500,292 2567,345 2567,485 2365,485 2240,422 2072,427 2058,292'],
     'clay-pit': ['108,1052 252,971 473,966 618,1052 740,1075 750,1240 740,1300 600,1372 330,1420 140,1330 100,1200 100,1100', '528,1240 690,1175 738,1240 722,1250 718,1302 600,1358 548,1335 545,1262'],
-    'rally-point': ['1885,648 1960,630 2130,716 2118,735 2112,775 2058,800 2050,735 1888,665'],
 }
 
 
 layers = {}
+shadows = {'smithy': ['575,795 640,758 705,745 705,900 690,955 640,965 590,905 570,850']}
 k_scene = 1920 / 2688  # scene layers are stored at 1920 wide
 
 
 def cut(name, region, src=None, df=None):
     src = src or full
-    box = region.getbbox()
+    shadow = mask_of(shadows[name]) if name in shadows else None
+    box = ImageChops.lighter(region, shadow).getbbox() if shadow else region.getbbox()
     m = (df or diff).crop(box).point(lambda v: 255 if v > 22 else 0)
     m = m.filter(ImageFilter.MedianFilter(5))
     m = m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))  # close gaps
@@ -102,9 +107,17 @@ def cut(name, region, src=None, df=None):
     if name in solid:
         m = ImageChops.lighter(m, mask_of(solid[name]).crop(box))
     m = ImageChops.multiply(m, region.crop(box)).filter(ImageFilter.GaussianBlur(1))
-    tight = m.getbbox()
     out = src.crop(box).convert('RGBA')
     out.putalpha(m)
+    if shadow:
+        # soft ground shadow: black where the picture with the building is darker than the bare village
+        darker = ImageChops.subtract(base.convert('L').filter(ImageFilter.GaussianBlur(5)), full.convert('L').filter(ImageFilter.GaussianBlur(5)))
+        cast = darker.crop(box).point(lambda v: min(170, max(0, (v - 5) * 6)))
+        cast = ImageChops.multiply(cast, shadow.crop(box).filter(ImageFilter.GaussianBlur(6)))
+        dark = Image.new('RGBA', out.size, (0, 0, 0, 0))
+        dark.putalpha(cast)
+        out = Image.alpha_composite(dark, out)
+    tight = out.getchannel('A').getbbox()
     out = out.crop(tight)
     if not name.startswith('extra/') and name != 'wall':
         x, y = box[0] + tight[0], box[1] + tight[1]
@@ -138,6 +151,11 @@ for stage in (1, 2, 3):
     wr, wg, wb = ImageChops.difference(bases[stage].filter(blur), base.filter(blur)).split()
     ring = ImageChops.lighter(ImageChops.lighter(wr, wg), wb).point(lambda v: 255 if v > 22 else 0)
     ring = ring.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
+    # the ground beside the storehouse differs from the bare village too (grey, not wall): keep it out of the ring
+    from PIL import ImageDraw
+    patch = Image.new('L', ring.size, 0)
+    ImageDraw.Draw(patch).polygon([(x * S, y * S) for x, y in [(1385, 1000), (1640, 905), (1730, 990), (1740, 1065), (1590, 1130), (1500, 1130), (1400, 1090)]], fill=255)
+    ring = ImageChops.subtract(ring, patch.filter(ImageFilter.MaxFilter(9)))
     ring = ring.filter(ImageFilter.GaussianBlur(1))
     tight = ring.getbbox()
     piece = bases[stage].convert('RGBA')
@@ -150,21 +168,41 @@ for stage in (1, 2, 3):
 
 # the workshop was drawn on its own (docs/art/workshop.png): it fills the gap between the barracks and the palace
 def clean(path):
+    if str(path).endswith('.jpeg'):
+        # drawn on plain white: whatever the white outside reaches is background
+        rgb = Image.open(path).convert('RGB')
+        near = Image.fromarray(((np.array(rgb).min(axis=2) >= 216) * 255).astype('uint8')).copy()
+        ImageDraw.floodfill(near, (0, 0), 128)
+        outside = near.point(lambda v: 255 if v == 128 else 0)
+        # white shadows and ropes against the white sheet, cut off from the outside by the tent: pale and colourless
+        colours = np.array(rgb).astype(int)
+        pale = Image.fromarray((((colours.min(axis=2) >= 212) & (colours.max(axis=2) - colours.min(axis=2) <= 16)) * 255).astype('uint8')).copy()
+        outside = ImageChops.lighter(outside, pale.filter(ImageFilter.MaxFilter(3)))
+        piece = rgb.convert('RGBA')
+        piece.putalpha(ImageChops.invert(outside).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.5)))
+        return piece.crop(piece.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
     piece = Image.open(path).convert('RGBA')
     mask = piece.getchannel('A').point(lambda v: 255 if v > 170 else 0).filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.GaussianBlur(1.2))
     piece.putalpha(mask)
     return piece.crop(piece.getbbox())
 
 
-workshop = clean(art / 'workshop.png')
-side = int(max(workshop.size) * 1.04)
-square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-square.paste(workshop, ((side - workshop.width) // 2, (side - workshop.height) // 2))
-square.resize((512, 512), Image.LANCZOS).save(assets / 'buildings' / 'workshop.png', optimize=True)
-wx, wy, ww = 1262, 226, 300
-wh = round(ww * workshop.height / workshop.width)
-workshop.resize((round(ww * S * k_scene), round(wh * S * k_scene)), Image.LANCZOS).save(assets / 'scene' / 'workshop.png', optimize=True)
-layers['workshop'] = (wx * S / W, wy * S / H, ww * S / W, wh * S / H)
+def place(name, source, x, y, width):
+    """Put a picture drawn on its own into the village: left, top and width in preview coordinates."""
+    piece = clean(art / source)
+    side = int(max(piece.size) * 1.04)
+    square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    square.paste(piece, ((side - piece.width) // 2, (side - piece.height) // 2))
+    square.resize((512, 512), Image.LANCZOS).save(assets / 'buildings' / f'{name}.png', optimize=True)
+    height = round(width * piece.height / piece.width)
+    piece.resize((round(width * S * k_scene), round(height * S * k_scene)), Image.LANCZOS).save(assets / 'scene' / f'{name}.png', optimize=True)
+    layers[name] = (x * S / W, y * S / H, width * S / W, height * S / H)
+    return (x, y, x + width, y + height)
+
+
+# the workshop fills the gap between the barracks and the palace; the rally point stands inside the east wall
+workshop_box = place('workshop', 'workshop.png', 1262, 226, 300)
+rally_box = place('rally-point', 'rally-tent.jpeg', 1640, 560, 430)
 
 # the mailbox is a picture of its own: it stands where the old one was
 post = Image.open(assets / 'buildings' / 'post.png').convert('RGBA')
@@ -188,8 +226,8 @@ spec = {
     2: ('woodcutter', (150, 180, 600, 470), []),
     3: ('clay-pit', (140, 975, 740, 1370), []),
     4: ('iron-mine', (2060, 135, 2420, 410), []),
-    5: ('farm', (2080, 775, 2470, 1200), []),
-    6: ('rally-point', (1660, 630, 2145, 950), []),
+    5: ('farm', (2000, 775, 2576, 1449), []),
+    6: ('rally-point', rally_box, []),
     7: ('warehouse', (1420, 950, 1750, 1175), []),
     8: ('barracks', (905, 245, 1195, 430), []),
     9: ('stable', (510, 420, 905, 690), []),
@@ -197,7 +235,7 @@ spec = {
     11: (None, (1000, 1110, 1260, 1310), []),
     12: ('market', (845, 895, 1215, 1165), []),
     13: ('palace', (1445, 245, 2055, 670), []),
-    14: ('workshop', (1262, 226, 1562, 226 + round(300 * workshop.height / workshop.width)), []),
+    14: ('workshop', workshop_box, []),
     15: ('hidden-stash', (2340, 610, 2535, 750), []),
 }
 pc = lambda v: round(v * 100, 2)
@@ -207,9 +245,16 @@ extras = {
     'post': ('post', (1380, 586, 1455, 715), []),
     'clan': ('community', (1335, 800, 1585, 965), []),
 }
+# pieces moved after the cut, in preview units: the platform towards the main building, the storehouse off the wall
+moved = {'community': (-45, -25), 'warehouse': (-50, -40), 'smithy': (30, -12)}
+for name, (dx, dy) in moved.items():
+    x, y, w, h = layers[name]
+    layers[name] = (x + dx * S / W, y + dy * S / H, w, h)
 lines = []
 extra_lines = []
 for n, (name, (x0, y0, x1, y1), smoke) in list(spec.items()) + list(extras.items()):
+    dx, dy = moved.get(name, (0, 0))
+    x0, x1, y0, y1 = x0 + dx, x1 + dx, y0 + dy, y1 + dy
     hit = box4(x0 / 2576, y0 / 1449, (x1 - x0) / 2576, (y1 - y0) / 1449)
     parts = [f'hit: {hit}']
     if name:

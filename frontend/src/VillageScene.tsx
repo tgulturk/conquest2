@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { Village } from './api/client'
 import Asset from './Asset'
@@ -22,6 +22,12 @@ const gates: [number, number][] = [
   [42.1, 86],
   [44.3, 82.1],
 ]
+
+/** From here down (percent of the picture's height) the wall is in front of what stands by it: the storehouse, the market. */
+const frontFrom = 66
+
+/** Buildings that stand behind the wall, whatever their depth says: the woodcutter's logs lie against it. */
+const behindWall = new Set([2])
 
 const boxStyle = ([left, top, width, height]: Box) => ({
   left: `${left}%`,
@@ -91,6 +97,9 @@ export default function VillageScene({ buildings, onSelect }: Props) {
     return loaded.data.data[(row * loaded.data.width + column) * 4 + 3] > 40
   }
 
+  // The command tent stands in front of the palace.
+  const palaceDepth = Math.round(spots[13].hit[1] + spots[13].hit[3])
+
   return (
     <div className="scene-frame">
     <div className="scene" ref={scene}>
@@ -102,6 +111,14 @@ export default function VillageScene({ buildings, onSelect }: Props) {
       >
         <Asset picture={villageBackgrounds[stage]} className="backdrop" />
         {ring && <img className="wall-layer" src={ring.src} style={boxStyle(ring.box)} alt="" />}
+        {ring && (
+          <img
+            className="wall-layer front"
+            src={ring.src}
+            style={{ ...boxStyle(ring.box), clipPath: `inset(${((frontFrom - ring.box[1]) / ring.box[3]) * 100}% 0 0 0)` }}
+            alt=""
+          />
+        )}
         {ring && (
           <span className="tag wall-tag" style={{ left: `${gates[stage - 1][0]}%`, top: `${gates[stage - 1][1]}%` }}>
             {tr.buildingNames[11]}
@@ -120,10 +137,10 @@ export default function VillageScene({ buildings, onSelect }: Props) {
           const { hit, layer, smoke } = spots[id]
           const [left, top, width, height] = hit
           // Nearer things cover farther ones.
-          const depth = Math.round(top + height)
+          const depth = ring && behindWall.has(id) ? 0 : id === 6 ? palaceDepth + 1 : Math.round(top + height)
           return (
+            <Fragment key={id}>
             <button
-              key={id}
               type="button"
               className={level === 0 ? 'house plot' : 'house'}
               style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, zIndex: depth }}
@@ -133,19 +150,20 @@ export default function VillageScene({ buildings, onSelect }: Props) {
               {layer && <img className="layer" src={layer.src} style={within(layer.box, hit)} alt="" />}
               {level > 0 &&
                 smoke?.map(([x, y]) => <i key={x} className="smoke" style={within([x, y, 1, 1.78], hit)} />)}
-              <span className="tag">
-                {tr.buildingNames[id]}
-                <b>{level}</b>
-              </span>
             </button>
+            <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${top + height}%` }}>
+              {tr.buildingNames[id]}
+              <b>{level}</b>
+            </span>
+            </Fragment>
           )
         })}
         {places.map(({ key, name, to }) => {
           const { hit, layer } = extras[key]
           const [left, top, width, height] = hit
           return (
+            <Fragment key={key}>
             <button
-              key={key}
               type="button"
               className="house"
               style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, zIndex: Math.round(top + height) }}
@@ -154,8 +172,11 @@ export default function VillageScene({ buildings, onSelect }: Props) {
               onClick={() => to && navigate(to)}
             >
               {layer && <img className="layer" src={layer.src} style={within(layer.box, hit)} alt="" />}
-              <span className="tag">{to ? name : `${name} · ${tr.soon}`}</span>
             </button>
+            <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${top + height}%` }}>
+              {to ? name : `${name} · ${tr.soon}`}
+            </span>
+            </Fragment>
           )
         })}
       </div>

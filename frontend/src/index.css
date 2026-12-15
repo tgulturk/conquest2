@@ -297,6 +297,25 @@
     pointer-events: auto;
   }
 
+  /* The logo stands at the far left, a little taller than the bars; it only shows where there is room beside them. */
+  .logo {
+    position: absolute;
+    top: -0.3em;
+    left: 0;
+    display: none;
+    height: 6.8em;
+    width: auto;
+    filter: drop-shadow(0 0.2em 0.4em rgb(0 0 0 / 0.55));
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @container (min-width: 70rem) {
+    .logo {
+      display: block;
+    }
+  }
+
   /* As wide as the picker and the cog together, so the resource bar sits in the middle of the screen;
      when space runs out it gives way first, and the resource bar slides off the middle. */
   .top-bar::before {

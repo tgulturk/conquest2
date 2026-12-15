@@ -145,6 +145,7 @@ export default function VillageScene({ village, villages, elapsed, reload, onSel
   return (
     <div className="scene-frame">
     <div className="top-bar">
+      <img className="logo" src="/assets/logo-small.png" alt="Conquest" />
       <ResourceHud village={village} />
       <VillagePicker village={village} villages={villages} />
       <button type="button" className="scene-gear" aria-label={tr.settings} onClick={() => navigate(`/ayarlar?koy=${village.id}`)}>

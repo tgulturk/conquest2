@@ -279,17 +279,32 @@
   }
 
   /* The resource bar: a brass-framed capsule at the top middle of the village. */
-  .hud {
+  /* The three bars along the top, side by side while they fit. */
+  .top-bar {
     position: absolute;
     top: 0.4rem;
-    left: 50%;
+    right: 0.4rem;
+    left: 0.4rem;
     z-index: 200;
-    translate: -50% 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6em;
+    font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
+    pointer-events: none;
+  }
+
+  .top-bar > * {
+    pointer-events: auto;
+  }
+
+  .hud {
+    flex: 0 1 auto;
+    margin-inline: auto;
+    min-width: 0;
     display: flex;
     align-items: center;
     box-sizing: border-box;
     height: 4.6em;
-    max-width: calc(100% - 4.4rem);
     padding: 0 0.2em;
     font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
     line-height: 1.15;
@@ -694,11 +709,8 @@
 
   /* Which village this is: name, coordinates, points and loyalty, between the resource bar and the cog. */
   .picker {
-    position: absolute;
-    top: 0.4rem;
-    right: calc(0.4rem + 4.6em + 0.6rem);
-    z-index: 200;
-    font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
+    position: relative;
+    flex: none;
   }
 
   .picker-head {
@@ -952,8 +964,8 @@
 
   /* As tall as the bars beside it. */
   .scene-gear {
-    top: 0.4rem;
-    right: 0.4rem;
+    position: relative;
+    flex: none;
     box-sizing: border-box;
     justify-content: center;
     width: 4.6em;
@@ -1020,6 +1032,23 @@
     box-shadow:
       inset 0 0 60px #000a,
       0 8px 24px #0006;
+  }
+
+  .immersive .scene {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* The picture is panned, not picked up as an image. */
+  .immersive .scene img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  .immersive .scene.dragging,
+  .immersive .scene.dragging * {
+    cursor: grabbing;
   }
 
   /* The wall as drawn over the same wall in the background: it only lights up. */
@@ -1166,6 +1195,38 @@
   @media (prefers-reduced-motion: reduce) {
     .smoke {
       display: none;
+    }
+  }
+
+  /* Too narrow for the three bars in a row: the picker and the cog take the top, the resource bar the full width under them. */
+  @container (max-width: 34rem) {
+    .top-bar {
+      flex-wrap: wrap;
+    }
+
+    .picker {
+      flex: 1 1 0;
+      order: 0;
+      min-width: 0;
+    }
+
+    .picker-head {
+      width: 100%;
+    }
+
+    .scene-gear {
+      order: 1;
+    }
+
+    .hud {
+      order: 2;
+      flex: 0 0 100%;
+      justify-content: space-around;
+      margin-inline: 0;
+    }
+
+    .drawer {
+      top: calc(0.8rem + 9.2 * clamp(0.4rem, 1.05cqw, 0.68rem) + 0.6rem);
     }
   }
 

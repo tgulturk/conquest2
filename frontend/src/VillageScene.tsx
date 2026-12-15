@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { Village } from './api/client'
 import Asset from './Asset'
@@ -69,6 +69,40 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
     view.scrollTop = (view.scrollHeight - view.clientHeight) / 2
   }, [])
 
+  // The mouse drags the picture sideways, as a finger does on a touch screen (which scrolls by itself).
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const suppress = useRef(false)
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return
+    const view = event.currentTarget
+    drag.current = { x: event.clientX, y: event.clientY, left: view.scrollLeft, top: view.scrollTop, moved: false }
+  }
+  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const from = drag.current
+    if (!from) return
+    const view = event.currentTarget
+    const dx = event.clientX - from.x
+    const dy = event.clientY - from.y
+    if (!from.moved) {
+      if (Math.hypot(dx, dy) < 6) return
+      from.moved = true
+      view.setPointerCapture(event.pointerId)
+      setDragging(true)
+    }
+    view.scrollLeft = from.left - dx
+    view.scrollTop = from.top - dy
+  }
+  const endDrag = () => {
+    if (drag.current?.moved) setDragging(false)
+    // The click that follows a drag is not a click on what lies under the mouse.
+    const moved = drag.current?.moved
+    drag.current = null
+    if (moved) {
+      suppress.current = true
+      setTimeout(() => (suppress.current = false), 0)
+    }
+  }
   const wall = Number(buildings.find((building) => Number(building.id) === 11)?.level ?? 0)
   const stage = wallStage(wall)
   const ring = stage > 0 ? wallLayers[stage - 1] : null
@@ -110,10 +144,32 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
 
   return (
     <div className="scene-frame">
-    <ResourceHud village={village} />
-    <VillagePicker village={village} others={others} />
+    <div className="top-bar">
+      <ResourceHud village={village} />
+      <VillagePicker village={village} others={others} />
+      <button type="button" className="scene-gear" aria-label={tr.settings} onClick={() => navigate(`/ayarlar?koy=${village.id}`)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </div>
     <SidePanels village={village} elapsed={elapsed} reload={reload} onSelect={onSelect} />
-    <div className="scene" ref={scene}>
+    <div
+      className={dragging ? 'scene dragging' : 'scene'}
+      ref={scene}
+      onPointerDown={startDrag}
+      onPointerMove={moveDrag}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onDragStart={(event) => event.preventDefault()}
+      onClickCapture={(event) => {
+        if (!suppress.current) return
+        suppress.current = false
+        event.stopPropagation()
+        event.preventDefault()
+      }}
+    >
       <div
         className={onWall ? 'stage on-wall' : 'stage'}
         onMouseMove={(event) => setOnWall(touchesWall(event))}
@@ -194,12 +250,6 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
         })}
       </div>
     </div>
-    <button type="button" className="scene-gear" aria-label={tr.settings} onClick={() => navigate(`/ayarlar?koy=${village.id}`)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-      </svg>
-    </button>
     <button type="button" className="scene-zoom" onClick={() => navigate(`/harita?koy=${village.id}`)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
         <path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" />

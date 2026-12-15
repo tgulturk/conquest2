@@ -1,13 +1,14 @@
 import { Link, useSearchParams } from 'react-router'
-import { getPlayer, getRankings } from './api/client'
+import { getClanRankings, getPlayer, getRankings } from './api/client'
 import { tr } from './i18n/tr'
 import { useData } from './useData'
 
 export default function Rankings({ loadedAt }: { loadedAt: number | undefined }) {
   const name = useSearchParams()[0].get('oyuncu')
   const rankings = useData(getRankings, 'rankings', loadedAt)
+  const clans = useData(getClanRankings, 'clan-rankings', loadedAt)
   const profile = useData(() => (name ? getPlayer(name) : Promise.resolve(null)), name ?? '', loadedAt)
-  const message = rankings.error || profile.error
+  const message = rankings.error || profile.error || clans.error
   const player = profile.data
 
   return (
@@ -23,6 +24,11 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
           <p>
             {tr.rank}: {player.rank} · {tr.points}: {player.points} · {tr.villageCount}: {player.villages.length}
           </p>
+          {player.clanId && (
+            <p>
+              {tr.clan}: <Link to={`/klan?klan=${player.clanId}`}>{player.clanName} [{player.clanTag}]</Link>
+            </p>
+          )}
           <p>
             <Link to={`/mesajlar?kime=${encodeURIComponent(player.name)}`}>{tr.writeMessage}</Link>
           </p>
@@ -56,6 +62,7 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
                 <td>{row.rank}</td>
                 <td>
                   <Link to={`/siralama?oyuncu=${encodeURIComponent(row.name)}`}>{row.name}</Link>
+                  {row.clan && <small> [{row.clan}]</small>}
                 </td>
                 <td>{row.points}</td>
                 <td>{row.villages}</td>
@@ -65,6 +72,37 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
           </tbody>
         </table>
       </div>
+      {clans.data && clans.data.length > 0 && (
+        <>
+          <h2>{tr.clanRankings}</h2>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>{tr.rank}</th>
+                  <th>{tr.clan}</th>
+                  <th>{tr.clanMembersCount}</th>
+                  <th>{tr.points}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {clans.data.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.rank}</td>
+                    <td>
+                      <Link to={`/klan?klan=${row.id}`}>
+                        {row.name} [{row.tag}]
+                      </Link>
+                    </td>
+                    <td>{row.members}</td>
+                    <td>{row.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </section>
   )
 }

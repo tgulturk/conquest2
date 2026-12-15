@@ -4,6 +4,7 @@ import { getNotices } from '../api/client'
 import { errorText } from '../errorText'
 import { tr } from '../i18n/tr'
 import Popup from '../Popup'
+import Clan from '../Clan'
 import Messages from '../Messages'
 import Overview from '../Overview'
 import Rankings from '../Rankings'
@@ -22,6 +23,7 @@ const titles: Record<string, string> = {
   '/raporlar': tr.reports,
   '/mesajlar': tr.messages,
   '/siralama': tr.rankings,
+  '/klan': tr.clan,
   '/ayarlar': tr.settings,
 }
 
@@ -53,6 +55,10 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
         {badge(notices?.messages)}
       </NavLink>
       <NavLink to={`/siralama${query}`}>{tr.rankings}</NavLink>
+      <NavLink to={`/klan${query}`}>
+        {tr.clan}
+        {badge(notices?.clan)}
+      </NavLink>
       <NavLink to={`/ayarlar${query}`}>{tr.settings}</NavLink>
       <button type="button" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
         {tr.logout}
@@ -90,6 +96,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           {page === '/raporlar' && <Reports loadedAt={loadedAt} reload={reload} />}
           {page === '/mesajlar' && <Messages loadedAt={loadedAt} reload={reload} />}
           {page === '/siralama' && <Rankings loadedAt={loadedAt} />}
+          {page === '/klan' && <Clan loadedAt={loadedAt} reload={reload} />}
           {page === '/ayarlar' && <Settings loadedAt={loadedAt} reload={reload} />}
         </Popup>
       )}

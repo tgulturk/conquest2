@@ -1,0 +1,473 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import {
+  acceptAlliance,
+  acceptInvite,
+  ClanRole,
+  createClan,
+  deleteChatLine,
+  describeClan,
+  Diplomacy,
+  disbandClan,
+  getChat,
+  getClan,
+  getClanRankings,
+  getInvites,
+  getMyClan,
+  inviteToClan,
+  kickMember,
+  leaveClan,
+  pinChatLine,
+  removeInvite,
+  say,
+  setRelation,
+  setRole,
+  transferClan,
+  type ClanDetails,
+} from './api/client'
+import { tr } from './i18n/tr'
+import { useAction } from './useAction'
+import { useData } from './useData'
+
+interface Props {
+  loadedAt: number | undefined
+  reload: () => Promise<void>
+}
+
+type Tab = 'general' | 'members' | 'diplomacy' | 'chat'
+
+const roleName = (role: number | string) => tr.clanRoles[Number(role)] ?? ''
+
+function Failure({ message }: { message: string }) {
+  return message ? (
+    <p className="error" role="alert">
+      {message}
+    </p>
+  ) : null
+}
+
+/** Another clan, as anyone sees it. */
+function Profile({ id, loadedAt }: { id: string; loadedAt: number | undefined }) {
+  const clan = useData(() => getClan(id), `clan-${id}`, loadedAt)
+  const profile = clan.data
+  return (
+    <section>
+      <Failure message={clan.error} />
+      {profile && (
+        <article>
+          <h2>
+            {profile.name} [{profile.tag}]
+          </h2>
+          <p>
+            {tr.rank}: {profile.rank} · {tr.points}: {profile.points} · {tr.members}: {profile.members.length}
+          </p>
+          {profile.description && <p className="clan-about">{profile.description}</p>}
+          <ul className="rows">
+            {profile.members.map((member) => (
+              <li key={member.userId}>
+                <Link to={`/siralama?oyuncu=${encodeURIComponent(member.name)}`}>{member.name}</Link>
+                <span>
+                  {roleName(member.role)} · {member.points}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      )}
+    </section>
+  )
+}
+
+/** A player with no clan: found one, or answer an invitation. */
+function Without({ loadedAt, reload }: Props) {
+  const invites = useData(getInvites, 'invites', loadedAt)
+  const { error, busy, run } = useAction(reload)
+  const [name, setName] = useState('')
+  const [tag, setTag] = useState('')
+
+  const found = (event: FormEvent) => {
+    event.preventDefault()
+    void run(() => createClan(name, tag))
+  }
+
+  return (
+    <section>
+      <h2>{tr.clan}</h2>
+      <p>{tr.noClan}</p>
+      <Failure message={error || invites.error} />
+      {invites.data && invites.data.length > 0 && (
+        <>
+          <h3>{tr.invitations}</h3>
+          <ul className="rows">
+            {invites.data.map((invite) => (
+              <li key={invite.id}>
+                <span>
+                  {invite.clanName} [{invite.clanTag}]
+                </span>
+                <span>
+                  <button type="button" disabled={busy} onClick={() => run(() => acceptInvite(Number(invite.id)))}>
+                    {tr.accept}
+                  </button>{' '}
+                  <button type="button" disabled={busy} onClick={() => run(() => removeInvite(Number(invite.id)))}>
+                    {tr.decline}
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3>{tr.foundClan}</h3>
+      <form onSubmit={found}>
+        <label>
+          {tr.clanName}
+          <input value={name} maxLength={32} onChange={(event) => setName(event.target.value)} required />
+        </label>
+        <label>
+          {tr.clanTag}
+          <input value={tag} maxLength={5} onChange={(event) => setTag(event.target.value)} required />
+        </label>
+        <p>{tr.clanFoundHint}</p>
+        <button type="submit" disabled={busy}>
+          {tr.foundClan}
+        </button>
+      </form>
+    </section>
+  )
+}
+
+function General({ clan, reload }: { clan: ClanDetails; reload: () => Promise<void> }) {
+  const { error, busy, run } = useAction(reload)
+  const [text, setText] = useState<string>()
+  const role = Number(clan.role)
+  const leader = role === ClanRole.Leader
+
+  return (
+    <>
+      <Failure message={error} />
+      <p>
+        {tr.rank}: {clan.rank} · {tr.points}: {clan.points} · {tr.members}: {clan.members.length}
+      </p>
+      {role >= ClanRole.Officer ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            void run(() => describeClan(text ?? clan.description))
+          }}
+        >
+          <label>
+            {tr.clanAbout}
+            <textarea
+              value={text ?? clan.description}
+              maxLength={500}
+              rows={4}
+              onChange={(event) => setText(event.target.value)}
+            />
+          </label>
+          <button type="submit" disabled={busy}>
+            {tr.save}
+          </button>
+        </form>
+      ) : (
+        <p className="clan-about">{clan.description || tr.noClanAbout}</p>
+      )}
+      <p>
+        {leader ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => window.confirm(tr.confirmDisband) && void run(() => disbandClan())}
+          >
+            {tr.disband}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => window.confirm(tr.confirmLeave) && void run(() => leaveClan())}
+          >
+            {tr.leaveClan}
+          </button>
+        )}
+      </p>
+      {leader && <p>{tr.leaderHint}</p>}
+    </>
+  )
+}
+
+function Members({ clan, reload }: { clan: ClanDetails; reload: () => Promise<void> }) {
+  const { error, busy, run } = useAction(reload)
+  const [player, setPlayer] = useState('')
+  const me = Number(clan.role)
+
+  return (
+    <>
+      <Failure message={error} />
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{tr.player}</th>
+              <th>{tr.clanRole}</th>
+              <th>{tr.points}</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {clan.members.map((member) => {
+              const role = Number(member.role)
+              return (
+                <tr key={member.userId}>
+                  <td>
+                    <Link to={`/siralama?oyuncu=${encodeURIComponent(member.name)}`}>{member.name}</Link>
+                  </td>
+                  <td>{roleName(role)}</td>
+                  <td>{member.points}</td>
+                  <td>
+                    {me === ClanRole.Leader && role !== ClanRole.Leader && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            run(() => setRole(member.userId, role === ClanRole.Officer ? ClanRole.Member : ClanRole.Officer))
+                          }
+                        >
+                          {role === ClanRole.Officer ? tr.demote : tr.promote}
+                        </button>{' '}
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => window.confirm(tr.confirmTransfer) && void run(() => transferClan(member.userId))}
+                        >
+                          {tr.transfer}
+                        </button>{' '}
+                      </>
+                    )}
+                    {me > role && (
+                      <button type="button" disabled={busy} onClick={() => run(() => kickMember(member.userId))}>
+                        {tr.kick}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      {me >= ClanRole.Officer && (
+        <>
+          <h3>{tr.invitePlayer}</h3>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              void run(() => inviteToClan(player).then(() => setPlayer('')))
+            }}
+          >
+            <label>
+              {tr.player}
+              <input value={player} onChange={(event) => setPlayer(event.target.value)} required />
+            </label>
+            <button type="submit" disabled={busy}>
+              {tr.invite}
+            </button>
+          </form>
+          {clan.invites.length > 0 && (
+            <ul className="rows">
+              {clan.invites.map((invite) => (
+                <li key={invite.id}>
+                  <span>
+                    {invite.player} · {new Date(invite.expiresAt).toLocaleDateString()}
+                  </span>
+                  <button type="button" disabled={busy} onClick={() => run(() => removeInvite(Number(invite.id)))}>
+                    {tr.withdraw}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
+function Relations({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number | undefined; reload: () => Promise<void> }) {
+  const { error, busy, run } = useAction(reload)
+  const clans = useData(getClanRankings, 'clan-rankings', loadedAt)
+  const [other, setOther] = useState('')
+  const canManage = Number(clan.role) >= ClanRole.Officer
+  const choices = clans.data?.filter((c) => c.id !== clan.id) ?? []
+
+  return (
+    <>
+      <Failure message={error || clans.error} />
+      {clan.relations.length === 0 ? (
+        <p>{tr.noRelations}</p>
+      ) : (
+        <ul className="rows">
+          {clan.relations.map((relation) => {
+            const ally = Number(relation.kind) === Diplomacy.Ally
+            return (
+              <li key={relation.clanId}>
+                <span>
+                  <Link to={`/klan?klan=${relation.clanId}`}>
+                    {relation.name} [{relation.tag}]
+                  </Link>{' '}
+                  · {ally ? (relation.pending ? (relation.incoming ? tr.allyProposedToYou : tr.allyProposed) : tr.ally) : tr.enemy}
+                </span>
+                {canManage && (
+                  <span>
+                    {ally && relation.pending && relation.incoming && (
+                      <>
+                        <button type="button" disabled={busy} onClick={() => run(() => acceptAlliance(relation.clanId))}>
+                          {tr.accept}
+                        </button>{' '}
+                      </>
+                    )}
+                    <button type="button" disabled={busy} onClick={() => run(() => setRelation(relation.clanId, null))}>
+                      {ally ? (relation.pending ? tr.decline : tr.endAlliance) : tr.endEnmity}
+                    </button>
+                  </span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {canManage && (
+        <>
+          <h3>{tr.newRelation}</h3>
+          <label>
+            {tr.clan}
+            <select value={other} onChange={(event) => setOther(event.target.value)}>
+              <option value="">—</option>
+              {choices.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} [{c.tag}]
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            <button type="button" disabled={busy || !other} onClick={() => run(() => setRelation(other, Diplomacy.Ally))}>
+              {tr.proposeAlliance}
+            </button>{' '}
+            <button type="button" disabled={busy || !other} onClick={() => run(() => setRelation(other, Diplomacy.Enemy))}>
+              {tr.declareEnemy}
+            </button>
+          </p>
+          <p>{tr.relationHint}</p>
+        </>
+      )}
+    </>
+  )
+}
+
+function Chat({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number | undefined; reload: () => Promise<void> }) {
+  const chat = useData(getChat, `chat-${clan.id}`, loadedAt)
+  const { error, busy, run } = useAction(reload)
+  const [text, setText] = useState('')
+  const end = useRef<HTMLDivElement>(null)
+  const state = chat.data
+  const count = state?.lines.length ?? 0
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' })
+  }, [count])
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (text.trim()) void run(() => say(text).then(() => setText('')))
+  }
+
+  return (
+    <>
+      <Failure message={error || chat.error} />
+      {state?.pinned && (
+        <p className="chat-pinned">
+          <b>{tr.announcement}:</b> {state.pinned.text}
+        </p>
+      )}
+      <div className="chat" role="log" aria-label={tr.chat}>
+        {state && state.lines.length === 0 && <p>{tr.chatEmpty}</p>}
+        {state?.lines.map((line) => (
+          <div key={line.id} className={line.mine ? 'chat-line mine' : 'chat-line'}>
+            <small>
+              {line.author ?? '?'} · {new Date(line.at).toLocaleString()}
+            </small>
+            <span className="chat-text">{line.text}</span>
+            {(line.mine || state.moderator) && (
+              <button type="button" className="link" disabled={busy} onClick={() => run(() => deleteChatLine(Number(line.id)))}>
+                {tr.delete}
+              </button>
+            )}
+            {state.moderator && (
+              <button
+                type="button"
+                className="link"
+                disabled={busy}
+                onClick={() => run(() => pinChatLine(line.pinned ? null : Number(line.id)))}
+              >
+                {line.pinned ? tr.unpin : tr.pin}
+              </button>
+            )}
+          </div>
+        ))}
+        <div ref={end} />
+      </div>
+      <form className="chat-form" onSubmit={submit}>
+        <input
+          value={text}
+          maxLength={500}
+          placeholder={tr.chatPlaceholder}
+          aria-label={tr.chatPlaceholder}
+          onChange={(event) => setText(event.target.value)}
+        />
+        <button type="submit" disabled={busy || !text.trim()}>
+          {tr.send}
+        </button>
+      </form>
+    </>
+  )
+}
+
+export default function Clan({ loadedAt, reload }: Props) {
+  const shown = useSearchParams()[0].get('klan')
+  const mine = useData(getMyClan, 'my-clan', loadedAt)
+  const [tab, setTab] = useState<Tab>('general')
+  const clan = mine.data
+
+  if (shown && shown !== clan?.id) return <Profile id={shown} loadedAt={loadedAt} />
+  if (mine.error) return <Failure message={mine.error} />
+  if (clan === undefined) return <p>{tr.loading}</p>
+  if (clan === null) return <Without loadedAt={loadedAt} reload={reload} />
+
+  const tabs: [Tab, string][] = [
+    ['general', tr.clanGeneral],
+    ['members', tr.members],
+    ['diplomacy', tr.diplomacy],
+    ['chat', tr.chat],
+  ]
+
+  return (
+    <section>
+      <h2>
+        {clan.name} [{clan.tag}]
+      </h2>
+      <div className="toolbar">
+        {tabs.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>
+            {label}
+            {value === 'chat' && Number(clan.unreadChat) > 0 && <b> ({clan.unreadChat})</b>}
+          </button>
+        ))}
+      </div>
+      {tab === 'general' && <General clan={clan} reload={reload} />}
+      {tab === 'members' && <Members clan={clan} reload={reload} />}
+      {tab === 'diplomacy' && <Relations clan={clan} loadedAt={loadedAt} reload={reload} />}
+      {tab === 'chat' && <Chat clan={clan} loadedAt={loadedAt} reload={reload} />}
+    </section>
+  )
+}

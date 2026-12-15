@@ -32,16 +32,21 @@ export const RELATION_COLORS: Record<Relation, number | null> = {
 /** The resting glow is much fainter than the gold one under the mouse. */
 const AURA_ALPHA = 0.1
 
-/**
- * Clans do not exist on the server yet, so only these relations can be told apart for now. Once a village
- * carries a clan relation, it is read here.
- */
+/** How a village relates to the player. The server works out the clan relations. */
 export function relationOf(village: MapVillage, activeId: string | undefined): Relation {
   if (village.id === activeId) return 'active'
   if (village.own) return 'own'
   if (village.owner === null) return 'bandit'
-  const extra = (village as { relation?: string }).relation
-  return extra === 'clan' || extra === 'ally' || extra === 'enemy' ? extra : 'other'
+  switch (village.relation) {
+    case 'Clan':
+      return 'clan'
+    case 'Ally':
+      return 'ally'
+    case 'Enemy':
+      return 'enemy'
+    default:
+      return 'other'
+  }
 }
 
 export interface MapScene {

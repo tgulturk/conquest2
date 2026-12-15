@@ -1965,3 +1965,14 @@
     opacity: 0;
   }
 }
+
+/* Clan */
+.clan-about { white-space: pre-wrap; }
+.chat { max-height: 45vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.4rem; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; }
+.chat-line { display: flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; align-items: baseline; }
+.chat-line small { opacity: 0.7; width: 100%; }
+.chat-line.mine .chat-text { color: var(--gold, #e8c36a); }
+.chat-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-pinned { padding: 0.4rem 0.6rem; border-left: 3px solid var(--gold, #e8c36a); background: rgba(255, 255, 255, 0.06); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-form { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.chat-form input { flex: 1; }

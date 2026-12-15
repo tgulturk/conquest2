@@ -56,11 +56,11 @@ interface Props {
   onSelect: (id: number) => void
 }
 
-/** The pieces of the village that are not buildings, and where each leads. The clan is not there yet. */
+/** The pieces of the village that are not buildings, and where each leads. */
 const places = [
   { key: 'board', name: tr.rankings, to: '/siralama' },
   { key: 'post', name: tr.messages, to: '/mesajlar' },
-  { key: 'clan', name: tr.clan, to: null },
+  { key: 'clan', name: tr.clan, to: '/klan' },
 ] as const
 
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const

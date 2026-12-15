@@ -11,6 +11,12 @@ export type PlayerProfile = Schemas['PlayerProfile']
 export type Notices = Schemas['Notices']
 export type MailItem = Schemas['MailItem']
 export type Account = Schemas['AccountDetails']
+export type ClanDetails = Schemas['ClanDetails']
+export type ClanProfile = Schemas['ClanProfile']
+export type ClanRanking = Schemas['ClanRanking']
+export type ClanInvite = Schemas['ClanInviteItem']
+export type ChatState = Schemas['ChatState']
+export type ChatLine = Schemas['ChatLine']
 export type Mailbox = 'Inbox' | 'Outbox' | 'Trash'
 export type ReportKind = 'reports' | 'trade-reports'
 
@@ -35,7 +41,7 @@ async function read<T>(response: Response): Promise<T> {
 }
 
 // A fresh token each time: it is tied to who is signed in, which login and logout change.
-async function send(method: 'POST' | 'DELETE', url: string, body?: object): Promise<void> {
+async function send(method: 'POST' | 'DELETE' | 'PUT' | 'PATCH', url: string, body?: object): Promise<void> {
   const { token } = await read<Schemas['CsrfResponse']>(await fetch('/api/auth/csrf'))
 
   await read<void>(
@@ -120,3 +126,35 @@ export const changeEmail = (request: Schemas['ChangeEmailRequest']) => post('/ap
 export const confirmEmailChange = (request: Schemas['ConfirmEmailChangeRequest']) =>
   post('/api/auth/confirm-email-change', request)
 export const deleteAccount = (password: string) => post('/api/account/delete', { password })
+
+/** Roles and kinds of relation, as the server numbers them. */
+export const ClanRole = { Member: 0, Officer: 1, Leader: 2 } as const
+export const Diplomacy = { Ally: 0, Enemy: 1 } as const
+
+/** Null when the player is in no clan. */
+export async function getMyClan(): Promise<ClanDetails | null> {
+  const response = await fetch('/api/clans/mine')
+  return response.status === 404 ? null : read<ClanDetails>(response)
+}
+export const getClan = (id: string) => get<ClanProfile>(`/api/clans/${id}`)
+export const getClanRankings = () => get<ClanRanking[]>('/api/clan-rankings')
+export const getInvites = () => get<ClanInvite[]>('/api/invites')
+export const createClan = (name: string, tag: string) => post('/api/clans', { name, tag })
+export const describeClan = (description: string) => send('PATCH', '/api/clans/mine', { description })
+export const disbandClan = () => send('DELETE', '/api/clans/mine')
+export const inviteToClan = (player: string) => post('/api/clans/mine/invites', { player })
+export const removeInvite = (id: number) => send('DELETE', `/api/invites/${id}`)
+export const acceptInvite = (id: number) => post(`/api/invites/${id}/accept`)
+export const leaveClan = () => post('/api/clans/mine/leave')
+export const kickMember = (userId: string) => send('DELETE', `/api/clans/mine/members/${userId}`)
+export const setRole = (userId: string, role: number) => send('PUT', `/api/clans/mine/members/${userId}/role`, { role })
+export const transferClan = (userId: string) => post('/api/clans/mine/transfer', { userId })
+/** A null kind goes back to neutral. */
+export const setRelation = (clanId: string, kind: number | null) =>
+  send('PUT', `/api/clans/mine/relations/${clanId}`, { kind })
+export const acceptAlliance = (clanId: string) => post(`/api/clans/mine/relations/${clanId}/accept`)
+export const getChat = async (after = 0) => read<ChatState>(await fetch(`/api/clans/mine/chat?after=${after}`))
+export const say = (text: string) => post('/api/clans/mine/chat', { text })
+export const deleteChatLine = (id: number) => send('DELETE', `/api/clans/mine/chat/${id}`)
+export const pinChatLine = (id: number | null) =>
+  id === null ? send('DELETE', '/api/clans/mine/chat/pin') : send('PUT', `/api/clans/mine/chat/pin/${id}`)

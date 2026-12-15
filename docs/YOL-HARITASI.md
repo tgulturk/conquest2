@@ -157,39 +157,39 @@ Kararlar (onaylandı; sohbet ayrıca istendi):
 
 Veri:
 
-- [ ] `Clan` (Id, Name, Tag, Description, CreatedAt, `Version`), `ClanMember` (ClanId, UserId unique, Role, JoinedAt), `ClanInvite` (Id, ClanId, UserId, InvitedBy, ExpiresAt), `ClanRelation` (ClanA, ClanB, Kind, Pending, ProposedBy), `ClanMessage` (Id, ClanId, UserId, Text, CreatedAt, Pinned). Migration: dört beş yeni tablo, yabancı anahtarlar `Restrict`.
-- [ ] Oyuncu hesabı silinince (onaylanmamış hesap temizliği dahil) üyelik ve davetleri silinir; klan yönetim kuralı yukarıdaki gibi işler.
-- [ ] Köy listesi ve harita yanıtı `ClanId` / `ClanTag` taşır; `MapVillage` sahibinin klan etiketini ve oyuncunun klanına göre ilişkiyi (`Relation`: Own, Clan, Ally, Enemy, Neutral, Bandit) sunucuda hesaplar, istemci renk seçer.
+- [x] `Clan` (Id, Name, Tag, Description, CreatedAt, `Version`), `ClanMember` (ClanId, UserId unique, Role, JoinedAt), `ClanInvite` (Id, ClanId, UserId, InvitedBy, ExpiresAt), `ClanRelation` (ClanA, ClanB, Kind, Pending, ProposedBy), `ClanMessage` (Id, ClanId, UserId, Text, CreatedAt, Pinned). Migration: dört beş yeni tablo, yabancı anahtarlar `Restrict`.
+- [x] Oyuncu hesabı silinince (onaylanmamış hesap temizliği dahil) üyelik ve davetleri silinir; klan yönetim kuralı yukarıdaki gibi işler.
+- [x] Köy listesi ve harita yanıtı `ClanId` / `ClanTag` taşır; `MapVillage` sahibinin klan etiketini ve oyuncunun klanına göre ilişkiyi (`Relation`: Own, Clan, Ally, Enemy, Neutral, Bandit) sunucuda hesaplar, istemci renk seçer.
 
 Kurallar ve API:
 
-- [ ] `POST /api/clans` (kur), `GET /api/clans/{id}`, `GET /api/clans/mine`, `PATCH /api/clans/mine` (açıklama), `DELETE /api/clans/mine` (lider dağıtır).
-- [ ] `POST /api/clans/mine/invites` (oyuncu adıyla davet), `DELETE .../invites/{id}`, `GET /api/invites` (bana gelen), `POST /api/invites/{id}/accept` ve `/decline`.
-- [ ] `POST /api/clans/mine/leave`, `DELETE /api/clans/mine/members/{userId}` (atma), `PUT .../members/{userId}/role`, `POST .../transfer` (liderlik).
-- [ ] `PUT /api/clans/mine/relations/{clanId}` (müttefik teklifi, düşman ilanı, tarafsıza dönüş), `POST .../relations/{clanId}/accept`.
-- [ ] Saldırı: aynı klan üyesine `SameClan` hatası; destek ve kaynak gönderme serbest.
-- [ ] Rapor ve haber: klan kurulduğunda ve üye girip çıktığında klan içi olay günlüğü; saldırı raporlarında saldıranın klan etiketi görünür.
-- [ ] **Klan sohbeti:** klanın tek ortak sohbet odası. Mesaj en çok 500 karakter, sıralı (Id), klana özel; üye olmayan okuyamaz ve yazamaz, klandan çıkan geçmişi göremez. Geçmiş 30 gün ya da son 500 mesaj tutulur, eskileri temizlenir (Worker). Yazan, mesajı kendi başına silebilir; yönetici ve lider herkesinkini siler. Yönetici duyurusu sabit mesaj olarak odanın başında durur.
-- [ ] Sohbet API: `GET /api/clans/mine/chat?after={id}` (geçmiş ve yeni mesajlar), `POST /api/clans/mine/chat`, `DELETE /api/clans/mine/chat/{id}`, `PUT /api/clans/mine/chat/pin/{id}`. Yazma hız sınırlı (dakikada en çok 20). Gerçek zamanlı teslim mevcut SignalR hub'ıyla: klan grubuna `ClanMessage` olayı; üyelik değişince gruba katılım/çıkış sunucuda yenilenir. Mesajlar düz metin olarak gösterilir (HTML yorumlanmaz).
-- [ ] Okunmamış sayısı: son okunan Id üyede saklanır (`ClanMember.LastReadChatId`), menüde klan düğmesinde rozet.
-- [ ] Hız sınırı ve doğrulama: ad, etiket, açıklama temizlenir, küfür/boşluk kuralı oyuncu adıyla aynı.
+- [x] `POST /api/clans` (kur), `GET /api/clans/{id}`, `GET /api/clans/mine`, `PATCH /api/clans/mine` (açıklama), `DELETE /api/clans/mine` (lider dağıtır).
+- [x] `POST /api/clans/mine/invites` (oyuncu adıyla davet), `DELETE .../invites/{id}`, `GET /api/invites` (bana gelen), `POST /api/invites/{id}/accept` ve `/decline`.
+- [x] `POST /api/clans/mine/leave`, `DELETE /api/clans/mine/members/{userId}` (atma), `PUT .../members/{userId}/role`, `POST .../transfer` (liderlik).
+- [x] `PUT /api/clans/mine/relations/{clanId}` (müttefik teklifi, düşman ilanı, tarafsıza dönüş), `POST .../relations/{clanId}/accept`.
+- [x] Saldırı: aynı klan üyesine `SameClan` hatası; destek ve kaynak gönderme serbest.
+- [x] Rapor: saldırı raporlarında iki tarafın klan etiketi görünür (etiket raporda saklanmaz, rapor okunurken oyuncunun o anki klanından alınır). Klan içi olay günlüğü (kim girdi, kim çıktı) yapılmadı, sonraya bırakıldı.
+- [x] **Klan sohbeti:** klanın tek ortak sohbet odası. Mesaj en çok 500 karakter, sıralı (Id), klana özel; üye olmayan okuyamaz ve yazamaz, klandan çıkan geçmişi göremez. Geçmiş 30 gün ya da son 500 mesaj tutulur, eskileri temizlenir (Worker). Yazan, mesajı kendi başına silebilir; yönetici ve lider herkesinkini siler. Yönetici duyurusu sabit mesaj olarak odanın başında durur.
+- [x] Sohbet API: `GET /api/clans/mine/chat?after={id}` (geçmiş ve yeni mesajlar), `POST /api/clans/mine/chat`, `DELETE /api/clans/mine/chat/{id}`, `PUT /api/clans/mine/chat/pin/{id}`. Yazma hız sınırlı (dakikada en çok 20). Gerçek zamanlı teslim mevcut SignalR hub'ıyla: klan grubuna `ClanMessage` olayı; üyelik değişince gruba katılım/çıkış sunucuda yenilenir. Mesajlar düz metin olarak gösterilir (HTML yorumlanmaz).
+- [x] Okunmamış sayısı: son okunan Id üyede saklanır (`ClanMember.LastReadChatId`), menüde klan düğmesinde rozet.
+- [x] Hız sınırı ve doğrulama: ad, etiket, açıklama temizlenir, küfür/boşluk kuralı oyuncu adıyla aynı.
 
 Arayüz:
 
-- [ ] Menüde "Klan" (şu an "Yakında" yazan düğme): klansızken "Klan kur" formu ve gelen davetler; klanlıyken Genel, Üyeler, Diplomasi, Sohbet sekmeleri. Sohbet: mesaj listesi, yazma kutusu, sabit duyuru, canlı güncelleme.
-- [ ] Harita: popup'ta klan alanı, parlama renkleri gerçek ilişkiden gelir, legend satırları görünür kalır.
-- [ ] Oyuncu profili ve sıralama: klan etiketi, klan sıralaması sekmesi.
-- [ ] Köy popup'ı "Saldırı" sekmesi aynı klan üyesinde kapalı, nedeni yazılı.
+- [x] Menüde "Klan" (şu an "Yakında" yazan düğme): klansızken "Klan kur" formu ve gelen davetler; klanlıyken Genel, Üyeler, Diplomasi, Sohbet sekmeleri. Sohbet: mesaj listesi, yazma kutusu, sabit duyuru, canlı güncelleme.
+- [x] Harita: popup'ta klan alanı, parlama renkleri gerçek ilişkiden gelir, legend satırları görünür kalır.
+- [x] Oyuncu profili ve sıralama: klan etiketi, klan sıralaması sekmesi.
+- [x] Köy popup'ı "Saldırı" sekmesi aynı klan üyesinde kapalı, nedeni yazılı.
 
 Testler:
 
-- [ ] Klan kurulur; aynı ad ve etiket reddedilir; oyuncu ikinci klan kuramaz ve ikinci klana katılamaz.
-- [ ] Davet, kabul, ret, süre dolması; yetkisiz davet reddedilir.
-- [ ] Atma, ayrılma, rol değiştirme, liderlik devri; lider ayrılamaz; lider hesabı silinince devir.
-- [ ] Müttefik teklifi karşı onay ister, düşman ilanı tek taraflıdır; ilişki iki tarafta aynı görünür.
-- [ ] Aynı klana saldırı `SameClan`; müttefik ve düşmana saldırı serbesttir.
-- [ ] Harita `Relation` alanı doğru; rapor etiketi; klan puanı toplamı.
-- [ ] Sohbet: üye yazar ve diğer üyeler görür; klan dışı kişi okuyamaz ve yazamaz; klandan çıkan yeni mesajları alamaz; 500 karakter üstü reddedilir; yazan kendi mesajını, yönetici herkesinkini siler, sıradan üye başkasınınkini silemez; eski mesajlar temizlenir; hız sınırı çalışır.
+- [x] Klan kurulur; aynı ad ve etiket reddedilir; oyuncu ikinci klan kuramaz ve ikinci klana katılamaz.
+- [x] Davet, kabul, ret, süre dolması; yetkisiz davet reddedilir.
+- [x] Atma, ayrılma, rol değiştirme, liderlik devri; lider ayrılamaz; lider hesabı silinince devir.
+- [x] Müttefik teklifi karşı onay ister, düşman ilanı tek taraflıdır; ilişki iki tarafta aynı görünür.
+- [x] Aynı klana saldırı `SameClan`; müttefik ve düşmana saldırı serbesttir.
+- [x] Harita `Relation` alanı doğru; rapor etiketi; klan puanı toplamı.
+- [x] Sohbet: üye yazar ve diğer üyeler görür; klan dışı kişi okuyamaz ve yazamaz; klandan çıkan yeni mesajları alamaz; 500 karakter üstü reddedilir; yazan kendi mesajını, yönetici herkesinkini siler, sıradan üye başkasınınkini silemez; eski mesajlar temizlenir; hız sınırı çalışır.
 
 **Bitti:** oyuncular klan kurar, davetle büyütür, diplomasi kurar; harita, rapor ve sıralama klanı doğru gösterir; aynı klana saldırı engellenir.
 

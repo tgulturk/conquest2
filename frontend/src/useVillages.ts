@@ -39,6 +39,7 @@ export function useVillages() {
       .build()
     hub.on('villageChanged', () => void reload())
     hub.on('messageReceived', () => void reload())
+    hub.on('clanChanged', () => void reload())
     hub.onreconnected(() => void reload())
     const started = hub.start().catch(() => {})
 

@@ -190,6 +190,14 @@ function VillageTip({ village, x, y }: { village: MapVillage; x: number; y: numb
             ? tr.bandit
             : `${village.owner} (${village.ownerPoints} ${tr.points} | ${village.ownerVillages} ${tr.villagesShort})`}
         </dd>
+        {village.clanTag && (
+          <>
+            <dt>{tr.clan}</dt>
+            <dd>
+              {village.clanName} [{village.clanTag}]
+            </dd>
+          </>
+        )}
       </dl>
     </aside>
   )
@@ -208,7 +216,8 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
   const target = { x: Number(village.x), y: Number(village.y) }
   const distance = Math.hypot(target.x - Number(current.x), target.y - Number(current.y))
   const tabs: [Tab, string][] = []
-  if (!village.own) tabs.push(['attack', tr.attack])
+  // Clan mates cannot be attacked.
+  if (!village.own && village.relation !== 'Clan') tabs.push(['attack', tr.attack])
   if (village.id !== current.id) tabs.push(['support', tr.support])
   if (village.id !== current.id) tabs.push(['trade', tr.sendResources])
   const [tab, setTab] = useState<Tab | undefined>(tabs[0]?.[0])
@@ -216,6 +225,7 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
   const facts: [string, string][] = [
     [tr.villageName, village.name],
     [tr.owner, village.owner ?? tr.bandit],
+    ...(village.clanTag ? [[tr.clan, `${village.clanName} [${village.clanTag}]`] as [string, string]] : []),
     [tr.points, String(village.points)],
     [tr.coordinates, `(${target.x} | ${target.y})`],
     [tr.distance, distance.toFixed(1)],

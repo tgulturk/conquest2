@@ -95,6 +95,53 @@ Sadakat saatte 1 artar.
 
 **Bitti:** atölye inşa edilir, kuşatma birimleri yetişir ve savaşta etkili olur.
 
+## Aşama 9: Destek askeri
+
+Oyuncu askerini başka bir köye savunma için gönderir; asker orada kalır, köy saldırıya uğrarsa birlikte savunur. Bugün ordu hareketi yalnızca saldırıdır (`ArmyMovement`), köyde sahibi dışında asker tutan bir yapı yoktur.
+
+Kararlar (onaylandı):
+
+- [x] **Kime gönderilir?** Oyuncu istediği her köye destek gönderebilir: kendi köyü, başka oyuncunun köyü ve haydut köyü dahil. Kendi köyüne gönderdiği ile başkasınınki arasında fark yok; klan gelince de kural değişmez.
+- [x] **Köy düşerse destek askeri ne olur?** Ev sahibi köy ele geçirilince yabancı destek askerleri kendi köylerine döner; kendi sahibinin askeri (kural C8) yok olur.
+- [x] **Hangi birimler gidebilir?** Hepsi, Misyoner hariç (fetih için saldırı gerekir). Sur ve bina indiren birimler gidebilir ama savunmada etkisizdir.
+
+Başkasının köyüne destek göndermenin getirdiği kurallar:
+
+- Destek askeri bir köyde dururken köyün sahibi onu geri gönderebilir; gönderen de istediği an geri çeker.
+- Oyuncu, kendi desteğinin durduğu köye saldıramaz (saldırı `OwnSupport` hatasıyla reddedilir); önce askerini çekmesi gerekir. Başka oyuncunun desteği o köyde durabilir ve savunur.
+- Haydut köyünde duran destek, o köye saldıran herkese karşı savunur. Haydut köyü fethedilirse destek askerleri evine döner.
+- Ev sahibi destek askerini görür (Toplanma Yeri), destekçi de ev sahibini bilir; ev sahibine "destek geldi" bildirimi gider. Casus raporu, köyde duran yabancı destek askerlerini de gösterir.
+- Gönderen, destek yoldayken hedef köy el değiştirirse askerler varışta çatışmaz, `TurnBack` gibi evine döner.
+
+Veri ve kurallar:
+
+- [ ] `ArmyMovement`'a destek bayrağı (`Support`) eklenir. Varışta saldırı çözülmez; asker hedef köyde `Stationed` kaydına (ev köy, ev sahibi köy, birlik dizisi) eklenir. Aynı ev köyden gelen destek tek satırda birleşir. Migration: yeni tablo ve sütun.
+- [ ] Yürüme süresi saldırıyla aynı (en yavaş birim), yağma yok. Gönderirken askerler ev köyden düşer, geri çekilince `Welcome` ile döner.
+- [ ] Savunma (`Raid.Resolve`): savunan birimler = köydeki birimler + köydeki bütün destek birimleri. Kayıplar her gruba payı oranında dağıtılır; duvar ve şans tüm gruba aynı uygulanır.
+- [ ] Geri çekme: destek gönderen kendi askerini istediği an geri çeker, ev sahibi de yabancı askeri geri yollayabilir. İkisi de dönüş hareketi başlatır (varış süresi gidiş kadar). Yoldaki destek, saldırı gibi 10 dakika içinde geri çevrilebilir.
+- [ ] Casus raporu: "dışarıdaki birlikler" bölümü ev köyün hem yoldaki hem başka köyde duran askerlerini kapsar.
+- [ ] Rapor: savunma raporunda her destekçi kendi askerini ve kaybını görür; ev sahibi toplamı görür. Destek varışı ve geri dönüşü için kısa bildirim.
+- [ ] API: `POST /villages/{id}/support`, köy özetine gelen/giden destek ve duran birlikler, `POST .../stationed/{id}/recall` (gönderen) ve `.../send-back` (ev sahibi).
+
+Arayüz:
+
+- [ ] Harita popup'ına üçüncü sekme "Destek" (birim satırları ve Maks. düğmeleri saldırı formuyla ortak, mancınık hedefi yok).
+- [ ] Toplanma Yeri ekranında "Köydeki yabancı birlikler" ve "Dışarıdaki birliklerim" listeleri, her satırda geri çek / geri gönder düğmesi.
+- [ ] Köy özetinde destek hareketleri (yolda, duran).
+
+Testler:
+
+- [ ] Destek varır ve kaydı oluşur; ikinci destek aynı satırda birleşir.
+- [ ] Saldırıda destek askeri savunur, kayıplar orantılı dağılır, raporlar iki tarafa doğru yazılır.
+- [ ] Geri çekme ve ev sahibinin geri göndermesi; yoldaki desteğin geri çevrilmesi.
+- [ ] Ev sahibi köy fethedilince destek askerleri döner; ev köy fethedilince kayıtlar silinir.
+- [ ] Başkasının köyüne ve haydut köyüne destek gider ve durur; kendi köyüne de gider. Misyonerli ordu reddedilir.
+- [ ] Kendi desteğinin durduğu köye saldırı reddedilir; başkasının desteği olan köyde savunur.
+- [ ] Haydut köyünde duran destek saldırıda savunur; köy fethedilince destek evine döner.
+- [ ] Destek yoldayken hedef el değiştirirse askerler çatışmadan döner.
+
+**Bitti:** oyuncu askerini kendi köyüne yollar, saldırıda orada savunur, istediği an geri çeker; raporlar ve harita doğru gösterir.
+
 ## Sonrası
 
-Klan / ittifak ve görevler.
+Klan / ittifak (destek bu aşamada yalnızca kendi köylerine gider; klan gelince müttefike genişler) ve görevler.

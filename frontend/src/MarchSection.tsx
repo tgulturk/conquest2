@@ -10,6 +10,7 @@ interface Props {
 }
 
 const kinds: Record<string, string> = { Outgoing: tr.outgoing, Returning: tr.returning, Incoming: tr.incoming }
+const supportKinds: Record<string, string> = { ...kinds, Outgoing: tr.outgoingSupport, Incoming: tr.incomingSupport }
 
 export default function MarchSection({ village, elapsed, reload }: Props) {
   const { error, busy, run } = useAction(reload)
@@ -28,7 +29,7 @@ export default function MarchSection({ village, elapsed, reload }: Props) {
           {village.movements.map((march) => (
             <li key={march.id}>
               <span>
-                {kinds[march.kind]} · {march.villageName} ({march.x}|{march.y})
+                {(march.support ? supportKinds : kinds)[march.kind]} · {march.villageName} ({march.x}|{march.y})
                 <br />
                 <time>{duration(Math.max(0, Number(march.secondsLeft) - elapsed))}</time>
                 {march.units && <small> · {army(march.units)}</small>}

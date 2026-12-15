@@ -22,6 +22,12 @@ const movementKinds: Record<string, string> = {
   Incoming: tr.incoming,
 }
 
+const supportKinds: Record<string, string> = {
+  ...movementKinds,
+  Outgoing: tr.outgoingSupport,
+  Incoming: tr.incomingSupport,
+}
+
 const unitIds = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 /** A panel that slides out of the screen's edge; its brass tab on the inner side opens and closes it. */
@@ -110,9 +116,9 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
             <h4 className="drawer-sub">{tr.movements}</h4>
             <ul className="drawer-list">
               {village.movements.map((march) => (
-                <li key={march.id} className={`drawer-row march${march.kind === 'Incoming' ? ' alarm' : ''}`}>
+                <li key={march.id} className={`drawer-row march${march.kind === 'Incoming' && !march.support ? ' alarm' : ''}`}>
                   <button type="button" className="drawer-name" onClick={() => onSelect(6)}>
-                    {movementKinds[march.kind]}
+                    {(march.support ? supportKinds : movementKinds)[march.kind]}
                     <small>{march.villageName}</small>
                   </button>
                   <span className="drawer-time">{duration(Math.max(0, Number(march.secondsLeft) - elapsed))}</span>

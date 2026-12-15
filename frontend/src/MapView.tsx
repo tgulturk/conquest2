@@ -202,13 +202,14 @@ interface SelectedProps {
   onClose: () => void
 }
 
-type Tab = 'attack' | 'trade'
+type Tab = 'attack' | 'support' | 'trade'
 
 function Selected({ village, current, reload, onClose }: SelectedProps) {
   const target = { x: Number(village.x), y: Number(village.y) }
   const distance = Math.hypot(target.x - Number(current.x), target.y - Number(current.y))
   const tabs: [Tab, string][] = []
   if (!village.own) tabs.push(['attack', tr.attack])
+  if (village.id !== current.id) tabs.push(['support', tr.support])
   if (village.id !== current.id) tabs.push(['trade', tr.sendResources])
   const [tab, setTab] = useState<Tab | undefined>(tabs[0]?.[0])
 
@@ -243,6 +244,12 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
       {tab === 'attack' &&
         (current.units.some((unit) => Number(unit.home) > 0) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} />
+        ) : (
+          <p>{tr.noUnitsHome}</p>
+        ))}
+      {tab === 'support' &&
+        (current.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== 7) ? (
+          <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} stand />
         ) : (
           <p>{tr.noUnitsHome}</p>
         ))}

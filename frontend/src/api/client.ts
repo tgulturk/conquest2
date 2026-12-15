@@ -83,6 +83,14 @@ export const attack = (villageId: string, request: Schemas['AttackRequest']) =>
   post(`/api/villages/${villageId}/attacks`, request)
 export const recall = (villageId: string, movementId: number) =>
   send('DELETE', `/api/villages/${villageId}/attacks/${movementId}`)
+export const support = (villageId: string, request: Schemas['SupportRequest']) =>
+  post(`/api/villages/${villageId}/supports`, request)
+/** The home village calls its troops back from where they stand. */
+export const callBack = (villageId: string, stationedId: number) =>
+  send('DELETE', `/api/villages/${villageId}/stationed/${stationedId}`)
+/** The host village sends another village's troops away. */
+export const sendAway = (villageId: string, stationedId: number) =>
+  post(`/api/villages/${villageId}/guests/${stationedId}/dismissals`)
 export const getMap = async () => read<MapState>(await fetch('/api/map'))
 export const getTradeReports = async () => read<TradeReport[]>(await fetch('/api/trade-reports'))
 export const sendResources = (villageId: string, request: Schemas['TradeRequest']) =>

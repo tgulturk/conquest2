@@ -125,9 +125,9 @@ Veri ve kurallar:
 
 Arayüz:
 
-- [ ] Harita popup'ına üçüncü sekme "Destek" (birim satırları ve Maks. düğmeleri saldırı formuyla ortak, mancınık hedefi yok).
-- [ ] Toplanma Yeri ekranında "Köydeki yabancı birlikler" ve "Dışarıdaki birliklerim" listeleri, her satırda geri çek / geri gönder düğmesi.
-- [ ] Köy özetinde destek hareketleri (yolda, duran).
+- [x] Harita popup'ına üçüncü sekme "Destek" (birim satırları ve Maks. düğmeleri saldırı formuyla ortak, mancınık hedefi yok).
+- [x] Toplanma Yeri ekranında "Köydeki yabancı birlikler" ve "Dışarıdaki birliklerim" listeleri, her satırda geri çek / geri gönder düğmesi.
+- [x] Köy özetinde destek hareketleri (yolda, duran).
 
 Testler:
 

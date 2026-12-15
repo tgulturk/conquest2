@@ -8,6 +8,7 @@ import { buildingIcons } from './icons'
 import { tr } from './i18n/tr'
 import MarchSection from './MarchSection'
 import MarketSection from './MarketSection'
+import StationedSection from './StationedSection'
 import { Garrison, Research, Training } from './Units'
 import { useAction } from './useAction'
 
@@ -124,9 +125,17 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
           <>
             <Garrison village={village} />
             <MarchSection {...units} />
+            <StationedSection village={village} reload={reload} />
             <h3>{tr.attack}</h3>
             {village.units.some((unit) => Number(unit.home) > 0) ? (
               <AttackForm village={village} reload={reload} />
+            ) : (
+              <p>{tr.noUnitsHome}</p>
+            )}
+            <h3>{tr.sendSupport}</h3>
+            <p>{tr.supportHint}</p>
+            {village.units.some((unit) => Number(unit.home) > 0) ? (
+              <AttackForm village={village} reload={reload} stand />
             ) : (
               <p>{tr.noUnitsHome}</p>
             )}

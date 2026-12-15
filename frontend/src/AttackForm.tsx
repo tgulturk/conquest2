@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { attack, type Village } from './api/client'
+import { attack, support, type Village } from './api/client'
 import { duration } from './format'
 import { tr } from './i18n/tr'
 import TargetFields, { type Target } from './TargetFields'
@@ -11,6 +11,8 @@ interface Props {
   target?: Target
   reload: () => Promise<void>
   submitLabel?: string
+  /** Troops go to stand in the village and defend it, not to fight it: no catapult aim and no missionary. */
+  stand?: boolean
 }
 
 /** What catapults may aim at: everything but the main building, the workshop and the hidden store. */
@@ -19,8 +21,9 @@ const shootable = Object.keys(tr.buildingNames)
   .filter((id) => ![1, 14, 15].includes(id))
 
 const catapult = 9
+const missionary = 7
 
-export default function AttackForm({ village, target, reload, submitLabel = tr.send }: Props) {
+export default function AttackForm({ village, target, reload, submitLabel = tr.send, stand = false }: Props) {
   const { error, busy, run } = useAction(reload)
   const [x, setX] = useState('')
   const [y, setY] = useState('')
@@ -29,7 +32,7 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
   const [sent, setSent] = useState(false)
 
   const to = target ?? { x: Number(x), y: Number(y) }
-  const available = village.units.filter((unit) => Number(unit.home) > 0)
+  const available = village.units.filter((unit) => Number(unit.home) > 0 && !(stand && Number(unit.id) === missionary))
   const chosen = village.units.map((unit) => Number(counts[Number(unit.id)] ?? 0))
   // The army walks with its slowest unit. For display only; the server computes the real time.
   const slowest = Math.max(0, ...village.units.map((unit, i) => (chosen[i] > 0 ? Number(unit.secondsPerField) : 0)))
@@ -41,12 +44,16 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
         event.preventDefault()
         setSent(false)
         void run(async () => {
-          await attack(village.id, {
-            x: to.x,
-            y: to.y,
-            units: chosen,
-            targetBuildingId: chosen[catapult - 1] > 0 ? Number(aim) : undefined,
-          })
+          if (stand) {
+            await support(village.id, { x: to.x, y: to.y, units: chosen })
+          } else {
+            await attack(village.id, {
+              x: to.x,
+              y: to.y,
+              units: chosen,
+              targetBuildingId: chosen[catapult - 1] > 0 ? Number(aim) : undefined,
+            })
+          }
           setCounts({})
           setSent(true)
         })
@@ -82,7 +89,7 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
             </div>
           )
         })}
-        {chosen[catapult - 1] > 0 && (
+        {!stand && chosen[catapult - 1] > 0 && (
           <label>
             {tr.catapultTarget}
             <select value={aim} onChange={(event) => setAim(event.target.value)}>

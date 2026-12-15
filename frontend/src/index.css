@@ -1072,7 +1072,9 @@
     overscroll-behavior: none;
   }
 
+  /* A screen wider than the picture crops a little at the top and bottom instead of scrolling; a drag still moves it. */
   .immersive .scene {
+    overflow-y: hidden;
     overscroll-behavior: contain;
   }
 

@@ -86,6 +86,31 @@ solid = {
 }
 
 
+def wall_ring(stage):
+    """Where the wall of this stage is, as a mask the size of the picture, before it is softened."""
+    wr, wg, wb = ImageChops.difference(bases[stage].filter(blur), base.filter(blur)).split()
+    ring = ImageChops.lighter(ImageChops.lighter(wr, wg), wb).point(lambda v: 255 if v > 22 else 0)
+    ring = ring.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
+    # the ground beside the storehouse differs from the bare village too (grey, not wall): keep it out of the ring
+    from PIL import ImageDraw
+    patch = Image.new('L', ring.size, 0)
+    ImageDraw.Draw(patch).polygon([(x * S, y * S) for x, y in [(1440, 1090), (1560, 1050), (1668, 1062), (1668, 1125), (1560, 1135), (1480, 1130)]], fill=255)
+    # ...but wall passes through that spot as well: there only a strong difference counts, which grey ground does not give
+    strong = ImageChops.lighter(ImageChops.lighter(wr, wg), wb).point(lambda v: 255 if v > 60 else 0)
+    strong = strong.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
+    ring = ImageChops.subtract(ring, patch.filter(ImageFilter.MaxFilter(9)))
+    if stage != 3:
+        ring = ImageChops.lighter(ring, ImageChops.multiply(strong, patch))
+    if stage == 3:
+        # the top of the stone wall there is as bright as the ground, so the difference misses it: drawn by hand (preview units)
+        edge = [(1489, 1154), (1566, 1136), (1633, 1109), (1673, 1074), (1727, 1053), (1767, 1029), (1790, 1022)]
+        top = [(x, y - 8) for x, y in edge]
+        wall_here = Image.new('L', ring.size, 0)
+        ImageDraw.Draw(wall_here).polygon([(x * S, y * S) for x, y in top + [(1790, 1181), (1489, 1181)]], fill=255)
+        ring = ImageChops.lighter(ring, wall_here)
+    return ring
+
+
 layers = {}
 shadows = {'smithy': ['575,795 640,758 705,745 705,900 690,955 640,965 590,905 570,850']}
 k_scene = 1920 / 2688  # scene layers are stored at 1920 wide
@@ -148,14 +173,7 @@ results = {n: cut(n, region_of(n, p)) for n, p in shapes.items()}
 # the wall of each stage as one piece: the ring that lights up when the pointer is on it
 wall_layers = []
 for stage in (1, 2, 3):
-    wr, wg, wb = ImageChops.difference(bases[stage].filter(blur), base.filter(blur)).split()
-    ring = ImageChops.lighter(ImageChops.lighter(wr, wg), wb).point(lambda v: 255 if v > 22 else 0)
-    ring = ring.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
-    # the ground beside the storehouse differs from the bare village too (grey, not wall): keep it out of the ring
-    from PIL import ImageDraw
-    patch = Image.new('L', ring.size, 0)
-    ImageDraw.Draw(patch).polygon([(x * S, y * S) for x, y in [(1440, 1090), (1560, 1050), (1648, 1062), (1648, 1125), (1560, 1135), (1480, 1130)]], fill=255)
-    ring = ImageChops.subtract(ring, patch.filter(ImageFilter.MaxFilter(9)))
+    ring = wall_ring(stage)
     ring = ring.filter(ImageFilter.GaussianBlur(1))
     tight = ring.getbbox()
     piece = bases[stage].convert('RGBA')
@@ -204,7 +222,8 @@ def place(name, source, x, y, width):
     square.paste(piece, ((side - piece.width) // 2, (side - piece.height) // 2))
     square.resize((512, 512), Image.LANCZOS).save(assets / 'buildings' / f'{name}.png', optimize=True)
     height = round(width * piece.height / piece.width)
-    piece.resize((round(width * S * k_scene), round(height * S * k_scene)), Image.LANCZOS).save(assets / 'scene' / f'{name}.png', optimize=True)
+    on_scene = piece.resize((round(width * S), round(height * S)), Image.LANCZOS)
+    on_scene.resize((round(width * S * k_scene), round(height * S * k_scene)), Image.LANCZOS).save(assets / 'scene' / f'{name}.png', optimize=True)
     layers[name] = (x * S / W, y * S / H, width * S / W, height * S / H)
     return (x, y, x + width, y + height)
 

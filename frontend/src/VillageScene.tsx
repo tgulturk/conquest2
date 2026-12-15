@@ -32,6 +32,15 @@ const frontFrom = 66
 /** Buildings that stand behind the wall, whatever their depth says: the woodcutter's logs and the clay pit's edge lie against it. */
 const behindWall = new Set([2, 3])
 
+/** The storehouse's whole corner (left, top, right, bottom in percent of the picture): the wall is in front of it, however high the ground it stands on reaches. */
+const overStorehouse: [number, number, number, number] = [50, 60.5, 70, 80]
+
+/** Clip a picture at [left, top, right, bottom] of the village, as a CSS inset on its own box. */
+const insetOf = ([x, y, w, h]: Box, [left, top, right, bottom]: [number, number, number, number]) => {
+  const pct = (v: number) => `${Math.max(0, v)}%`
+  return `inset(${pct(((top - y) / h) * 100)} ${pct(100 - ((right - x) / w) * 100)} ${pct(100 - ((bottom - y) / h) * 100)} ${pct(((left - x) / w) * 100)})`
+}
+
 const boxStyle = ([left, top, width, height]: Box) => ({
   left: `${left}%`,
   top: `${top}%`,
@@ -177,13 +186,21 @@ export default function VillageScene({ village, villages, elapsed, reload, onSel
         onMouseLeave={() => setOnWall(false)}
         onClick={(event) => touchesWall(event) && onSelect(11)}
       >
-        <Asset picture={villageBackgrounds[stage]} className="backdrop" />
+        <Asset picture={villageBackgrounds[0]} className="backdrop" />
         {ring && <img className="wall-layer" src={ring.src} style={boxStyle(ring.box)} alt="" />}
         {ring && (
           <img
             className="wall-layer front"
             src={ring.src}
             style={{ ...boxStyle(ring.box), clipPath: `inset(${((frontFrom - ring.box[1]) / ring.box[3]) * 100}% 0 0 0)` }}
+            alt=""
+          />
+        )}
+        {ring && (
+          <img
+            className="wall-layer front"
+            src={ring.src}
+            style={{ ...boxStyle(ring.box), clipPath: insetOf(ring.box, overStorehouse) }}
             alt=""
           />
         )}

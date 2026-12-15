@@ -297,8 +297,17 @@
     pointer-events: auto;
   }
 
+  /* As wide as the picker and the cog together, so the resource bar sits in the middle of the screen;
+     when space runs out it gives way first, and the resource bar slides off the middle. */
+  .top-bar::before {
+    content: '';
+    flex: 0 1 28.2em;
+    min-width: 0;
+    pointer-events: none;
+  }
+
   .hud {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     margin-inline: auto;
     min-width: 0;
     display: flex;
@@ -685,6 +694,7 @@
   }
 
   .immersive .scene-frame {
+    container-type: size;
     position: fixed;
     inset: 0;
     z-index: 10;
@@ -703,7 +713,7 @@
   }
 
   .immersive .stage {
-    width: max(100%, 100dvh * 16 / 9);
+    width: max(100cqw, 100cqh * 16 / 9);
     height: auto;
     aspect-ratio: 16 / 9;
   }
@@ -1035,6 +1045,18 @@
       0 8px 24px #0006;
   }
 
+  /* The village is the whole screen: the page itself does not scroll or bounce on a phone. */
+  html:has(.shell.immersive),
+  body:has(.shell.immersive) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .immersive .scene {
+    overscroll-behavior: contain;
+  }
+
   .immersive .scene {
     cursor: grab;
     user-select: none;
@@ -1203,6 +1225,10 @@
   @container (max-width: 60rem) {
     .top-bar {
       flex-wrap: wrap;
+    }
+
+    .top-bar::before {
+      display: none;
     }
 
     .picker {

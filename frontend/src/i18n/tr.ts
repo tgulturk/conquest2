@@ -47,6 +47,7 @@ export const tr = {
   construct: 'İnşa Et',
   garrison: 'Garnizon',
   depot: 'Depo',
+  capacityShort: 'Kapasite',
   troops: 'Birlikler',
   inTraining: 'yetişiyor',
   clan: 'Klan',

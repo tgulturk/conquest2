@@ -77,7 +77,7 @@ export default function VillageView({ village, others, elapsed, reload }: Props)
   return (
     <section className="grid items-start gap-2 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <div>
-        <VillageScene buildings={village.buildings} onSelect={show} />
+        <VillageScene village={village} onSelect={show} />
         <p className="text-xs text-muted">
           {tr.points}: {village.points} · {tr.loyalty}: {village.loyalty}
         </p>

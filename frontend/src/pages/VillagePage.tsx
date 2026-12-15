@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getNotices } from '../api/client'
 import Asset from '../Asset'
@@ -35,8 +35,21 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
   const [logoutError, setLogoutError] = useState('')
   const message = logoutError || error
   const page = useLocation().pathname
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const settingsOpen = page === '/' && params.get('ayarlar') === '1'
+  const closeSettings = () =>
+    setParams((old) => {
+      old.delete('ayarlar')
+      return old
+    })
   const navigate = useNavigate()
+  useEffect(() => {
+    if (!settingsOpen) return
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && closeSettings()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   const notices = useData(getNotices, 'notices', loadedAt).data
   const village = villages?.find((v) => v.id === params.get('koy')) ?? villages?.[0]
   const badge = (count: number | string | undefined) => Number(count) > 0 && <b> ({count})</b>
@@ -98,6 +111,16 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           {page === '/mesajlar' && <Messages loadedAt={loadedAt} reload={reload} />}
           {page === '/siralama' && <Rankings loadedAt={loadedAt} />}
           {page === '/ayarlar' && <Settings loadedAt={loadedAt} reload={reload} />}
+        </div>
+      )}
+      {villages && settingsOpen && (
+        <div className="modal-back" onClick={closeSettings}>
+          <div className="modal" role="dialog" aria-modal="true" aria-label={tr.settings} onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="modal-close" aria-label={tr.close} onClick={closeSettings}>
+              ×
+            </button>
+            <Settings loadedAt={loadedAt} reload={reload} />
+          </div>
         </div>
       )}
       {village && page === '/' && (

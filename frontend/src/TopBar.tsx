@@ -65,7 +65,7 @@ export default function TopBar({ village, villages, elapsed, notices, onSelect, 
       <h1 className="text-gold">{tr.title}</h1>
 
       {village && (
-        <ul className="order-last flex w-full gap-3 lg:order-none lg:w-auto">
+        <ul className="topbar-stock order-last flex w-full gap-3 lg:order-none lg:w-auto">
           {resources.map(([key, label]) => (
             <Stock
               key={key}

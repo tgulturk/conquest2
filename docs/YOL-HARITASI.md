@@ -195,4 +195,4 @@ Testler:
 
 ## Sonrası
 
-Görevler, klan başvuru sistemi, özel mesajlaşma yerine geçmeyen klan dışı sohbet, klan içi köy görünürlüğü ve ortak sefer planı.
+Görevler, klan başvuru sistemi, genel sohbet, klan içi köy görünürlüğü ve ortak sefer planı.

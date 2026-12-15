@@ -99,10 +99,10 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
 
   useEffect(() => {
     // With a popup open, Escape closes the popup, not the map.
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !tile && onBack()
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !selected && onBack()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onBack, tile])
+  }, [onBack, selected])
 
   return (
     <section className="map-screen" aria-label={tr.map}>
@@ -112,7 +112,7 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
           {error}
         </p>
       )}
-      {tip && !tile && <VillageTip {...tip} />}
+      {tip && !selected && <VillageTip {...tip} />}
       {selected && current ? (
         <Selected
           key={`${current.id}:${selected.id}`}
@@ -121,9 +121,7 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
           reload={reload}
           onClose={() => setTile(null)}
         />
-      ) : (
-        tile && <EmptyTile tile={tile} onClose={() => setTile(null)} />
-      )}
+      ) : null}
       <div className="map-tools">
         {villages.length > 1 && (
           <label className="map-pick">
@@ -194,14 +192,6 @@ function VillageTip({ village, x, y }: { village: MapVillage; x: number; y: numb
         </dd>
       </dl>
     </aside>
-  )
-}
-
-function EmptyTile({ tile, onClose }: { tile: { x: number; y: number }; onClose: () => void }) {
-  return (
-    <Popup title={`${tr.emptySite} (${tile.x}|${tile.y})`} onClose={onClose}>
-      {null}
-    </Popup>
   )
 }
 

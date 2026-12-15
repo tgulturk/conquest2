@@ -117,7 +117,6 @@ export const tr = {
   ownVillages: 'Köylerim',
   noUnitsHome: 'Köyde asker yok.',
   bandit: 'Haydut köyü',
-  emptySite: 'Boş köy yeri',
   owner: 'Sahibi',
   distance: 'Uzaklık',
   zoomIn: 'Yakınlaştır',

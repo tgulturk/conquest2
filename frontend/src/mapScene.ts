@@ -263,7 +263,7 @@ export async function createMapScene(
     const slot = slotNear((point.x - world.x) / world.scale.x, (point.y - world.y) / world.scale.x, cell * TAP_REACH)
     const found = slot && villages.find(({ village }) => Number(village.x) === slot.x && Number(village.y) === slot.y)
     const id = found ? found.village.id : null
-    host.style.cursor = slot ? 'pointer' : ''
+    host.style.cursor = found ? 'pointer' : ''
     if (id !== hovered) {
       hovered = id
       highlight()
@@ -316,7 +316,9 @@ export async function createMapScene(
     const px = (point.x - world.x) / world.scale.x
     const py = (point.y - world.y) / world.scale.x
     const slot = slotNear(px, py, cell * TAP_REACH)
-    onTap(slot ? { x: slot.x, y: slot.y } : null)
+    // An empty clearing is not worth a window.
+    const taken = slot && villages.some(({ village }) => Number(village.x) === slot.x && Number(village.y) === slot.y)
+    onTap(slot && taken ? { x: slot.x, y: slot.y } : null)
   }
 
   const wheel = (event: WheelEvent) => {

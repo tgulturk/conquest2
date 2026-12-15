@@ -34,6 +34,7 @@ export const tr = {
   iron: 'Demir',
   buildings: 'Binalar',
   level: 'Seviye',
+  levelShort: 'Seviye',
 
   perHour: '/sa',
   construction: 'İnşaat sırası',

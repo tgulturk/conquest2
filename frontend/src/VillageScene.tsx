@@ -171,7 +171,9 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
             </button>
             <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${Math.min(top + height, 95)}%` }}>
               {tr.buildingNames[id]}
-              <b>{level}</b>
+              <small>
+                {tr.levelShort} {level}
+              </small>
             </span>
             </Fragment>
           )

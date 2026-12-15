@@ -1022,23 +1022,22 @@
     translate: -50% 0;
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.1rem 0.15rem 0.1rem 0.6rem;
-    font-size: 0.75rem;
+    gap: 0.7em;
+    padding: 0.25em 0.7em;
+    font-size: clamp(0.5rem, 1.28cqw, 0.8rem);
     white-space: nowrap;
-    background: var(--color-bg);
-    border: 1px solid var(--color-line-strong);
-    border-radius: 1rem;
+    color: #f3ead2;
+    background: rgb(34 22 13 / 0.92);
+    border: 1px solid #c8a05a;
+    border-radius: 0.4em;
     opacity: 0;
     pointer-events: none;
+    transition: opacity 0.15s ease;
   }
 
-  .tag b {
-    min-width: 1.2rem;
-    text-align: center;
-    color: var(--color-bg);
-    background: var(--color-gold);
-    border-radius: 1rem;
+  .tag small {
+    font-size: 1em;
+    color: #d8caa5;
   }
 
   /* The name sits beside its building, above every picture, so nothing in front can hide it. */

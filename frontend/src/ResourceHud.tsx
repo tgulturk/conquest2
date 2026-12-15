@@ -61,7 +61,7 @@ function Cell({ kind, label, value, perHour, capacity }: { kind: Key; label: str
     <li className="hud-cell" title={`${label}: ${number(value)} / ${number(capacity)}`}>
       <img className="hud-icon" src={icon(kind)} alt="" />
       <span className="hud-text">
-        <b className={`hud-value ${fill(share)}`}>{number(value)}</b>
+        <b className={`hud-value res ${fill(share)}`}>{number(value)}</b>
         <span className="hud-note">
           +{number(Math.round(perHour))}
           {tr.perHour}
@@ -86,7 +86,7 @@ export default function ResourceHud({ village }: Props) {
       <li className="hud-cell" title={tr.depot}>
         <img className="hud-icon" src={icon('storage')} alt="" />
         <span className="hud-text">
-          <b className="hud-value">{number(capacity)}</b>
+          <b className="hud-value res">{number(capacity)}</b>
           <span className="hud-note hud-plain">{tr.capacityShort}</span>
         </span>
       </li>

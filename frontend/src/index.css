@@ -286,9 +286,11 @@
     z-index: 200;
     translate: -50% 0;
     display: flex;
-    align-items: stretch;
+    align-items: center;
+    box-sizing: border-box;
+    height: 4.6em;
     max-width: calc(100% - 4.4rem);
-    padding: 0.4em 0.2em 0.35em;
+    padding: 0 0.2em;
     font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
     line-height: 1.15;
     font-variant-numeric: tabular-nums;
@@ -360,6 +362,10 @@
     font-size: 1em;
     font-weight: 700;
     color: #f3ead2;
+  }
+
+  .hud-value.res {
+    font-size: 1.2em;
   }
 
   .hud-note {
@@ -649,6 +655,196 @@
 
   .drawer.right.shut .drawer-tab i {
     rotate: 45deg;
+  }
+
+  /* The village alone, over the whole screen: the bar and the dock give way to the pictures and drawers on it. */
+  main.shell.immersive {
+    max-width: none;
+    padding: 0;
+  }
+
+  .immersive > header,
+  .immersive > .menu {
+    display: none;
+  }
+
+  .immersive .scene-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    border-radius: 0;
+  }
+
+  .immersive .scene {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    overflow: auto;
+    scrollbar-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .immersive .stage {
+    width: max(100%, 100dvh * 16 / 9);
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Which village this is: name, coordinates, points and loyalty, between the resource bar and the cog. */
+  .picker {
+    position: absolute;
+    top: 0.4rem;
+    right: 3.4rem;
+    z-index: 200;
+    font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
+  }
+
+  .picker-head {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    gap: 0.3em;
+    width: 23em;
+    height: 4.6em;
+    min-height: 0;
+    padding: 0 1em;
+    text-align: left;
+    color: #f3ead2;
+    background:
+      linear-gradient(180deg, rgb(255 236 200 / 0.16), rgb(255 236 200 / 0) 45%),
+      linear-gradient(135deg, rgb(92 62 36 / 0.5), rgb(44 29 17 / 0.42));
+    backdrop-filter: blur(14px) saturate(1.5);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    border: 1px solid rgb(214 170 105 / 0.55);
+    border-radius: 0.6em;
+    box-shadow:
+      inset 0 1px 0 rgb(255 240 210 / 0.45),
+      inset 0 -1px 0 rgb(0 0 0 / 0.25),
+      0 0.4em 1.2em rgb(0 0 0 / 0.35);
+  }
+
+  .picker-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8em;
+    min-width: 0;
+    font-family: var(--font-title);
+    font-size: 1.25em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .picker-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .picker-name i {
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    margin-bottom: 0.25em;
+    border: solid #e6c98a;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+
+  .picker-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.2em;
+    white-space: nowrap;
+    color: #d8caa5;
+  }
+
+  .picker-meta b {
+    color: #f3ead2;
+  }
+
+  .picker-list {
+    position: absolute;
+    top: calc(100% + 0.4em);
+    right: 0;
+    min-width: 100%;
+    max-width: 28em;
+    margin: 0;
+    padding: 0.3em;
+    list-style: none;
+    background: rgb(34 22 13 / 0.94);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgb(214 170 105 / 0.55);
+    border-radius: 0.6em;
+    box-shadow: 0 0.6em 1.4em rgb(0 0 0 / 0.5);
+  }
+
+  .picker-list button {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.2em;
+    width: 100%;
+    min-height: 0;
+    padding: 0.4em 0.6em;
+    font-size: 1.1em;
+    white-space: nowrap;
+    color: #f3ead2;
+    background: none;
+    border: 0;
+    border-radius: 0.4em;
+  }
+
+  .picker-list button:hover,
+  .picker-list [aria-selected='true'] button {
+    background: rgb(214 170 105 / 0.2);
+  }
+
+  .picker-list small {
+    color: #d8caa5;
+  }
+
+  .drawer-sub {
+    margin: 0.7em 0 0;
+    padding-top: 0.4em;
+    font-size: 1em;
+    text-align: center;
+    color: #d8caa5;
+    border-top: 1px solid rgb(214 170 105 / 0.35);
+  }
+
+  .drawer-row.march {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.3em 0.5em;
+  }
+
+  .drawer-row.alarm .drawer-name,
+  .drawer-row.alarm .drawer-time {
+    color: #f87171;
+  }
+
+  .modal-menu {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1.4rem 0 0.8rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .modal-menu nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .modal-menu nav a,
+  .modal-menu nav button {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+    color: var(--color-ink);
+    text-decoration: none;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4rem;
   }
 
   /* A popup over the page: the settings. */

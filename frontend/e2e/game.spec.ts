@@ -40,7 +40,7 @@ async function signUp(page: Page, userName: string) {
   await page.getByLabel(tr.userNameOrEmail).fill(userName)
   await page.getByLabel(tr.password).fill(password)
   await page.getByRole('button', { name: tr.login }).click()
-  await expect(page.getByRole('button', { name: tr.logout })).toBeVisible()
+  await expect(page.getByRole('button', { name: tr.settings })).toBeVisible()
 }
 
 /** Opens a building from the picture of the village. */

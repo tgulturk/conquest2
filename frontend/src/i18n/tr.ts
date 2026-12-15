@@ -50,6 +50,7 @@ export const tr = {
   capacityShort: 'Kapasite',
   troops: 'Birlikler',
   inTraining: 'yetişiyor',
+  trainingTitle: 'Eğitimdeki birlikler',
   clan: 'Klan',
   soon: 'Yakında',
   backToVillage: 'Köye dön',

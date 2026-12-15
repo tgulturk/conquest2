@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { cancelConstruction, type Village } from './api/client'
 import Asset from './Asset'
 import { buildingPictures } from './assets'
-import { duration } from './format'
+import { duration, unitBuilding } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 
@@ -15,6 +15,12 @@ interface Props {
 
 /** Cut from docs/art/yanpaneller.jpeg by scripts/cut-panel-icons.py; the other buildings keep their own pictures. */
 const panelBuildings = new Set([1, 5, 8, 10, 12, 14])
+
+const movementKinds: Record<string, string> = {
+  Outgoing: tr.outgoing,
+  Returning: tr.returning,
+  Incoming: tr.incoming,
+}
 
 const unitIds = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
@@ -89,6 +95,22 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
             })}
           </ul>
         )}
+        {village.movements.length > 0 && (
+          <>
+            <h4 className="drawer-sub">{tr.movements}</h4>
+            <ul className="drawer-list">
+              {village.movements.map((march) => (
+                <li key={march.id} className={`drawer-row march${march.kind === 'Incoming' ? ' alarm' : ''}`}>
+                  <button type="button" className="drawer-name" onClick={() => onSelect(6)}>
+                    {movementKinds[march.kind]}
+                    <small>{march.villageName}</small>
+                  </button>
+                  <span className="drawer-time">{duration(Math.max(0, Number(march.secondsLeft) - elapsed))}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -109,6 +131,22 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
               </li>
             ))}
           </ul>
+        )}
+        {village.training.length > 0 && (
+          <>
+            <h4 className="drawer-sub">{tr.trainingTitle}</h4>
+            <ul className="drawer-list">
+              {village.training.map((order) => (
+                <li key={order.id} className="drawer-row march">
+                  <button type="button" className="drawer-name" onClick={() => onSelect(unitBuilding[Number(order.unitId)])}>
+                    {tr.unitNames[Number(order.unitId)]}
+                    <small>{Number(order.remaining).toLocaleString('tr-TR')}</small>
+                  </button>
+                  <span className="drawer-time">{duration(Math.max(0, Number(order.secondsLeft) - elapsed))}</span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Drawer>
     </>

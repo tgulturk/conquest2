@@ -52,6 +52,8 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
 
   const notices = useData(getNotices, 'notices', loadedAt).data
   const village = villages?.find((v) => v.id === params.get('koy')) ?? villages?.[0]
+  // The village alone fills the screen; the other pages are reached from the menu in the settings popup.
+  const immersive = !!village && page === '/' && !params.get('bina')
   const badge = (count: number | string | undefined) => Number(count) > 0 && <b> ({count})</b>
 
   const link = (to: string, key: keyof typeof navPictures, label: string, count?: number | string, className?: string) => (
@@ -67,7 +69,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
   )
 
   return (
-    <main className="shell">
+    <main className={immersive ? 'shell immersive' : 'shell'}>
       <TopBar
         village={village}
         villages={villages ?? []}
@@ -119,6 +121,24 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
             <button type="button" className="modal-close" aria-label={tr.close} onClick={closeSettings}>
               ×
             </button>
+            <div className="modal-menu">
+              <nav aria-label={tr.menu}>
+                <NavLink to={`/harita?koy=${village?.id}`}>{tr.map}</NavLink>
+                <NavLink to="/genel-bakis">{tr.overview}</NavLink>
+                <NavLink to="/raporlar">
+                  {tr.reports}
+                  {badge(notices?.reports)}
+                </NavLink>
+                <NavLink to="/mesajlar">
+                  {tr.messages}
+                  {badge(notices?.messages)}
+                </NavLink>
+                <NavLink to="/siralama">{tr.rankings}</NavLink>
+                <button type="button" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
+                  {tr.logout}
+                </button>
+              </nav>
+            </div>
             <Settings loadedAt={loadedAt} reload={reload} />
           </div>
         </div>

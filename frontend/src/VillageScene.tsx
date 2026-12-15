@@ -6,6 +6,7 @@ import { villageBackgrounds, wallStage } from './assets'
 import { tr } from './i18n/tr'
 import ResourceHud from './ResourceHud'
 import SidePanels from './SidePanels'
+import VillagePicker from './VillagePicker'
 import { extras, spots, wallLayers, type Box } from './sceneLayout'
 
 /** A box of the picture, restated in percent of another box of it. */
@@ -40,6 +41,7 @@ const boxStyle = ([left, top, width, height]: Box) => ({
 
 interface Props {
   village: Village
+  others: Village[]
   elapsed: number
   reload: () => Promise<void>
   onSelect: (id: number) => void
@@ -55,7 +57,7 @@ const places = [
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
 /** The village from above. A building opens its screen; the board, the mailbox and the platform open the pages. */
-export default function VillageScene({ village, elapsed, reload, onSelect }: Props) {
+export default function VillageScene({ village, others, elapsed, reload, onSelect }: Props) {
   const { buildings } = village
   const scene = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -71,6 +73,7 @@ export default function VillageScene({ village, elapsed, reload, onSelect }: Pro
   useEffect(() => {
     const view = scene.current!
     view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2
+    view.scrollTop = (view.scrollHeight - view.clientHeight) / 2
   }, [])
 
   const wall = Number(buildings.find((building) => Number(building.id) === 11)?.level ?? 0)
@@ -115,6 +118,7 @@ export default function VillageScene({ village, elapsed, reload, onSelect }: Pro
   return (
     <div className="scene-frame">
     <ResourceHud village={village} />
+    <VillagePicker village={village} others={others} />
     <SidePanels village={village} elapsed={elapsed} reload={reload} onSelect={onSelect} />
     <div className="scene" ref={scene}>
       <div

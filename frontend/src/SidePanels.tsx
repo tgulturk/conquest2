@@ -49,6 +49,16 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
   const wide = typeof window === 'undefined' || window.matchMedia('(min-width: 900px)').matches
   const [left, setLeft] = useState(wide)
   const [right, setRight] = useState(wide)
+  // On a narrow screen the two would cover the village (and each other): opening one shuts the other.
+  const narrow = () => window.matchMedia('(max-width: 600px)').matches
+  const toggleLeft = () => {
+    if (!left && narrow()) setRight(false)
+    setLeft(!left)
+  }
+  const toggleRight = () => {
+    if (!right && narrow()) setLeft(false)
+    setRight(!right)
+  }
   const { error, busy, run } = useAction(reload)
   // Only the kinds there are any of.
   const atHome = unitIds
@@ -57,7 +67,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
 
   return (
     <>
-      <Drawer side="left" title={tr.constructionList} tip={tr.constructionList} badge="construction" count={village.queue.length} open={left} onToggle={() => setLeft(!left)}>
+      <Drawer side="left" title={tr.constructionList} tip={tr.constructionList} badge="construction" count={village.queue.length} open={left} onToggle={toggleLeft}>
         {village.queue.length === 0 ? (
           <p className="drawer-empty">{tr.queueEmpty}</p>
         ) : (
@@ -118,7 +128,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
         )}
       </Drawer>
 
-      <Drawer side="right" title={tr.troopsAtHome} tip={tr.troops} badge="troops" open={right} onToggle={() => setRight(!right)}>
+      <Drawer side="right" title={tr.troopsAtHome} tip={tr.troops} badge="troops" open={right} onToggle={toggleRight}>
         {atHome.length === 0 ? (
           <p className="drawer-empty">{tr.noUnitsHome}</p>
         ) : (

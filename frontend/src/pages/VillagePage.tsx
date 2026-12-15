@@ -73,6 +73,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           key={village.id}
           village={village}
           others={villages?.filter((other) => other.id !== village.id) ?? []}
+          villages={villages ?? []}
           elapsed={elapsed}
           reload={reload}
         />

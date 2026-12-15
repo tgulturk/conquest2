@@ -5,14 +5,14 @@ import { tr } from './i18n/tr'
 
 interface Props {
   village: Village
-  /** The player's other villages. */
-  others: Village[]
+  /** All the player's villages, in the order the server gives them. */
+  villages: Village[]
 }
 
 const number = (value: number | string) => Number(value).toLocaleString('tr-TR')
 
 /** Which village this is, with its points and loyalty; pressing it lists the player's villages. */
-export default function VillagePicker({ village, others }: Props) {
+export default function VillagePicker({ village, villages }: Props) {
   const [open, setOpen] = useState(false)
   const [, setParams] = useSearchParams()
   const root = useRef<HTMLDivElement>(null)
@@ -59,7 +59,7 @@ export default function VillagePicker({ village, others }: Props) {
       </button>
       {open && (
         <ul className="picker-list" role="listbox" aria-label={tr.village}>
-          {[village, ...others].map((v) => (
+          {villages.map((v) => (
             <li key={v.id} role="option" aria-selected={v.id === village.id}>
               <button type="button" onClick={() => choose(v.id)}>
                 <span>{v.name}</span>

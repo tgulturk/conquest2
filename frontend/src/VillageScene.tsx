@@ -41,7 +41,7 @@ const boxStyle = ([left, top, width, height]: Box) => ({
 
 interface Props {
   village: Village
-  others: Village[]
+  villages: Village[]
   elapsed: number
   reload: () => Promise<void>
   onSelect: (id: number) => void
@@ -57,7 +57,7 @@ const places = [
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
 /** The village from above. A building opens its screen; the board, the mailbox and the platform open the pages. */
-export default function VillageScene({ village, others, elapsed, reload, onSelect }: Props) {
+export default function VillageScene({ village, villages, elapsed, reload, onSelect }: Props) {
   const { buildings } = village
   const scene = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -146,7 +146,7 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
     <div className="scene-frame">
     <div className="top-bar">
       <ResourceHud village={village} />
-      <VillagePicker village={village} others={others} />
+      <VillagePicker village={village} villages={villages} />
       <button type="button" className="scene-gear" aria-label={tr.settings} onClick={() => navigate(`/ayarlar?koy=${village.id}`)}>
         <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
           <circle cx="12" cy="12" r="3" />

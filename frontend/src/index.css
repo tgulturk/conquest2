@@ -289,7 +289,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.6em;
-    font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
+    font-size: 0.7rem;
     pointer-events: none;
   }
 
@@ -306,7 +306,7 @@
     box-sizing: border-box;
     height: 4.6em;
     padding: 0 0.2em;
-    font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
+    font-size: 0.7rem;
     line-height: 1.15;
     font-variant-numeric: tabular-nums;
     list-style: none;
@@ -384,7 +384,7 @@
   }
 
   .hud-note {
-    font-size: 0.72em;
+    font-size: max(0.72em, 0.62rem);
     color: #8fdc9f;
   }
 
@@ -409,9 +409,10 @@
     position: absolute;
     top: 11%;
     z-index: 190;
-    width: clamp(10.5rem, 25cqw, 17rem);
+    width: clamp(15rem, 25cqw, 17rem);
+    max-width: calc(100% - 5.5rem);
     padding: 0 0.5em 0.5em;
-    font-size: clamp(0.5rem, 1.35cqw, 0.85rem);
+    font-size: clamp(0.78rem, 1.35cqw, 0.85rem);
     background:
       linear-gradient(180deg, rgb(255 236 200 / 0.1), rgb(255 236 200 / 0) 25%),
       linear-gradient(135deg, rgb(70 46 26 / 0.82), rgb(34 22 13 / 0.8));
@@ -971,7 +972,7 @@
     width: 4.6em;
     height: 4.6em;
     padding: 0;
-    font-size: clamp(0.4rem, 1.05cqw, 0.68rem);
+    font-size: 0.7rem;
     color: #f3ead2;
     background:
       linear-gradient(180deg, rgb(255 236 200 / 0.16), rgb(255 236 200 / 0) 45%),
@@ -1140,7 +1141,7 @@
     align-items: center;
     gap: 0.7em;
     padding: 0.25em 0.7em;
-    font-size: clamp(0.5rem, 1.28cqw, 0.8rem);
+    font-size: clamp(0.72rem, 1.28cqw, 0.8rem);
     white-space: nowrap;
     color: #f3ead2;
     background: rgb(34 22 13 / 0.92);
@@ -1199,7 +1200,7 @@
   }
 
   /* Too narrow for the three bars in a row: the picker and the cog take the top, the resource bar the full width under them. */
-  @container (max-width: 34rem) {
+  @container (max-width: 60rem) {
     .top-bar {
       flex-wrap: wrap;
     }
@@ -1218,15 +1219,27 @@
       order: 1;
     }
 
+    /* The resource cells wrap onto a second line when even the full width is too little for them. */
     .hud {
       order: 2;
       flex: 0 0 100%;
+      flex-wrap: wrap;
       justify-content: space-around;
+      height: auto;
+      min-height: 4.6em;
       margin-inline: 0;
+      padding-block: 0.3em;
+      row-gap: 0.3em;
     }
 
+    .hud-cell {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    /* Below the bars, which may take three lines. */
     .drawer {
-      top: calc(0.8rem + 9.2 * clamp(0.4rem, 1.05cqw, 0.68rem) + 0.6rem);
+      top: 10.5rem;
     }
   }
 

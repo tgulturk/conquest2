@@ -154,7 +154,7 @@ for stage in (1, 2, 3):
     # the ground beside the storehouse differs from the bare village too (grey, not wall): keep it out of the ring
     from PIL import ImageDraw
     patch = Image.new('L', ring.size, 0)
-    ImageDraw.Draw(patch).polygon([(x * S, y * S) for x, y in [(1385, 1000), (1640, 905), (1730, 990), (1740, 1065), (1590, 1130), (1500, 1130), (1400, 1090)]], fill=255)
+    ImageDraw.Draw(patch).polygon([(x * S, y * S) for x, y in [(1440, 1090), (1560, 1050), (1648, 1062), (1648, 1125), (1560, 1135), (1480, 1130)]], fill=255)
     ring = ImageChops.subtract(ring, patch.filter(ImageFilter.MaxFilter(9)))
     ring = ring.filter(ImageFilter.GaussianBlur(1))
     tight = ring.getbbox()
@@ -178,8 +178,17 @@ def clean(path):
         colours = np.array(rgb).astype(int)
         pale = Image.fromarray((((colours.min(axis=2) >= 212) & (colours.max(axis=2) - colours.min(axis=2) <= 16)) * 255).astype('uint8')).copy()
         outside = ImageChops.lighter(outside, pale.filter(ImageFilter.MaxFilter(3)))
-        piece = rgb.convert('RGBA')
-        piece.putalpha(ImageChops.invert(outside).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.5)))
+        inside = ImageChops.invert(outside).filter(ImageFilter.MinFilter(9))
+        # the ground fades to white at its rim: along the edge, pale pixels turn into the colour of the earth
+        rim = ImageChops.subtract(inside, inside.filter(ImageFilter.MinFilter(71))).filter(ImageFilter.GaussianBlur(6))
+        pixels = np.array(rgb).astype(float)
+        neutral = np.clip((34 - (pixels.max(axis=2) - pixels.min(axis=2))) / 12, 0, 1)  # salt is grey, the canvas is warm
+        pale = np.clip((pixels.min(axis=2) - 105) / 60, 0, 1) * neutral * (np.array(rim) / 255)
+        pale[: int(pale.shape[0] * 0.5)] = 0  # only the ground, never the roof
+        earth = np.array([112, 96, 70], dtype=float)
+        pixels = pixels * (1 - pale[..., None]) + earth * pale[..., None]
+        piece = Image.fromarray(pixels.astype('uint8')).convert('RGBA')
+        piece.putalpha(inside.filter(ImageFilter.GaussianBlur(1.5)))
         return piece.crop(piece.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
     piece = Image.open(path).convert('RGBA')
     mask = piece.getchannel('A').point(lambda v: 255 if v > 170 else 0).filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.GaussianBlur(1.2))

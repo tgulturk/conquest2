@@ -36,8 +36,8 @@ export const spots: Record<number, Spot> = {
     layer: { src: '/assets/scene/farm.png', box: [63.65, 53.24, 36.35, 46.76] },
   },
   6: {
-    hit: [63.66, 38.65, 16.69, 20.91],
-    layer: { src: '/assets/scene/rally-point.png', box: [63.66, 38.65, 16.69, 20.91] },
+    hit: [63.66, 38.65, 16.69, 20.98],
+    layer: { src: '/assets/scene/rally-point.png', box: [63.66, 38.65, 16.69, 20.98] },
   },
   7: {
     hit: [53.18, 62.8, 12.81, 15.53],

@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useNavigate } from 'react-router'
 import type { Village } from './api/client'
 import Asset from './Asset'
-import { villageBackground } from './assets'
+import { villageBackgrounds, wallStage } from './assets'
 import { tr } from './i18n/tr'
-import { spots, type Box } from './sceneLayout'
+import { extras, spots, wallLayers, type Box } from './sceneLayout'
 
 /** A box of the picture, restated in percent of another box of it. */
 function within([x, y, w, h]: Box, [left, top, width, height]: Box) {
@@ -15,14 +16,38 @@ function within([x, y, w, h]: Box, [left, top, width, height]: Box) {
   }
 }
 
+/** The main gate of each wall stage, in percent of the picture: where the name shows. */
+const gates: [number, number][] = [
+  [41.7, 85.2],
+  [42.1, 86],
+  [44.3, 82.1],
+]
+
+const boxStyle = ([left, top, width, height]: Box) => ({
+  left: `${left}%`,
+  top: `${top}%`,
+  width: `${width}%`,
+  height: `${height}%`,
+})
+
 interface Props {
   buildings: Village['buildings']
   onSelect: (id: number) => void
 }
 
-/** The village from above. A building opens its screen. */
+/** The pieces of the village that are not buildings, and where each leads. The clan is not there yet. */
+const places = [
+  { key: 'board', name: tr.rankings, to: '/siralama' },
+  { key: 'post', name: tr.messages, to: '/mesajlar' },
+  { key: 'clan', name: tr.clan, to: null },
+] as const
+
+const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+/** The village from above. A building opens its screen; the board, the mailbox and the platform open the pages. */
 export default function VillageScene({ buildings, onSelect }: Props) {
   const scene = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
 
   // A narrow screen shows part of the picture: start from the middle, where the main building is.
   useEffect(() => {
@@ -30,17 +55,72 @@ export default function VillageScene({ buildings, onSelect }: Props) {
     view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2
   }, [])
 
+  const wall = Number(buildings.find((building) => Number(building.id) === 11)?.level ?? 0)
+  const stage = wallStage(wall)
+  const ring = stage > 0 ? wallLayers[stage - 1] : null
+
+  // The wall goes round everything, so a box would cover the village: it takes clicks only where it is drawn.
+  const alpha = useRef<{ src: string; data: ImageData } | null>(null)
+  const [onWall, setOnWall] = useState(false)
+  useEffect(() => {
+    alpha.current = null
+    if (!ring) return
+    const image = new Image()
+    image.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
+      const context = canvas.getContext('2d', { willReadFrequently: true })!
+      context.drawImage(image, 0, 0)
+      alpha.current = { src: ring.src, data: context.getImageData(0, 0, canvas.width, canvas.height) }
+    }
+    image.src = ring.src
+  }, [ring])
+
+  /** Is the pointer on the wall, and on nothing built in front of it? */
+  const touchesWall = (event: MouseEvent<HTMLDivElement>) => {
+    const loaded = alpha.current
+    if (!ring || !loaded || (event.target as Element).closest('.house')) return false
+    const stageBox = event.currentTarget.getBoundingClientRect()
+    const [left, top, width, height] = ring.box
+    const x = ((event.clientX - stageBox.left) / stageBox.width) * 100
+    const y = ((event.clientY - stageBox.top) / stageBox.height) * 100
+    if (x < left || y < top || x >= left + width || y >= top + height) return false
+    const column = Math.floor(((x - left) / width) * loaded.data.width)
+    const row = Math.floor(((y - top) / height) * loaded.data.height)
+    return loaded.data.data[(row * loaded.data.width + column) * 4 + 3] > 40
+  }
+
   return (
+    <div className="scene-frame">
     <div className="scene" ref={scene}>
-      <div className="stage">
-        <Asset picture={villageBackground} className="backdrop" />
+      <div
+        className={onWall ? 'stage on-wall' : 'stage'}
+        onMouseMove={(event) => setOnWall(touchesWall(event))}
+        onMouseLeave={() => setOnWall(false)}
+        onClick={(event) => touchesWall(event) && onSelect(11)}
+      >
+        <Asset picture={villageBackgrounds[stage]} className="backdrop" />
+        {ring && <img className="wall-layer" src={ring.src} style={boxStyle(ring.box)} alt="" />}
+        {ring && (
+          <span className="tag wall-tag" style={{ left: `${gates[stage - 1][0]}%`, top: `${gates[stage - 1][1]}%` }}>
+            {tr.buildingNames[11]}
+            <b>{wall}</b>
+          </span>
+        )}
+        {ring && (
+          <button type="button" className="sr-only" onClick={() => onSelect(11)}>
+            {tr.buildingNames[11]} {wall}
+          </button>
+        )}
         {buildings.map((building) => {
           const id = Number(building.id)
           const level = Number(building.level)
+          if (id === 11 && ring) return null
           const { hit, layer, smoke } = spots[id]
           const [left, top, width, height] = hit
-          // Nearer things cover farther ones; the wall goes round them all, so it stays behind.
-          const depth = id === 11 ? 1 : Math.round(top + height)
+          // Nearer things cover farther ones.
+          const depth = Math.round(top + height)
           return (
             <button
               key={id}
@@ -60,7 +140,39 @@ export default function VillageScene({ buildings, onSelect }: Props) {
             </button>
           )
         })}
+        {places.map(({ key, name, to }) => {
+          const { hit, layer } = extras[key]
+          const [left, top, width, height] = hit
+          return (
+            <button
+              key={key}
+              type="button"
+              className="house"
+              style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, zIndex: Math.round(top + height) }}
+              aria-label={to ? name : `${name} (${tr.soon})`}
+              aria-disabled={to === null}
+              onClick={() => to && navigate(to)}
+            >
+              {layer && <img className="layer" src={layer.src} style={within(layer.box, hit)} alt="" />}
+              <span className="tag">{to ? name : `${name} · ${tr.soon}`}</span>
+            </button>
+          )
+        })}
       </div>
+    </div>
+    <button type="button" className="scene-gear" aria-label={tr.settings} onClick={() => navigate('/ayarlar')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" />
+      </svg>
+    </button>
+    <button type="button" className="scene-zoom" onClick={() => navigate('/harita')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M7.5 10.5h6M15.5 15.5l5 5" />
+      </svg>
+      {tr.zoomOut}
+    </button>
     </div>
   )
 }

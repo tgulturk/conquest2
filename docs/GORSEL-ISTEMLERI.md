@@ -31,13 +31,13 @@ Aşağıdaki istemler **tamdır**; olduğu gibi kopyalayın. Portreler kendi kam
 
 ## Köy sahnesi
 
-Sahne `bg/village.jpg` (boş köy) üzerine `scene/<bina>.png` katmanlarını koyar. Katmanlar, boş köyle üst üste oturan dolu köy görselinden kesilir; yerleri `frontend/src/sceneLayout.ts` dosyasındadır. Kaynak görseller `docs/art/` altındadır. Görseller değişirse `frontend/scripts/cut-village.py` içindeki çokgenleri güncelleyip `python frontend/scripts/cut-village.py` çalıştırın.
+Sahne, sur seviyesine göre `bg/village-0..3.jpg` arka planlarından birini koyar (0: sur yok, 1: çit, seviye 1-5; 2: kazık sur, 6-12; 3: taş sur, 13-20), üstüne `scene/<bina>.png` katmanlarını yerleştirir. Dört arka plan aynı köydür ve `docs/art/village_base_0..3.jpeg` dosyalarından gelir. Katmanlar `docs/art/buildings.jpeg` (surlar hariç tüm binalar) ile `village_base_0` farkından kesilir; yerleri `frontend/src/sceneLayout.ts` dosyasındadır. Sur resmi (`buildings/wall.png`) taş surun güney kapısından kesilir. Görseller değişirse `frontend/scripts/cut-village.py` içindeki çokgenleri güncelleyip `python frontend/scripts/cut-village.py` çalıştırın.
 
 ## 2. Dosya tablosu
 
 | No | Dosya | Boyut | Oran | Şeffaf |
 |---|---|---|---|---|
-| 1 | `/assets/bg/village.jpg` | 1920×1080 | 16:9 | Hayır |
+| 1 | `/assets/bg/village-0.jpg` … `village-3.jpg` | 1920×1080 | 16:9 | Hayır |
 | 2 | `/assets/buildings/headquarters.png` | 512×512 | 1:1 | Evet |
 | 3 | `/assets/buildings/woodcutter.png` | 512×512 | 1:1 | Evet |
 | 4 | `/assets/buildings/clay-pit.png` | 512×512 | 1:1 | Evet |

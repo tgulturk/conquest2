@@ -1815,7 +1815,9 @@
           "y",
           "owner",
           "own",
-          "points"
+          "points",
+          "ownerPoints",
+          "ownerVillages"
         ],
         "type": "object",
         "properties": {
@@ -1852,6 +1854,22 @@
             "type": "boolean"
           },
           "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ownerPoints": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ownerVillages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",

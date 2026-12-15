@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Arazi önizleme 20x20</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;overflow:hidden;font:13px sans-serif;color:#f1e9d2}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh}
+  #gl{cursor:grab}
+  #over{pointer-events:none}
+  #bar{position:fixed;top:8px;left:8px;background:#000b;padding:6px 10px;border-radius:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  input[type=number]{width:60px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="over"></canvas>
+<div id="bar">
+  <label>seed <input type="number" id="seed" value="7"></label>
+  <button id="rnd">yeni seed</button>
+  <label><input type="checkbox" id="slots" checked> köy yerleri</label>
+  <label><input type="checkbox" id="grid"> ızgara</label>
+  <label><input type="checkbox" id="spr" checked> sprite'lar</label>
+  <span id="info"></span>
+</div>
+<script id="vs" type="x-shader/x-vertex">#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }
+</script>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+out vec4 outColor;
+uniform vec2 uRes, uOff;
+uniform float uScale, uSeed, uShowSlots, uShowGrid, uMode;
+uniform sampler2D uLeafy, uSparse, uWither, uForest, uDirt, uRocks, uSand, uRiverRock;
+uniform vec2 uSlot[32];
+uniform int uNS;
+uniform vec4 uSeg[80];
+uniform int uNG;
+uniform vec3 uLake[3];
+uniform vec3 uRiver; // base x, phase1, phase2
+
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float vn(vec2 p){
+  vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y);
+}
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<4;i++){ v+=a*vn(p); p=p*2.03+17.1; a*=.5; } return v; }
+
+vec3 tex(sampler2D t, vec2 p, float s){
+  vec2 a=p*s;
+  vec2 b=mat2(0.8,-0.6,0.6,0.8)*p*s*0.37+13.7;
+  return 0.5*(texture(t,a).rgb+texture(t,b).rgb);
+}
+
+float riverX(float y){ return uRiver.x + 3.2*sin(y*0.30+uRiver.y) + 1.3*sin(y*0.85+uRiver.z); }
+
+float segDist(vec2 p, vec4 s){
+  vec2 a=s.xy, b=s.zw, pa=p-a, ba=b-a;
+  float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);
+  return length(pa-ba*h);
+}
+
+void main(){
+  vec2 fc=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y);
+  vec2 p=(fc-uOff)/uScale;
+  vec2 sp=p+uSeed*13.37;
+  float W=20.;
+
+  float f=fbm(sp*0.28+vec2(3.1,7.7));
+  float g=fbm(sp*0.5+vec2(11.,2.));
+  float r=fbm(sp*0.35+vec2(40.,9.));
+
+  // Clearings and village slots.
+  float dmin=99.;
+  for(int i=0;i<32;i++){ if(i>=uNS) break; dmin=min(dmin,length(p-uSlot[i])); }
+  float wob=(vn(p*3.)-0.5)*0.3;
+  float cl=1.-smoothstep(0.55,1.0,dmin+wob);
+  float dirtC=1.-smoothstep(0.18,0.5,dmin+wob*1.3);
+
+  // Roads.
+  float dr=99.;
+  vec2 pw=p+(vec2(vn(p*2.3),vn(p*2.3+7.))-0.5)*0.35;
+  for(int i=0;i<80;i++){ if(i>=uNG) break; dr=min(dr,segDist(pw,uSeg[i])); }
+  float road=1.-smoothstep(0.06,0.13,dr+(vn(p*7.)-0.5)*0.05);
+
+  // Water.
+  float rx=riverX(p.y);
+  float rw=0.42+0.14*sin(p.y*0.5+uRiver.z);
+  float rd=abs(p.x-rx)+(vn(p*2.1)-0.5)*0.3;
+  float water=1.-smoothstep(rw-0.05,rw+0.03,rd);
+  float bank=1.-smoothstep(rw,rw+0.6,rd);
+  float lake=0., shore=0.;
+  for(int i=0;i<3;i++){
+    float dl=length((p-uLake[i].xy)*vec2(1.,1.25))+(fbm(p*2.2+float(i)*5.)-0.5)*0.6-uLake[i].z;
+    lake=max(lake,1.-smoothstep(-0.05,0.04,dl));
+    shore=max(shore,1.-smoothstep(0.,0.55,dl));
+  }
+  float wet=max(water,lake);
+  float wetBank=max(bank*(1.-water),shore*(1.-lake));
+
+  // Ground.
+  vec3 lush=tex(uLeafy,sp,0.4)*vec3(0.86,1.08,0.68);
+  vec3 dark=tex(uSparse,sp,0.4)*vec3(1.5,1.9,1.1);
+  vec3 dry=tex(uWither,sp,0.4)*vec3(1.0,0.97,0.82);
+  vec3 ground=mix(lush,dry,smoothstep(0.52,0.72,g));
+  ground=mix(ground,dark,smoothstep(0.42,0.25,g)*0.7);
+  float wf=smoothstep(0.50,0.62,f)*(1.-cl);
+  ground=mix(ground,tex(uForest,sp,0.45)*1.35,wf);
+  vec3 rk=tex(uRocks,sp,0.5); float lum=dot(rk,vec3(0.3,0.59,0.11));
+  rk=mix(vec3(lum),rk,0.5)*1.05*vec3(1.0,0.97,0.9); rk=min(rk,vec3(0.7));
+  float wr=smoothstep(0.66,0.74,r)*(1.-cl);
+  ground=mix(ground,rk,wr);
+  vec3 dirt=tex(uDirt,sp,0.5); dirt=mix(vec3(dot(dirt,vec3(0.33))),dirt,0.55)*vec3(0.95,0.88,0.75);
+  ground=mix(ground,dirt,clamp(dirtC*0.85+road*0.9,0.,1.));
+  vec3 sand=tex(uSand,sp,0.5)*vec3(1.05,1.0,0.9);
+  ground=mix(ground,sand,wetBank*0.85);
+  ground*=0.82+0.36*fbm(sp*1.1);
+
+  // Where the sprites go: tree density, rock zone, shore, free meadow.
+  float dens=smoothstep(0.48,0.66,f)*0.95+smoothstep(0.38,0.5,f)*0.06;
+  float block=(1.-road)*(1.-wet)*(1.-wetBank);
+  dens*=(1.-cl)*block*(1.-wr);
+  if(uMode>0.5){
+    float free=(1.-wf)*(1.-wr)*block*(1.-cl);
+    outColor=vec4(dens, wr*block*(1.-cl), wetBank*(1.-wet)*(1.-road), free);
+    return;
+  }
+
+  vec3 col=ground;
+
+  // Water colour and the plank bridge where a road crosses it.
+  vec3 deep=vec3(0.07,0.20,0.26), shallow=vec3(0.20,0.38,0.38);
+  float depth=smoothstep(0.,0.9,max(rw-rd,0.)*2.+0.3*lake);
+  vec3 wc=mix(shallow,deep,clamp(depth+(vn(p*5.+uSeed)-0.5)*0.3,0.,1.));
+  wc+=0.05*vn(p*30.+vec2(0.,uSeed));
+  float bridge=wet*smoothstep(0.35,0.6,road);
+  vec3 wood=vec3(0.36,0.26,0.16)*(0.8+0.3*vn(vec2(p.x*60.,p.y*3.)));
+  col=mix(col,wc,wet*(1.-bridge));
+  col=mix(col,wood,bridge);
+
+  if(uShowSlots>0.5){
+    float ring=abs(dmin-0.32);
+    col=mix(col,vec3(1.,0.85,0.2),(1.-smoothstep(0.015,0.03,ring))*0.9);
+  }
+  if(uShowGrid>0.5){
+    vec2 gf=abs(fract(p+0.5)-0.5);
+    float gl=min(gf.x,gf.y)*uScale;
+    col=mix(col,vec3(0.),(1.-smoothstep(0.,1.2,gl))*0.35);
+  }
+  if(p.x<0.||p.y<0.||p.x>W||p.y>W) col=vec3(0.07);
+  outColor=vec4(col,1.);
+}
+</script>
+<script>
+const SIZE = 20
+const cv = document.getElementById('gl'), ov = document.getElementById('over'), octx = ov.getContext('2d')
+const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true })
+if (!gl) document.body.textContent = 'WebGL2 yok'
+const mk = (type, id) => {
+  const s = gl.createShader(type); gl.shaderSource(s, document.getElementById(id).textContent.trim()); gl.compileShader(s)
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { document.getElementById('info').textContent = gl.getShaderInfoLog(s); console.error(gl.getShaderInfoLog(s)) }
+  return s
+}
+const prog = gl.createProgram()
+gl.attachShader(prog, mk(gl.VERTEX_SHADER, 'vs')); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, 'fs'))
+gl.linkProgram(prog); gl.useProgram(prog)
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW)
+const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+const U = n => gl.getUniformLocation(prog, n)
+
+function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296 }
+
+let world = null
+function build(seed) {
+  const R = rng(seed)
+  const river = [9.5 + (R() - 0.5) * 5, R() * 6.28, R() * 6.28]
+  const riverX = y => river[0] + 3.2 * Math.sin(y * 0.30 + river[1]) + 1.3 * Math.sin(y * 0.85 + river[2])
+  const lakes = []
+  while (lakes.length < 3) {
+    const l = [1.5 + R() * 17, 1.5 + R() * 17, 0.8 + R() * 0.6]
+    if (Math.abs(l[0] - riverX(l[1])) > 2.8 && lakes.every(o => Math.hypot(o[0] - l[0], o[1] - l[1]) > 5)) lakes.push(l)
+  }
+  const slots = []
+  for (let gy = 0; gy < 5; gy++) for (let gx = 0; gx < 5; gx++) {
+    for (let tries = 0; tries < 20; tries++) {
+      const x = gx * 4 + 2 + (R() - 0.5) * 2.6, y = gy * 4 + 2 + (R() - 0.5) * 2.6
+      if (Math.abs(x - riverX(y)) < 1.1) continue
+      if (lakes.some(l => Math.hypot(l[0] - x, (l[1] - y) * 1.25) < l[2] + 1.0)) continue
+      slots.push([x, y]); break
+    }
+  }
+  const edges = new Set(), segs = []
+  slots.forEach((a, i) => {
+    slots.map((b, j) => [j, Math.hypot(a[0] - b[0], a[1] - b[1])]).filter(e => e[0] !== i).sort((p, q) => p[1] - q[1]).slice(0, 2).forEach(([j]) => {
+      const k = i < j ? i + '-' + j : j + '-' + i
+      if (!edges.has(k)) { edges.add(k); segs.push([a[0], a[1], slots[j][0], slots[j][1]]) }
+    })
+  })
+  return { seed, river, lakes, slots, segs: segs.slice(0, 80) }
+}
+
+// ---- Ground textures
+const names = { uLeafy: 'leafy_grass', uSparse: 'sparse_grass', uWither: 'withered_grass', uForest: 'forrest_ground_03', uDirt: 'dirt_floor', uRocks: 'rocks_ground_05', uSand: 'coast_sand_02', uRiverRock: 'river_small_rocks' }
+const loads = Object.entries(names).map(([u, n], unit) => new Promise(res => {
+  const img = new Image(); img.onload = () => {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.uniform1i(U(u), unit); res()
+  }; img.src = '/assets/textures/' + n + '.jpg'
+}))
+
+// ---- Sprites, shrunk once to a size that is cheap to draw
+const groups = {
+  oak: [1, 2, 3, 4, 5, 6].map(i => 'oak' + i), pine: [1, 2, 3, 4, 5, 6].map(i => 'pine' + i),
+  bush: [1, 2, 3, 4].map(i => 'bush' + i), grass: [1, 2, 3, 4, 5, 6].map(i => 'grass' + i), fern: ['fern1', 'fern2'],
+  rock: [1, 2, 3, 4].map(i => 'boulder' + i), stones: [1, 2, 3, 4].map(i => 'stones' + i), cliff: [1, 2, 3, 4].map(i => 'cliff' + i),
+}
+const sprites = {}, shadows = {}
+const spriteLoads = Object.entries(groups).map(async ([g, list]) => {
+  sprites[g] = await Promise.all(list.map(async n => {
+    const img = new Image(); img.src = '/assets/sprites/cut/' + n + '.png'; await img.decode()
+    const k = 220 / Math.max(img.width, img.height)
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height)
+    // A flat dark silhouette for the shadow.
+    const s = document.createElement('canvas'); s.width = c.width; s.height = c.height
+    const sx = s.getContext('2d'); sx.drawImage(c, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#0b1a0a'; sx.fillRect(0, 0, s.width, s.height)
+    c.shadow = s
+    return c
+  }))
+})
+
+let scale = 40, ox = 0, oy = 0
+let placed = []
+
+// ---- Placement map: the shader draws it once into a small texture and JS reads it back.
+const MASK = 32
+function readMask() {
+  const n = SIZE * MASK
+  const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, tex)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+  gl.viewport(0, 0, n, n)
+  gl.uniform2f(U('uRes'), n, n); gl.uniform2f(U('uOff'), 0, 0); gl.uniform1f(U('uScale'), MASK); gl.uniform1f(U('uMode'), 1)
+  gl.uniform1f(U('uShowSlots'), 0); gl.uniform1f(U('uShowGrid'), 0)
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  const px = new Uint8Array(n * n * 4); gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tex)
+  gl.uniform1f(U('uMode'), 0)
+  // readPixels starts at the bottom row; the shader flips y itself, so row 0 of the buffer is the top of the map.
+  return (x, y, c) => {
+    const ix = Math.min(n - 1, Math.max(0, Math.floor(x * MASK))), iy = Math.min(n - 1, Math.max(0, Math.floor(y * MASK)))
+    return px[((n - 1 - iy) * n + ix) * 4 + c] / 255
+  }
+}
+
+function place(seed) {
+  const at = readMask(), R = rng(seed + 100)
+  const out = []
+  const pick = g => sprites[g][Math.floor(R() * sprites[g].length)]
+  const scatter = (cell, ch, fn) => {
+    for (let gy = 0; gy < SIZE / cell; gy++) for (let gx = 0; gx < SIZE / cell; gx++) {
+      const x = (gx + 0.15 + R() * 0.7) * cell, y = (gy + 0.15 + R() * 0.7) * cell, roll = R()
+      const m = at(x, y, ch)
+      if (m > 0.05 && roll < fn(m)) out.push(...[0].map(() => ({ x, y, size: 0, g: null, m })))
+      else R()
+    }
+  }
+  const add = (cell, ch, prob, group, minS, maxS, extra) => {
+    for (let gy = 0; gy < SIZE / cell; gy++) for (let gx = 0; gx < SIZE / cell; gx++) {
+      const x = (gx + 0.1 + R() * 0.8) * cell, y = (gy + 0.1 + R() * 0.8) * cell
+      const roll = R(), a = R(), b = R(), c = R()
+      const m = at(x, y, ch)
+      if (m < 0.05 || roll > prob(m)) continue
+      const gname = typeof group === 'function' ? group(b) : group
+      const spr = sprites[gname][Math.floor(c * sprites[gname].length)]
+      out.push({ x, y, spr, size: minS + a * (maxS - minS), flip: R() < 0.5, rot: (R() - 0.5) * 0.6 })
+    }
+  }
+  add(0.26, 0, m => m * 0.95, b => (b < 0.55 ? 'oak' : 'pine'), 0.55, 0.9)   // trees
+  add(0.9, 1, m => m * 0.9, b => (b < 0.4 ? 'rock' : b < 0.75 ? 'stones' : 'cliff'), 0.5, 1.05) // rocks
+  add(0.32, 2, m => m * 0.7, 'grass', 0.26, 0.42)                              // reeds and grass on the shores
+  add(0.8, 3, () => 0.2, b => (b < 0.7 ? 'bush' : 'fern'), 0.3, 0.5)           // bushes in the meadow
+  add(0.34, 3, () => 0.07, 'grass', 0.2, 0.32)                                 // grass tufts
+  out.sort((p, q) => p.y - q.y)
+  return out
+}
+
+function upload() {
+  const w = world
+  const slots = new Float32Array(64); w.slots.forEach((s, i) => { slots[i * 2] = s[0]; slots[i * 2 + 1] = s[1] })
+  gl.uniform2fv(U('uSlot'), slots); gl.uniform1i(U('uNS'), w.slots.length)
+  const segs = new Float32Array(320); w.segs.forEach((s, i) => segs.set(s, i * 4))
+  gl.uniform4fv(U('uSeg'), segs); gl.uniform1i(U('uNG'), w.segs.length)
+  gl.uniform3fv(U('uLake'), new Float32Array(w.lakes.flat()))
+  gl.uniform3fv(U('uRiver'), new Float32Array(w.river))
+  gl.uniform1f(U('uSeed'), w.seed)
+}
+
+function draw() {
+  const dpr = devicePixelRatio, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr)
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; ov.width = W; ov.height = H }
+  gl.viewport(0, 0, W, H)
+  gl.uniform2f(U('uRes'), W, H); gl.uniform2f(U('uOff'), ox * dpr, oy * dpr); gl.uniform1f(U('uScale'), scale * dpr)
+  gl.uniform1f(U('uShowSlots'), document.getElementById('slots').checked ? 1 : 0)
+  gl.uniform1f(U('uShowGrid'), document.getElementById('grid').checked ? 1 : 0)
+  gl.uniform1f(U('uMode'), 0)
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  drawSprites(dpr, W, H)
+}
+
+function drawSprites(dpr, W, H) {
+  octx.clearRect(0, 0, W, H)
+  if (!document.getElementById('spr').checked) return
+  const s = scale * dpr, X = ox * dpr, Y = oy * dpr
+  octx.save(); octx.beginPath(); octx.rect(X, Y, SIZE * s, SIZE * s); octx.clip()
+  const items = placed.filter(o => {
+    const px = X + o.x * s, py = Y + o.y * s, r = o.size * s
+    return px > -r && py > -r && px < W + r && py < H + r
+  })
+  // Shadows first (light from the top-left), then the sprites on top.
+  octx.save(); octx.globalAlpha = 0.42
+  octx.filter = 'blur(' + Math.max(1, s * 0.03).toFixed(1) + 'px)'
+  for (const o of items) {
+    const w = o.size * s, h = w * o.spr.height / o.spr.width
+    octx.save(); octx.translate(X + o.x * s + w * 0.14, Y + o.y * s + w * 0.17); octx.rotate(o.rot); if (o.flip) octx.scale(-1, 1)
+    octx.drawImage(o.spr.shadow, -w / 2, -h / 2, w, h); octx.restore()
+  }
+  octx.restore()
+  for (const o of items) {
+    const w = o.size * s, h = w * o.spr.height / o.spr.width
+    octx.save(); octx.translate(X + o.x * s, Y + o.y * s); octx.rotate(o.rot); if (o.flip) octx.scale(-1, 1)
+    octx.drawImage(o.spr, -w / 2, -h / 2, w, h); octx.restore()
+  }
+  octx.restore()
+}
+
+function fit() { scale = Math.min(innerWidth, innerHeight) / SIZE * 0.96; ox = (innerWidth - SIZE * scale) / 2; oy = (innerHeight - SIZE * scale) / 2 }
+
+let drag = null
+cv.onpointerdown = e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId) }
+cv.onpointermove = e => { if (!drag) return; ox += e.clientX - drag[0]; oy += e.clientY - drag[1]; drag = [e.clientX, e.clientY]; draw() }
+cv.onpointerup = () => drag = null
+cv.onwheel = e => { e.preventDefault(); const n = Math.min(300, Math.max(10, scale * Math.exp(-e.deltaY * 0.0015))), r = n / scale; ox = e.clientX - (e.clientX - ox) * r; oy = e.clientY - (e.clientY - oy) * r; scale = n; draw() }
+addEventListener('resize', draw)
+const setSeed = s => {
+  world = build(s); upload(); placed = place(s); draw()
+  document.getElementById('info').textContent = world.slots.length + ' köy yeri, ' + world.segs.length + ' yol parçası, ' + placed.length + ' sprite'
+}
+document.getElementById('seed').onchange = e => setSeed(+e.target.value)
+document.getElementById('rnd').onclick = () => { const s = Math.floor(Math.random() * 999); document.getElementById('seed').value = s; setSeed(s) }
+for (const id of ['slots', 'grid', 'spr']) document.getElementById(id).onchange = draw
+
+Promise.all([...loads, ...spriteLoads]).then(() => { fit(); setSeed(+document.getElementById('seed').value) })
+</script>
+</body>
+</html>

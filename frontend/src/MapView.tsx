@@ -4,18 +4,29 @@ import { getMap, type MapState, type MapVillage, type Village } from './api/clie
 import AttackForm from './AttackForm'
 import { errorText } from './errorText'
 import { tr } from './i18n/tr'
-import { colours, createMapScene, type MapScene } from './mapScene'
+import { createMapScene, RELATION_COLORS, type MapScene, type Relation } from './mapScene'
+import Popup from './Popup'
 import TradeForm from './TradeForm'
+
+const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+const LEGEND: [Relation, string][] = [
+  ['active', tr.mapKeyActive],
+  ['own', tr.mapKeyOwn],
+  ['clan', tr.mapKeyClan],
+  ['ally', tr.mapKeyAlly],
+  ['enemy', tr.mapKeyEnemy],
+  ['bandit', tr.mapKeyBandit],
+]
 
 interface Props {
   villages: Village[]
   loadedAt: number | undefined
   reload: () => Promise<void>
+  onBack: () => void
 }
 
-const swatch = (colour: string) => ({ '--colour': colour }) as CSSProperties
-
-export default function MapView({ villages, loadedAt, reload }: Props) {
+export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const [scene, setScene] = useState<MapScene>()
   const [map, setMap] = useState<MapState>()
@@ -28,6 +39,7 @@ export default function MapView({ villages, loadedAt, reload }: Props) {
   )
   const [tile, setTile] = useState<{ x: number; y: number } | null>(linked)
   const centred = useRef(false)
+  const [tip, setTip] = useState<{ village: MapVillage; x: number; y: number } | null>(null)
 
   const current = villages.find((village) => village.id === currentId) ?? villages[0]
   const selected = map?.villages.find((village) => Number(village.x) === tile?.x && Number(village.y) === tile?.y)
@@ -35,7 +47,7 @@ export default function MapView({ villages, loadedAt, reload }: Props) {
   useEffect(() => {
     let cancelled = false
     let made: MapScene | undefined
-    createMapScene(host.current!, (x, y) => setTile({ x, y })).then(
+    createMapScene(host.current!, setTile, (village, x, y) => setTip(village && { village, x, y })).then(
       (result) => {
         // Unmounted while PixiJS was still starting.
         if (cancelled) return result.destroy()
@@ -70,7 +82,7 @@ export default function MapView({ villages, loadedAt, reload }: Props) {
 
   useEffect(() => {
     if (!scene || !map || !current) return
-    scene.show(map.villages, Number(map.size), current.id)
+    scene.show(map.villages, Number(map.size))
     if (!centred.current) {
       scene.centreOn(linked?.x ?? Number(current.x), linked?.y ?? Number(current.y))
       centred.current = true
@@ -78,19 +90,43 @@ export default function MapView({ villages, loadedAt, reload }: Props) {
   }, [scene, map, current, linked])
 
   useEffect(() => {
+    scene?.setActive(current?.id)
+  }, [scene, current?.id, map])
+
+  useEffect(() => {
     scene?.select(selected ? tile : null)
   }, [scene, tile, selected])
 
+  useEffect(() => {
+    // With a popup open, Escape closes the popup, not the map.
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !tile && onBack()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onBack, tile])
+
   return (
-    <section>
+    <section className="map-screen" aria-label={tr.map}>
+      <div ref={host} className="map" />
       {error && (
-        <p className="error" role="alert">
+        <p className="error map-error" role="alert">
           {error}
         </p>
       )}
-      <div className="toolbar">
+      {tip && !tile && <VillageTip {...tip} />}
+      {selected && current ? (
+        <Selected
+          key={`${current.id}:${selected.id}`}
+          village={selected}
+          current={current}
+          reload={reload}
+          onClose={() => setTile(null)}
+        />
+      ) : (
+        tile && <EmptyTile tile={tile} onClose={() => setTile(null)} />
+      )}
+      <div className="map-tools">
         {villages.length > 1 && (
-          <label>
+          <label className="map-pick">
             {tr.fromVillage}
             <select value={current?.id} onChange={(event) => setCurrentId(event.target.value)}>
               {villages.map((village) => (
@@ -110,26 +146,62 @@ export default function MapView({ villages, loadedAt, reload }: Props) {
         <button type="button" onClick={() => current && scene?.centreOn(Number(current.x), Number(current.y))}>
           {tr.goHome}
         </button>
+        <ul className="map-legend" aria-label={tr.map}>
+          {LEGEND.map(([relation, label]) => {
+            const color = RELATION_COLORS[relation]
+            return (
+              <li key={relation}>
+                <i
+                  className={color === null ? 'grey' : undefined}
+                  style={{ '--swatch': color === null ? '#8c8c8c' : `#${color.toString(16).padStart(6, '0')}` } as CSSProperties}
+                />
+                {label}
+              </li>
+            )
+          })}
+        </ul>
       </div>
-      <div ref={host} className="map" />
-      <p className="toolbar legend">
-        <span style={swatch(colours.current)}>{tr.legendCurrent}</span>
-        {villages.length > 1 && <span style={swatch(colours.own)}>{tr.legendOwn}</span>}
-        <span style={swatch(colours.other)}>{tr.legendOther}</span>
-        <span style={swatch(colours.bandit)}>{tr.bandit}</span>
-      </p>
-      {selected && current ? (
-        <Selected
-          key={`${current.id}:${selected.id}`}
-          village={selected}
-          current={current}
-          reload={reload}
-          onClose={() => setTile(null)}
-        />
-      ) : (
-        <p>{tr.mapHint}</p>
-      )}
+      <button type="button" className="scene-zoom" onClick={onBack}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
+          <path d="M3 11.5L12 4l9 7.5" />
+          <path d="M5.5 10v9.5h13V10" />
+          <path d="M10 19.5v-5h4v5" />
+        </svg>
+        {tr.backToVillage}
+      </button>
     </section>
+  )
+}
+
+/** What shows beside the mouse over a village. */
+function VillageTip({ village, x, y }: { village: MapVillage; x: number; y: number }) {
+  // Beside the mouse, and on the other side of it near the edge of the screen.
+  const left = Math.min(x + 16, window.innerWidth - 300)
+  const top = y + 150 > window.innerHeight ? y - 120 : y + 16
+  return (
+    <aside className="map-tip" style={{ left, top }}>
+      <h3>
+        {village.name} ({String(village.x)}|{String(village.y)})
+      </h3>
+      <dl>
+        <dt>{tr.points}</dt>
+        <dd>{String(village.points)}</dd>
+        <dt>{tr.owner}</dt>
+        <dd>
+          {village.owner === null
+            ? tr.bandit
+            : `${village.owner} (${village.ownerPoints} ${tr.points} | ${village.ownerVillages} ${tr.villagesShort})`}
+        </dd>
+      </dl>
+    </aside>
+  )
+}
+
+function EmptyTile({ tile, onClose }: { tile: { x: number; y: number }; onClose: () => void }) {
+  return (
+    <Popup title={`${tr.emptySite} (${tile.x}|${tile.y})`} onClose={onClose}>
+      {null}
+    </Popup>
   )
 }
 
@@ -140,57 +212,62 @@ interface SelectedProps {
   onClose: () => void
 }
 
+type Tab = 'attack' | 'trade'
+
 function Selected({ village, current, reload, onClose }: SelectedProps) {
-  const [action, setAction] = useState<'attack' | 'trade'>()
   const target = { x: Number(village.x), y: Number(village.y) }
   const distance = Math.hypot(target.x - Number(current.x), target.y - Number(current.y))
-  const panel = useRef<HTMLElement>(null)
+  const tabs: [Tab, string][] = []
+  if (!village.own) tabs.push(['attack', tr.attack])
+  if (village.id !== current.id) tabs.push(['trade', tr.sendResources])
+  const [tab, setTab] = useState<Tab | undefined>(tabs[0]?.[0])
 
-  // The form opens below the map, which fills most of a phone screen.
-  useEffect(() => {
-    if (action) panel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }, [action])
+  const facts: [string, string][] = [
+    [tr.villageName, village.name],
+    [tr.owner, village.owner ?? tr.bandit],
+    [tr.points, String(village.points)],
+    [tr.coordinates, `(${target.x} | ${target.y})`],
+    [tr.distance, distance.toFixed(1)],
+  ]
 
   return (
-    <article ref={panel}>
-      <h2>
-        {village.name} ({target.x}|{target.y})
-      </h2>
-      <p>
-        {tr.owner}: {village.owner ?? tr.bandit} · {tr.points}: {village.points} · {tr.distance}: {distance.toFixed(1)}
-      </p>
-      <div className="toolbar">
-        {!village.own && (
-          <button type="button" aria-pressed={action === 'attack'} onClick={() => setAction('attack')}>
-            {tr.attack}
-          </button>
-        )}
-        {village.id !== current.id && (
-          <button type="button" aria-pressed={action === 'trade'} onClick={() => setAction('trade')}>
-            {tr.sendResources}
-          </button>
-        )}
-        <button type="button" onClick={onClose}>
-          {tr.close}
-        </button>
-      </div>
-      {action === 'attack' &&
+    <Popup title={tr.villageInfo} narrow onClose={onClose}>
+      <dl className="village-facts">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {tabs.length > 0 && (
+        <div className="village-tabs" role="tablist">
+          {tabs.map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="village-tab-body" role="tabpanel">
+      {tab === 'attack' &&
         (current.units.some((unit) => Number(unit.home) > 0) ? (
-          <AttackForm village={current} target={target} reload={reload} />
+          <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} />
         ) : (
           <p>{tr.noUnitsHome}</p>
         ))}
-      {action === 'trade' &&
+      {tab === 'trade' &&
         (Number(current.merchants.total) > 0 ? (
           <>
             <p>
               {tr.merchants}: {current.merchants.free}/{current.merchants.total}
             </p>
-            <TradeForm village={current} target={target} reload={reload} />
+            <TradeForm village={current} target={target} reload={reload} submitLabel={tr.sendLoad} />
           </>
         ) : (
           <p>{tr.noMarket}</p>
         ))}
-    </article>
+      </div>
+    </Popup>
   )
 }

@@ -14,7 +14,7 @@ const unit = (name: string) => picture(`units/${name}.png`, '384×480')
 const nav = (name: string) => picture(`ui/nav-${name}.png`, '128×128')
 
 /** The same village with no wall, a fence, a palisade and a stone wall. */
-export const villageBackgrounds = [0, 1, 2, 3].map((stage) => picture(`bg/village-${stage}.jpg`, '1920×1080'))
+export const villageBackground = picture('bg/village_base.jpeg', '2816×1408')
 
 /** Which of those a wall of this level gets. */
 export const wallStage = (level: number) => (level === 0 ? 0 : level <= 5 ? 1 : level <= 12 ? 2 : 3)

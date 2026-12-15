@@ -1,3 +1,4 @@
+using Conquest.Domain;
 using Conquest.Application;
 using System.Net;
 using System.Net.Http.Json;
@@ -66,18 +67,20 @@ public sealed class AccountTests : ApiTest
     }
 
     [Fact]
-    public async Task Simultaneous_registrations_get_different_cells_until_the_map_is_full()
+    public async Task Simultaneous_registrations_get_different_clearings_until_the_map_is_full()
     {
         var client = _factory.CreateClient();
-        await Db(db => db.Worlds.ExecuteUpdateAsync(set => set.SetProperty(w => w.MapSize, 2)));
+        const int side = 20;
+        await Db(db => db.Worlds.ExecuteUpdateAsync(set => set.SetProperty(w => w.MapSize, side)));
+        var places = MapSlots.Cells.Count(cell => cell.X < side && cell.Y < side);
 
-        await Task.WhenAll(Enumerable.Range(1, 4).Select(i => Succeeds(Register(_factory.CreateClient(), $"player{i}"))));
-        await Fails(Register(client, "player5"), HttpStatusCode.BadRequest, "MapFull");
+        await Task.WhenAll(Enumerable.Range(1, places).Select(i => Succeeds(Register(_factory.CreateClient(), $"player{i}"))));
+        await Fails(Register(client, "extra"), HttpStatusCode.BadRequest, "MapFull");
 
         await Db(async db =>
         {
-            Assert.Equal(4, await db.Users.CountAsync());
-            Assert.Equal(4, await db.Villages.Select(v => new { v.X, v.Y }).Distinct().CountAsync());
+            Assert.Equal(places, await db.Users.CountAsync());
+            Assert.Equal(places, await db.Villages.Select(v => new { v.X, v.Y }).Distinct().CountAsync());
         });
     }
 

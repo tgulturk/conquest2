@@ -10,6 +10,7 @@ interface Props {
   /** Already chosen on the map; without it the form asks for coordinates. */
   target?: Target
   reload: () => Promise<void>
+  submitLabel?: string
 }
 
 /** What catapults may aim at: everything but the main building, the workshop and the hidden store. */
@@ -19,7 +20,7 @@ const shootable = Object.keys(tr.buildingNames)
 
 const catapult = 9
 
-export default function AttackForm({ village, target, reload }: Props) {
+export default function AttackForm({ village, target, reload, submitLabel = tr.send }: Props) {
   const { error, busy, run } = useAction(reload)
   const [x, setX] = useState('')
   const [y, setY] = useState('')
@@ -61,16 +62,24 @@ export default function AttackForm({ village, target, reload }: Props) {
         {available.map((unit) => {
           const id = Number(unit.id)
           return (
-            <label key={id}>
-              {tr.unitNames[id]} ({unit.home})
-              <input
-                type="number"
-                min="0"
-                max={Number(unit.home)}
-                value={counts[id] ?? ''}
-                onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
-              />
-            </label>
+            <div key={id} className="amount-row">
+              <label>
+                <img className="amount-icon" src={`/assets/panel/unit-${id}.png`} alt="" />
+                <span>
+                  {tr.unitNames[id]} ({unit.home})
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  max={Number(unit.home)}
+                  value={counts[id] ?? ''}
+                  onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
+                />
+              </label>
+              <button type="button" className="max" onClick={() => setCounts((old) => ({ ...old, [id]: String(unit.home) }))}>
+                {tr.max}
+              </button>
+            </div>
           )
         })}
         {chosen[catapult - 1] > 0 && (
@@ -92,7 +101,7 @@ export default function AttackForm({ village, target, reload }: Props) {
         </p>
       )}
       <button type="submit" disabled={busy}>
-        {tr.send}
+        {submitLabel}
       </button>
       {sent && <p role="status">{tr.sentOff}</p>}
     </form>

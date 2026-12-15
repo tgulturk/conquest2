@@ -12,11 +12,12 @@ interface Props {
   /** The player's other villages, offered as a shortcut for the coordinates. */
   others?: Village[]
   reload: () => Promise<void>
+  submitLabel?: string
 }
 
 const empty = { wood: '', clay: '', iron: '' }
 
-export default function TradeForm({ village, target, others = [], reload }: Props) {
+export default function TradeForm({ village, target, others = [], reload, submitLabel = tr.send }: Props) {
   const { error, busy, run } = useAction(reload)
   const [x, setX] = useState('')
   const [y, setY] = useState('')
@@ -71,16 +72,31 @@ export default function TradeForm({ village, target, others = [], reload }: Prop
       <div className="fields">
         {!target && <TargetFields x={x} y={y} onX={setX} onY={setY} />}
         {resources.map(([key, label]) => (
-          <label key={key}>
-            {label}
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={load[key]}
-              onChange={(event) => setLoad((old) => ({ ...old, [key]: event.target.value }))}
-            />
-          </label>
+          <div key={key} className="amount-row">
+            <label>
+              <img className="amount-icon" src={`/assets/hud/icon-${key}.png`} alt="" />
+              <span>{label}</span>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={load[key]}
+                onChange={(event) => setLoad((old) => ({ ...old, [key]: event.target.value }))}
+              />
+            </label>
+            <button
+              type="button"
+              className="max"
+              onClick={() => {
+                // What the village has, and what the free merchants can still carry beside the other two.
+                const room = Number(village.merchants.free) * Number(village.merchants.capacity) - (total - Number(load[key]))
+                const most = Math.max(0, Math.min(Math.floor(Number(village.resources[key])), room))
+                setLoad((old) => ({ ...old, [key]: String(most) }))
+              }}
+            >
+              {tr.max}
+            </button>
+          </div>
         ))}
       </div>
       {total > 0 && (
@@ -95,7 +111,7 @@ export default function TradeForm({ village, target, others = [], reload }: Prop
         </p>
       )}
       <button type="submit" disabled={busy}>
-        {tr.send}
+        {submitLabel}
       </button>
       {sent && <p role="status">{tr.sentOff}</p>}
     </form>

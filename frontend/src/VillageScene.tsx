@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type MouseEvent, type PointerEve
 import { useNavigate } from 'react-router'
 import type { Village } from './api/client'
 import Asset from './Asset'
-import { villageBackgrounds, wallStage } from './assets'
+import { villageBackground, wallStage } from './assets'
 import { tr } from './i18n/tr'
 import ResourceHud from './ResourceHud'
 import SidePanels from './SidePanels'
@@ -100,7 +100,6 @@ export default function VillageScene({ village, villages, elapsed, reload, onSel
       setDragging(true)
     }
     view.scrollLeft = from.left - dx
-    view.scrollTop = from.top - dy
   }
   const endDrag = () => {
     if (drag.current?.moved) setDragging(false)
@@ -180,13 +179,14 @@ export default function VillageScene({ village, villages, elapsed, reload, onSel
         event.preventDefault()
       }}
     >
+      <div className="stage-wide">
+        <Asset picture={villageBackground} className="backdrop" />
       <div
         className={onWall ? 'stage on-wall' : 'stage'}
         onMouseMove={(event) => setOnWall(touchesWall(event))}
         onMouseLeave={() => setOnWall(false)}
         onClick={(event) => touchesWall(event) && onSelect(11)}
       >
-        <Asset picture={villageBackgrounds[0]} className="backdrop" />
         {ring && <img className="wall-layer" src={ring.src} style={boxStyle(ring.box)} alt="" />}
         {ring && (
           <img
@@ -207,7 +207,9 @@ export default function VillageScene({ village, villages, elapsed, reload, onSel
         {ring && (
           <span className="tag wall-tag" style={{ left: `${gates[stage - 1][0]}%`, top: `${gates[stage - 1][1]}%` }}>
             {tr.buildingNames[11]}
-            <b>{wall}</b>
+            <small>
+              {tr.levelShort} {wall}
+            </small>
           </span>
         )}
         {ring && (
@@ -266,6 +268,7 @@ export default function VillageScene({ village, villages, elapsed, reload, onSel
             </Fragment>
           )
         })}
+      </div>
       </div>
     </div>
     <button type="button" className="scene-zoom" onClick={() => navigate(`/harita?koy=${village.id}`)}>

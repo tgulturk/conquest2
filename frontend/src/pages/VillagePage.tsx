@@ -78,14 +78,14 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           reload={reload}
         />
       )}
-      {villages && title && (
-        <Popup title={title} wide={page === '/harita'} onClose={closePage}>
+      {villages && page === '/harita' && (
+        <Suspense fallback={<p className="map-loading">{tr.loading}</p>}>
+          <MapView villages={villages} loadedAt={loadedAt} reload={reload} onBack={closePage} />
+        </Suspense>
+      )}
+      {villages && title && page !== '/harita' && (
+        <Popup title={title} onClose={closePage}>
           {menu}
-          {page === '/harita' && (
-            <Suspense fallback={<p>{tr.loading}</p>}>
-              <MapView villages={villages} loadedAt={loadedAt} reload={reload} />
-            </Suspense>
-          )}
           {page === '/genel-bakis' && <Overview villages={villages} elapsed={elapsed} />}
           {page === '/raporlar' && <Reports loadedAt={loadedAt} reload={reload} />}
           {page === '/mesajlar' && <Messages loadedAt={loadedAt} reload={reload} />}

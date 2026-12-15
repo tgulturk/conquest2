@@ -1919,6 +1919,10 @@ export interface components {
             own: boolean;
             /** Format: int32 */
             points: number | string;
+            /** Format: int32 */
+            ownerPoints: number | string;
+            /** Format: int32 */
+            ownerVillages: number | string;
         };
         MerchantsResponse: {
             /** Format: int32 */

@@ -18,8 +18,8 @@ public sealed record VillageState(
     double Speed,
     DateTimeOffset Now);
 
-/// <summary>A village as everyone sees it on the map. A null owner is a bandit village.</summary>
-public sealed record MapVillage(Guid Id, string Name, int X, int Y, string? Owner, bool Own, int Points);
+/// <summary>A village as everyone sees it on the map. A null owner is a bandit village. The owner's points and villages are all they have in the world.</summary>
+public sealed record MapVillage(Guid Id, string Name, int X, int Y, string? Owner, bool Own, int Points, int OwnerPoints, int OwnerVillages);
 
 public sealed record MapState(int Size, IReadOnlyList<MapVillage> Villages);
 

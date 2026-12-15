@@ -5,12 +5,14 @@ interface Props {
   title?: string
   /** A wide screen, such as the map. */
   wide?: boolean
+  /** A thin window, for a short list. */
+  narrow?: boolean
   onClose: () => void
   children: ReactNode
 }
 
 /** A window in the middle of the screen over the village, in the style of the drawers. */
-export default function Popup({ title, wide, onClose, children }: Props) {
+export default function Popup({ title, wide, narrow, onClose, children }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -20,7 +22,7 @@ export default function Popup({ title, wide, onClose, children }: Props) {
   return (
     <div className="pop-back" onClick={onClose}>
       <div
-        className={wide ? 'pop wide' : 'pop'}
+        className={wide ? 'pop wide' : narrow ? 'pop narrow' : 'pop'}
         role="dialog"
         aria-modal="true"
         aria-label={title}

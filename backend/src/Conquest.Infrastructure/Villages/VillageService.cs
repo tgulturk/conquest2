@@ -346,12 +346,19 @@ internal sealed class VillageService(
             .Where(u => db.Villages.Any(v => v.WorldId == worldId && v.OwnerId == u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.UserName!, cancellationToken);
 
+        var totals = villages
+            .Where(v => v.OwnerId is not null)
+            .GroupBy(v => v.OwnerId!.Value)
+            .ToDictionary(g => g.Key, g => (Points: g.Sum(v => v.Points), Count: g.Count()));
+
         return new MapState(size, villages
             .Select(v => new MapVillage(
                 v.Id, v.Name, v.X, v.Y,
                 v.OwnerId is { } owner ? owners.GetValueOrDefault(owner) : null,
                 v.OwnerId == userId,
-                v.Points))
+                v.Points,
+                v.OwnerId is { } o1 ? totals[o1].Points : 0,
+                v.OwnerId is { } o2 ? totals[o2].Count : 0))
             .ToList());
     }
 

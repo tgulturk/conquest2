@@ -731,10 +731,24 @@
     box-shadow: none;
   }
 
-  .immersive .stage {
-    width: max(100cqw, 100cqh * 16 / 9);
+  /* The picture fills the screen. On a screen wider than 16:9 the top and bottom are cropped evenly; only sideways panning is left on a narrow one. */
+  .immersive .stage-wide {
+    width: max(100cqw, 100cqh * 2);
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2 / 1;
+  }
+
+  /* Within 5% of 2:1 the picture takes the screen's width exactly, stretched by that little, so that there is no sideways scroll. */
+  @media (min-aspect-ratio: 19 / 10) {
+    .immersive .stage-wide {
+      width: 100cqw;
+      height: max(100cqh, 50cqw);
+      aspect-ratio: auto;
+    }
+
+    .immersive .backdrop > img {
+      object-fit: fill;
+    }
   }
 
   /* Which village this is: name, coordinates, points and loyalty, between the resource bar and the cog. */
@@ -895,6 +909,10 @@
       0 1rem 3rem rgb(0 0 0 / 0.6);
   }
 
+  .pop.narrow {
+    width: min(26rem, 100%);
+  }
+
   .pop.wide {
     width: min(78rem, 100%);
   }
@@ -949,6 +967,35 @@
     box-shadow: none;
   }
 
+  /* Buttons and fields in the window wear the window's brown and gold, not the page's slate. */
+  .pop-body button {
+    color: #f3ead2;
+    background: linear-gradient(135deg, #8c6d3f, #5a4326);
+    border-color: #c8a05a;
+  }
+
+  .pop-body button:disabled {
+    color: #a99a78;
+    background: rgb(0 0 0 / 0.25);
+    border-color: rgb(214 170 105 / 0.3);
+  }
+
+  .pop-body button[type='submit'],
+  .pop-body button.primary,
+  .pop-body .toolbar button[aria-pressed='true'] {
+    color: #2a1b0e;
+    background: linear-gradient(135deg, #e6c98a, #c8a05a);
+    border-color: #e6c98a;
+  }
+
+  .pop-body input,
+  .pop-body select,
+  .pop-body textarea {
+    color: #f3ead2;
+    background: rgb(0 0 0 / 0.3);
+    border-color: rgb(214 170 105 / 0.45);
+  }
+
   .pop-menu {
     display: flex;
     flex-wrap: wrap;
@@ -970,6 +1017,160 @@
     border-radius: 0.4rem;
   }
 
+  /* Beside the mouse over a village on the map. */
+  .map-tip {
+    position: fixed;
+    z-index: 250;
+    width: 17rem;
+    overflow: hidden;
+    pointer-events: none;
+    color: #f3ead2;
+    background: linear-gradient(135deg, rgb(70 46 26 / 0.96), rgb(34 22 13 / 0.96));
+    border: 1px solid rgb(214 170 105 / 0.7);
+    border-radius: 0.5rem;
+    box-shadow:
+      inset 0 1px 0 rgb(255 240 210 / 0.3),
+      0 0.5rem 1.5rem rgb(0 0 0 / 0.55);
+  }
+
+  .map-tip h3 {
+    margin: 0;
+    padding: 0.35rem 0.7rem;
+    font-family: var(--font-title);
+    font-size: 1rem;
+    color: #2a1b0e;
+    background: linear-gradient(180deg, #e6c98a, #c8a05a);
+  }
+
+  .map-tip dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.8rem;
+    margin: 0;
+    padding: 0.5rem 0.7rem 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .map-tip dt {
+    color: #d8caa5;
+  }
+
+  .map-tip dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  /* The facts of a village on the map: two columns of label and value. */
+  .village-facts {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0 0 0.9rem;
+  }
+
+  .village-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid rgb(214 170 105 / 0.2);
+  }
+
+  .village-facts dt {
+    color: #d8caa5;
+  }
+
+  .village-facts dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    color: #f3ead2;
+  }
+
+  /* Real tabs: the active one is joined to the panel below it. */
+  .village-tabs {
+    display: flex;
+    gap: 0.2rem;
+    margin-bottom: -1px;
+    position: relative;
+  }
+
+  .pop-body .village-tabs button {
+    flex: 1;
+    min-height: 0;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.9rem;
+    color: #d8caa5;
+    background: rgb(0 0 0 / 0.25);
+    border: 1px solid rgb(214 170 105 / 0.35);
+    border-bottom-color: rgb(214 170 105 / 0.55);
+    border-radius: 0.45rem 0.45rem 0 0;
+  }
+
+  .pop-body .village-tabs button[aria-selected='true'] {
+    color: #2a1b0e;
+    background: linear-gradient(180deg, #e6c98a, #c8a05a);
+    border-color: #e6c98a;
+  }
+
+  .village-tab-body {
+    padding: 0.7rem;
+    background: rgb(0 0 0 / 0.18);
+    border: 1px solid rgb(214 170 105 / 0.55);
+    border-radius: 0 0 0.45rem 0.45rem;
+  }
+
+  .village-tab-body > p:first-child {
+    margin-top: 0;
+  }
+
+  /* A unit or a resource: picture, name, count field and the fill-to-most button. */
+  .pop-body .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .amount-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .amount-row label {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .amount-row label span {
+    flex: 1;
+  }
+
+  .amount-row input {
+    width: 6.5rem;
+    flex: none;
+  }
+
+  .amount-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+    object-fit: contain;
+  }
+
+  .pop-body .max {
+    min-height: 0;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .pop-body form > button[type='submit'] {
+    width: 100%;
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .pop-menu button.active,
   .pop-menu a.active {
     color: #2a1b0e;
     background: linear-gradient(135deg, #e6c98a, #c8a05a);
@@ -1141,10 +1342,19 @@
     padding: 0.4rem 0.6rem;
   }
 
-  .stage {
+  .stage-wide {
     position: relative;
     width: 100%;
     height: 100%;
+  }
+
+  /* The village of the old 16:9 picture sits in the middle of the 2:1 one; the sides are scenery only. All spots are percent of this box. */
+  .stage {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% / 18);
+    width: calc(100% * 8 / 9);
   }
 
   .scene .house {
@@ -1297,9 +1507,9 @@
       overflow-x: auto;
     }
 
-    .stage {
+    .stage-wide {
       width: auto;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 2 / 1;
     }
   }
 
@@ -1595,14 +1805,113 @@
     display: block;
   }
 
-  .legend span::before {
-    content: '';
-    display: inline-block;
-    width: 0.8em;
-    height: 0.8em;
-    margin-right: 0.3em;
-    background: var(--colour);
-    border-radius: 2px;
+  /* The map is the whole screen, like the village; its controls float over it. */
+  .map-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: var(--color-bg);
+  }
+  .map-screen .map {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .map-tools {
+    position: absolute;
+    top: 2rem;
+    right: 0.6rem;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+  .map-tools button,
+  .map-legend,
+  .map-pick {
+    min-height: 0;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.85rem;
+    color: #f3ead2;
+    background:
+      linear-gradient(180deg, rgb(255 236 200 / 0.16), rgb(255 236 200 / 0) 45%),
+      linear-gradient(135deg, rgb(92 62 36 / 0.5), rgb(44 29 17 / 0.42));
+    backdrop-filter: blur(14px) saturate(1.5);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    border: 1px solid rgb(214 170 105 / 0.55);
+    border-radius: 0.5em;
+    box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.45), 0 0.3em 0.9em rgb(0 0 0 / 0.35);
+  }
+  .map-tools button:hover {
+    color: #fff6dc;
+    background:
+      linear-gradient(180deg, rgb(255 236 200 / 0.26), rgb(255 236 200 / 0.04) 45%),
+      linear-gradient(135deg, rgb(120 82 48 / 0.6), rgb(60 40 24 / 0.5));
+  }
+  .map-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .map-legend {
+    margin: 0;
+    padding: 0.4rem 0.7rem;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+  }
+  .map-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .map-legend i {
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: 0 0 0.45rem 0.1rem var(--swatch);
+  }
+  .map-legend i.grey {
+    box-shadow: none;
+    border: 1px solid rgb(255 255 255 / 0.25);
+  }
+  .map-info {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 4.6rem;
+    z-index: 5;
+    width: min(26rem, calc(100% - 1rem));
+    max-height: 60%;
+    padding: 0.4rem 0.8rem;
+    overflow: auto;
+    background: var(--color-raised);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.5rem;
+    box-shadow: 0 8px 24px #0008;
+  }
+
+  .map-error {
+    position: absolute;
+    top: 2rem;
+    left: 0.5rem;
+    z-index: 5;
+  }
+
+  .map-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    background: var(--color-bg);
   }
 
   .pick {

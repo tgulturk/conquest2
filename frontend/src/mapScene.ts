@@ -1,32 +1,52 @@
-import { Application, Container, Graphics, GraphicsContext, Text } from 'pixi.js'
+import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js'
 import type { MapVillage } from './api/client'
+import { MAP_PIXELS, slotAt, slotNear, tierOf } from './mapTiles'
 
-const TILE = 32
-const MAX_SCALE = 3
+const MAX_SCALE = 2.5
+const START_SCALE = 0.55
 /** A press that moves less than this is a tap, not a drag. */
 const TAP_SLOP = 8
-/** Below this zoom the houses are drawn larger than their tiles, so that they can still be seen. */
-const SMALLEST_HOUSE = 0.6
+/** The strip along the top and the left edge that carries the coordinates. */
+const AXIS = 22
+/** A village picture is this many cells wide; its meadow fades out, so it blends into the map. */
+const VILLAGE_CELLS = 3
+/** How close to a clearing a tap must land to pick it, in cells. */
+const TAP_REACH = 1.1
 
-export const colours = {
-  current: '#ffd43b',
-  own: '#4dabf7',
-  other: '#e8590c',
-  bandit: '#adb5bd',
+/** The gold of the glow, the same as the highlight of the buildings in the village. */
+const GLOW = 0xf2c14e
+
+/** How a village relates to the player; each has its own soft glow on the map. */
+export type Relation = 'active' | 'own' | 'clan' | 'ally' | 'enemy' | 'bandit' | 'other'
+
+export const RELATION_COLORS: Record<Relation, number | null> = {
+  active: 0xffffff,
+  own: 0xf2c14e,
+  clan: 0x1b2f8a,
+  ally: 0x2ec4c6,
+  enemy: 0xff2800,
+  bandit: null,
+  other: null,
 }
 
-function house(colour: string) {
-  return new GraphicsContext()
-    .poly([4, 15, 16, 5, 28, 15])
-    .rect(7, 15, 18, 12)
-    .fill(colour)
-    .stroke({ width: 1.5, color: '#1b1b1b' })
-    .rect(14, 19, 5, 8)
-    .fill('#1b1b1b')
+/** The resting glow is much fainter than the gold one under the mouse. */
+const AURA_ALPHA = 0.1
+
+/**
+ * Clans do not exist on the server yet, so only these relations can be told apart for now. Once a village
+ * carries a clan relation, it is read here.
+ */
+export function relationOf(village: MapVillage, activeId: string | undefined): Relation {
+  if (village.id === activeId) return 'active'
+  if (village.own) return 'own'
+  if (village.owner === null) return 'bandit'
+  const extra = (village as { relation?: string }).relation
+  return extra === 'clan' || extra === 'ally' || extra === 'enemy' ? extra : 'other'
 }
 
 export interface MapScene {
-  show(villages: MapVillage[], size: number, currentId: string): void
+  setActive(id: string | undefined): void
+  show(villages: MapVillage[], size: number): void
   select(tile: { x: number; y: number } | null): void
   zoomBy(factor: number): void
   centreOn(x: number, y: number): void
@@ -34,15 +54,20 @@ export interface MapScene {
 }
 
 /**
- * Draws the map into the host and handles dragging, pinching, the wheel and taps. Renders only when
- * something changed, so an idle map costs nothing.
+ * Draws the map picture with the villages standing on its clearings, and handles dragging, pinching, the
+ * wheel and taps. It draws only when something changed, so an idle map costs nothing.
  */
-export async function createMapScene(host: HTMLElement, onTap: (x: number, y: number) => void): Promise<MapScene> {
+export async function createMapScene(
+  host: HTMLElement,
+  onTap: (tile: { x: number; y: number } | null) => void,
+  /** The village under the mouse, with where the mouse is on the screen; null when there is none. */
+  onHover: (village: MapVillage | null, x: number, y: number) => void = () => {},
+): Promise<MapScene> {
   const app = new Application()
   await app.init({
     width: host.clientWidth,
     height: host.clientHeight,
-    background: '#2b5d34',
+    background: '#1f3a22',
     antialias: true,
     autoDensity: true,
     resolution: window.devicePixelRatio,
@@ -50,45 +75,155 @@ export async function createMapScene(host: HTMLElement, onTap: (x: number, y: nu
   })
   host.appendChild(app.canvas)
 
-  const world = new Container()
-  const ground = new Graphics()
-  const axis = new Container()
-  const houses = new Container()
-  const selection = new Graphics().rect(0, 0, TILE, TILE).stroke({ width: 3, color: '#ffffff' })
-  selection.visible = false
-  world.addChild(ground, axis, houses, selection)
-  app.stage.addChild(world)
-
-  const contexts = {
-    current: house(colours.current),
-    own: house(colours.own),
-    other: house(colours.other),
-    bandit: house(colours.bandit),
+  const load = async (url: string) => {
+    const texture = await Assets.load<Texture>(url)
+    texture.source.autoGenerateMipmaps = true
+    texture.source.scaleMode = 'linear'
+    return texture
   }
-  let size = 50
-  let drawnSize = 0
+  const [ground, ...villageTextures] = await Promise.all([
+    load('/map/world.jpg'),
+    ...[1, 2, 3, 4].map((tier) => load(`/map/village_t${tier}.webp`)),
+  ])
+
+  const world = new Container()
+  const background = new Sprite(ground)
+  background.width = MAP_PIXELS
+  background.height = MAP_PIXELS
+  const auras = new Container()
+  const glows = new Container()
+  const places = new Container()
+  const shines = new Container()
+  world.addChild(background, auras, glows, places, shines)
+  const axes = new Container()
+  const axisBack = new Graphics()
+  axes.addChild(axisBack)
+  app.stage.addChild(world, axes)
+
+  const labels: Text[] = []
+  const label = (index: number) => {
+    let text = labels[index]
+    if (!text) {
+      text = new Text({ text: '', style: { fontSize: 11, fill: '#f1e9d2', fontFamily: 'sans-serif' } })
+      text.anchor.set(0.5)
+      axes.addChild(text)
+      labels[index] = text
+    }
+    text.visible = true
+    return text
+  }
+
+  let size = 20
+  let cell = MAP_PIXELS / size
+  let villages: { village: MapVillage; px: number; py: number; sprite: Sprite }[] = []
+  let selected: { x: number; y: number } | null = null
+  let hovered: string | null = null
+  let activeId: string | undefined
+
+  /** The faint resting glow under every village, coloured by how it relates to the player. */
+  const paintAuras = () => {
+    auras.removeChildren().forEach((child) => child.destroy())
+    for (const { village, px, py, sprite } of villages) {
+      const color = RELATION_COLORS[relationOf(village, activeId)]
+      if (color === null) continue
+      const halo = new Graphics()
+      const radius = sprite.width * 0.4
+      const steps = 8
+      for (let step = 0; step < steps; step++) {
+        halo.circle(0, 0, radius * (0.85 + (0.5 * step) / steps)).fill({ color, alpha: AURA_ALPHA })
+      }
+      halo.position.set(px, py)
+      auras.addChild(halo)
+    }
+    draw()
+  }
+
+  const extent = () => MAP_PIXELS * world.scale.x
+  /** The smallest zoom: the picture still covers the whole view, so there is never empty ground to see. */
+  const minScale = () => Math.max(app.screen.width, app.screen.height) / MAP_PIXELS
+
+  /** Where a cell is drawn: on its clearing, or in its middle when it has none. */
+  const placeOf = (x: number, y: number) => {
+    const slot = slotAt(x, y)
+    return slot ? { px: slot.px, py: slot.py } : { px: (x + 0.5) * cell, py: (y + 0.5) * cell }
+  }
+
+  /**
+   * The villages under the mouse or picked glow gold and get brighter, like the buildings of a village do.
+   * No filters: a soft gold disc is stacked from a few see-through circles under the village, and a
+   * lighter copy of the village is added on top of it.
+   */
+  const highlight = () => {
+    glows.removeChildren().forEach((child) => child.destroy())
+    shines.removeChildren().forEach((child) => child.destroy())
+    for (const { village, px, py, sprite } of villages) {
+      const on = village.id === hovered || (selected?.x === Number(village.x) && selected?.y === Number(village.y))
+      if (!on) continue
+      const halo = new Graphics()
+      const radius = sprite.width * 0.4
+      const steps = 10
+      for (let step = 0; step < steps; step++) {
+        halo.circle(0, 0, radius * (0.85 + (0.5 * step) / steps)).fill({ color: GLOW, alpha: 0.16 })
+      }
+      halo.position.set(px, py)
+      glows.addChild(halo)
+
+      const shine = new Sprite(sprite.texture)
+      shine.anchor.set(0.5)
+      shine.width = sprite.width
+      shine.height = sprite.height
+      shine.position.set(px, py)
+      shine.blendMode = 'add'
+      shine.alpha = 0.22
+      shines.addChild(shine)
+    }
+    draw()
+  }
+
+  const render = () => {
+    const scale = world.scale.x
+    const { width, height } = app.screen
+
+    // The coordinate strips stay on the screen edges.
+    axisBack.clear()
+    axisBack.rect(0, 0, width, AXIS).fill({ color: '#1b1b1b', alpha: 0.75 })
+    axisBack.rect(0, 0, AXIS, height).fill({ color: '#1b1b1b', alpha: 0.75 })
+    const step = Math.max(1, Math.ceil(30 / (cell * scale)))
+    let shown = 0
+    for (let x = 0; x < size; x += step) {
+      const px = world.x + (x + 0.5) * cell * scale
+      if (px < AXIS || px > width) continue
+      const text = label(shown++)
+      text.text = String(x)
+      text.position.set(px, AXIS / 2)
+    }
+    for (let y = 0; y < size; y += step) {
+      const py = world.y + (y + 0.5) * cell * scale
+      if (py < AXIS || py > height) continue
+      const text = label(shown++)
+      text.text = String(y)
+      text.position.set(AXIS / 2, py)
+    }
+    for (let i = shown; i < labels.length; i++) labels[i].visible = false
+
+    app.render()
+  }
 
   let frame = 0
   const draw = () => {
     frame ||= requestAnimationFrame(() => {
       frame = 0
-      app.render()
+      render()
     })
   }
 
-  const sizeHouses = () => {
-    const boost = Math.max(1, SMALLEST_HOUSE / world.scale.x)
-    for (const marker of houses.children) marker.scale.set(boost)
-  }
-
-  const minScale = () => Math.min(1, Math.min(app.screen.width, app.screen.height) / (size * TILE))
-
-  // The middle of the view never leaves the map.
+  // The picture always fills the view when it is bigger than it, and sits in the middle when it is smaller.
   const clamp = () => {
-    const extent = size * TILE * world.scale.x
     const { width, height } = app.screen
-    world.x = Math.min(width / 2, Math.max(width / 2 - extent, world.x))
-    world.y = Math.min(height / 2, Math.max(height / 2 - extent, world.y))
+    const fit = (view: number, position: number) =>
+      extent() <= view ? (view - extent()) / 2 : Math.min(0, Math.max(view - extent(), position))
+    world.x = fit(width, world.x)
+    world.y = fit(height, world.y)
     draw()
   }
 
@@ -99,7 +234,6 @@ export async function createMapScene(host: HTMLElement, onTap: (x: number, y: nu
     world.x = x - (x - world.x) * ratio
     world.y = y - (y - world.y) * ratio
     world.scale.set(scale)
-    sizeHouses()
     clamp()
   }
 
@@ -124,9 +258,36 @@ export async function createMapScene(host: HTMLElement, onTap: (x: number, y: nu
     }
   }
 
+  const hover = (event: PointerEvent) => {
+    const point = at(event)
+    const slot = slotNear((point.x - world.x) / world.scale.x, (point.y - world.y) / world.scale.x, cell * TAP_REACH)
+    const found = slot && villages.find(({ village }) => Number(village.x) === slot.x && Number(village.y) === slot.y)
+    const id = found ? found.village.id : null
+    host.style.cursor = slot ? 'pointer' : ''
+    if (id !== hovered) {
+      hovered = id
+      highlight()
+    }
+    onHover(found ? found.village : null, event.clientX, event.clientY)
+  }
+
+  const leave = () => {
+    host.style.cursor = ''
+    if (hovered !== null) {
+      hovered = null
+      highlight()
+    }
+    onHover(null, 0, 0)
+  }
+
   const move = (event: PointerEvent) => {
     const before = pointers.get(event.pointerId)
-    if (!before) return
+    if (!before) {
+      if (event.pointerType === 'mouse' && pointers.size === 0) hover(event)
+      return
+    }
+    // Dragging the map, so no tooltip.
+    onHover(null, 0, 0)
     const point = at(event)
     const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1]
     pointers.set(event.pointerId, point)
@@ -152,9 +313,10 @@ export async function createMapScene(host: HTMLElement, onTap: (x: number, y: nu
     if (!pointers.delete(event.pointerId) || !pressed || event.type !== 'pointerup') return
     pressed = null
     const point = at(event)
-    const x = Math.floor((point.x - world.x) / world.scale.x / TILE)
-    const y = Math.floor((point.y - world.y) / world.scale.y / TILE)
-    if (x >= 0 && y >= 0 && x < size && y < size) onTap(x, y)
+    const px = (point.x - world.x) / world.scale.x
+    const py = (point.y - world.y) / world.scale.x
+    const slot = slotNear(px, py, cell * TAP_REACH)
+    onTap(slot ? { x: slot.x, y: slot.y } : null)
   }
 
   const wheel = (event: WheelEvent) => {
@@ -167,58 +329,49 @@ export async function createMapScene(host: HTMLElement, onTap: (x: number, y: nu
   host.addEventListener('pointermove', move)
   host.addEventListener('pointerup', up)
   host.addEventListener('pointercancel', up)
+  host.addEventListener('pointerleave', leave)
   host.addEventListener('wheel', wheel, { passive: false })
 
   const resize = new ResizeObserver(() => {
     app.renderer.resize(host.clientWidth, host.clientHeight)
+    world.scale.set(Math.max(world.scale.x, minScale()))
     clamp()
   })
   resize.observe(host)
 
-  const drawGround = () => {
-    ground.clear()
-    ground.rect(0, 0, size * TILE, size * TILE).fill('#4c8c4a')
-    for (let x = 0; x < size; x++) {
-      for (let y = (x + 1) % 2; y < size; y += 2) ground.rect(x * TILE, y * TILE, TILE, TILE)
-    }
-    ground.fill('#478445')
-
-    for (const label of axis.removeChildren()) label.destroy()
-    for (let i = 0; i < size; i += 5) {
-      for (let j = 0; j < size; j += 5) {
-        const label = new Text({ text: `${i}|${j}`, style: { fontSize: 8, fill: '#e9ecef' } })
-        label.position.set(i * TILE + 2, j * TILE + 1)
-        label.alpha = 0.6
-        axis.addChild(label)
-      }
-    }
-  }
+  world.scale.set(Math.max(START_SCALE, minScale()))
 
   return {
-    show(villages, mapSize, currentId) {
+    show(list, mapSize) {
       size = mapSize
-      if (drawnSize !== size) {
-        drawGround()
-        drawnSize = size
-      }
+      cell = MAP_PIXELS / size
+      places.removeChildren().forEach((child) => child.destroy())
+      villages = list.map((village) => {
+        const { px, py } = placeOf(Number(village.x), Number(village.y))
+        const sprite = new Sprite(villageTextures[tierOf(Number(village.points)) - 1])
+        sprite.anchor.set(0.5)
+        sprite.width = sprite.height = cell * VILLAGE_CELLS
+        sprite.position.set(px, py)
+        // A bandit village is the same picture under a grey filter.
+        if (village.owner === null) sprite.tint = 0x8c8c8c
+        return { village, px, py, sprite }
+      })
+      // Lower villages are drawn over the ones above them, as they would overlap on the ground.
+      for (const { sprite } of [...villages].sort((a, b) => a.py - b.py)) places.addChild(sprite)
+      hovered = null
+      paintAuras()
+      highlight()
+      clamp()
+    },
 
-      for (const old of houses.removeChildren()) old.destroy()
-      for (const village of villages) {
-        const kind =
-          village.id === currentId ? 'current' : village.own ? 'own' : village.owner === null ? 'bandit' : 'other'
-        const marker = new Graphics(contexts[kind])
-        marker.pivot.set(TILE / 2)
-        marker.position.set((Number(village.x) + 0.5) * TILE, (Number(village.y) + 0.5) * TILE)
-        houses.addChild(marker)
-      }
-      sizeHouses()
-      draw()
+    setActive(id) {
+      activeId = id
+      paintAuras()
     },
 
     select(tile) {
-      selection.visible = tile !== null
-      if (tile) selection.position.set(tile.x * TILE, tile.y * TILE)
-      draw()
+      selected = tile
+      highlight()
     },
 
     zoomBy(factor) {
@@ -226,10 +379,11 @@ export async function createMapScene(host: HTMLElement, onTap: (x: number, y: nu
     },
 
     centreOn(x, y) {
-      world.scale.set(1)
-      sizeHouses()
-      world.x = app.screen.width / 2 - (x + 0.5) * TILE * world.scale.x
-      world.y = app.screen.height / 2 - (y + 0.5) * TILE * world.scale.y
+      const { px, py } = placeOf(x, y)
+      const scale = Math.max(START_SCALE, minScale())
+      world.scale.set(scale)
+      world.x = app.screen.width / 2 - px * scale
+      world.y = app.screen.height / 2 - py * scale
       clamp()
     },
 
@@ -240,8 +394,9 @@ export async function createMapScene(host: HTMLElement, onTap: (x: number, y: nu
       host.removeEventListener('pointermove', move)
       host.removeEventListener('pointerup', up)
       host.removeEventListener('pointercancel', up)
+      host.removeEventListener('pointerleave', leave)
       host.removeEventListener('wheel', wheel)
-      for (const context of Object.values(contexts)) context.destroy()
+      // The textures stay in the Assets cache: a map opened again, or a second one mounting while this one goes, shares them.
       app.destroy({ removeView: true }, { children: true })
     },
   }

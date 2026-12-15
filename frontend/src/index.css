@@ -532,7 +532,7 @@
     display: flex;
     align-items: center;
     gap: 0.5em;
-    width: auto;
+    width: max-content;
     height: auto;
     min-height: 0;
     padding: 0.35em 0.5em;
@@ -552,6 +552,37 @@
     flex-direction: row-reverse;
     border-right: 0;
     border-radius: 0.6em 0 0 0.6em;
+  }
+
+  /* The name of the drawer, on hover or focus. */
+  .drawer-tab::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 100%;
+    margin-top: 0.4em;
+    padding: 0.25em 0.7em;
+    font-size: 0.95em;
+    white-space: nowrap;
+    color: #f3ead2;
+    background: rgb(34 22 13 / 0.92);
+    border: 1px solid #c8a05a;
+    border-radius: 0.4em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .drawer.left .drawer-tab::after {
+    left: 0;
+  }
+
+  .drawer.right .drawer-tab::after {
+    right: 0;
+  }
+
+  .drawer-tab:hover::after,
+  .drawer-tab:focus-visible::after {
+    opacity: 1;
   }
 
   .drawer-badge,

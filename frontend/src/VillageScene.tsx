@@ -5,6 +5,7 @@ import Asset from './Asset'
 import { villageBackgrounds, wallStage } from './assets'
 import { tr } from './i18n/tr'
 import ResourceHud from './ResourceHud'
+import SidePanels from './SidePanels'
 import { extras, spots, wallLayers, type Box } from './sceneLayout'
 
 /** A box of the picture, restated in percent of another box of it. */
@@ -39,6 +40,8 @@ const boxStyle = ([left, top, width, height]: Box) => ({
 
 interface Props {
   village: Village
+  elapsed: number
+  reload: () => Promise<void>
   onSelect: (id: number) => void
 }
 
@@ -52,7 +55,7 @@ const places = [
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
 /** The village from above. A building opens its screen; the board, the mailbox and the platform open the pages. */
-export default function VillageScene({ village, onSelect }: Props) {
+export default function VillageScene({ village, elapsed, reload, onSelect }: Props) {
   const { buildings } = village
   const scene = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -112,6 +115,7 @@ export default function VillageScene({ village, onSelect }: Props) {
   return (
     <div className="scene-frame">
     <ResourceHud village={village} />
+    <SidePanels village={village} elapsed={elapsed} reload={reload} onSelect={onSelect} />
     <div className="scene" ref={scene}>
       <div
         className={onWall ? 'stage on-wall' : 'stage'}

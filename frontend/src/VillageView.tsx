@@ -1,11 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Village } from './api/client'
-import Asset from './Asset'
-import { unitPictures } from './assets'
 import BuildingScreen from './BuildingScreen'
 import { duration, unitBuilding } from './format'
-import { unitIcon } from './icons'
 import { tr } from './i18n/tr'
 import VillageScene from './VillageScene'
 
@@ -72,76 +69,49 @@ export default function VillageView({ village, others, elapsed, reload }: Props)
   }
 
   const left = (seconds: number | string) => duration(Math.max(0, Number(seconds) - elapsed))
-  const home = village.units.filter((unit) => Number(unit.home) > 0)
+  // The construction list and the troops at home are drawers over the village; what is left here is what they do not show.
+  const side = village.movements.length > 0 || village.training.length > 0
 
   return (
-    <section className="grid items-start gap-2 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <section className={side ? 'grid items-start gap-2 lg:grid-cols-[minmax(0,1fr)_19rem]' : 'grid gap-2'}>
       <div>
-        <VillageScene village={village} onSelect={show} />
+        <VillageScene village={village} elapsed={elapsed} reload={reload} onSelect={show} />
         <p className="text-xs text-muted">
           {tr.points}: {village.points} · {tr.loyalty}: {village.loyalty}
         </p>
       </div>
 
-      <aside className="grid gap-2">
-        {village.movements.length > 0 && (
-          <div className="sheet">
-            <h3>{tr.movements}</h3>
-            <ul>
-              {village.movements.map((march) => (
-                <Line key={march.id} onClick={() => show(6)} value={left(march.secondsLeft)} alarm={march.kind === 'Incoming'}>
-                  {movementKinds[march.kind]} · {march.villageName}
-                </Line>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className="sheet">
-          <h3>{tr.construction}</h3>
-          {village.queue.length === 0 ? (
-            <p className="text-muted">{tr.queueEmpty}</p>
-          ) : (
-            <ul>
-              {village.queue.map((order, index) => {
-                // Only the first order is being built; the time of a later one does not run yet.
-                const ahead = index === 0 ? 0 : Number(village.queue[index - 1].secondsLeft)
-                return (
-                  <Line
-                    key={order.id}
-                    onClick={() => show(1)}
-                    value={duration(Math.max(0, Number(order.secondsLeft) - Math.max(elapsed, ahead)))}
-                  >
-                    {tr.buildingNames[Number(order.buildingId)]} → {order.level}
+      {side && (
+        <aside className="grid gap-2">
+          {village.movements.length > 0 && (
+            <div className="sheet">
+              <h3>{tr.movements}</h3>
+              <ul>
+                {village.movements.map((march) => (
+                  <Line key={march.id} onClick={() => show(6)} value={left(march.secondsLeft)} alarm={march.kind === 'Incoming'}>
+                    {movementKinds[march.kind]} · {march.villageName}
                   </Line>
-                )
-              })}
-            </ul>
+                ))}
+              </ul>
+            </div>
           )}
-        </div>
 
-        <div className="sheet">
-          <h3>{tr.troops}</h3>
-          {home.length === 0 && <p className="text-muted">{tr.noUnitsHome}</p>}
-          <ul>
-            {home.map((unit) => (
-              <Line key={unit.id} onClick={() => show(6)} value={unit.home}>
-                <Asset picture={unitPictures[Number(unit.id)]} className="size-7">
-                  {unitIcon}
-                </Asset>
-                {tr.unitNames[Number(unit.id)]}
-              </Line>
-            ))}
-            {village.training.map((order) => (
-              <Line key={`t${order.id}`} onClick={() => show(unitBuilding[Number(order.unitId)])} value={left(order.secondsLeft)}>
-                <span className="text-muted">
-                  {order.remaining} {tr.unitNames[Number(order.unitId)]} · {tr.inTraining}
-                </span>
-              </Line>
-            ))}
-          </ul>
-        </div>
-      </aside>
+          {village.training.length > 0 && (
+            <div className="sheet">
+              <h3>{tr.troops}</h3>
+              <ul>
+                {village.training.map((order) => (
+                  <Line key={`t${order.id}`} onClick={() => show(unitBuilding[Number(order.unitId)])} value={left(order.secondsLeft)}>
+                    <span className="text-muted">
+                      {order.remaining} {tr.unitNames[Number(order.unitId)]} · {tr.inTraining}
+                    </span>
+                  </Line>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      )}
     </section>
   )
 }

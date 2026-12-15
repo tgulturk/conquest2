@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useNavigate } from 'react-router'
 import type { Village } from './api/client'
 import Asset from './Asset'
 import { villageBackgrounds, wallStage } from './assets'
@@ -61,13 +61,6 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
   const { buildings } = village
   const scene = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
-  const [, setParams] = useSearchParams()
-  /** The settings open over the village as a popup; the address says so, so back closes it. */
-  const openSettings = () =>
-    setParams((old) => {
-      old.set('ayarlar', '1')
-      return old
-    })
 
   // A narrow screen shows part of the picture: start from the middle, where the main building is.
   useEffect(() => {
@@ -201,13 +194,13 @@ export default function VillageScene({ village, others, elapsed, reload, onSelec
         })}
       </div>
     </div>
-    <button type="button" className="scene-gear" aria-label={tr.settings} onClick={openSettings}>
+    <button type="button" className="scene-gear" aria-label={tr.settings} onClick={() => navigate(`/ayarlar?koy=${village.id}`)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
         <circle cx="12" cy="12" r="3" />
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
       </svg>
     </button>
-    <button type="button" className="scene-zoom" onClick={() => navigate('/harita')}>
+    <button type="button" className="scene-zoom" onClick={() => navigate(`/harita?koy=${village.id}`)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
         <path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" />
         <path d="M9 4v13.5M15 6.5V20" />

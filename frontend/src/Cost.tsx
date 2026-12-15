@@ -1,7 +1,4 @@
-import Asset from './Asset'
-import { resourcePictures } from './assets'
 import { duration, resources } from './format'
-import { resourceIcons } from './icons'
 import { tr } from './i18n/tr'
 
 interface Props {
@@ -18,19 +15,25 @@ export default function Cost({ cost, seconds, population, stock }: Props) {
     <span className="cost">
       {resources.map(([key, label]) => (
         <span key={key} title={label} className={stock && stock(key) < Number(cost[key]) ? 'short' : undefined}>
-          <Asset picture={resourcePictures[key]}>{resourceIcons[key]}</Asset>
+          <img className="cost-icon" src={`/assets/hud/icon-${key}.png`} alt="" />
           <span className="sr-only">{label} </span>
           {Math.floor(Number(cost[key]))}
         </span>
       ))}
       {population !== undefined && (
         <span title={tr.population}>
-          <Asset picture={resourcePictures.population}>{resourceIcons.population}</Asset>
+          <img className="cost-icon" src="/assets/hud/icon-population.png" alt="" />
           <span className="sr-only">{tr.population} </span>
           {population}
         </span>
       )}
-      <time>{duration(Number(seconds))}</time>
+      <span title={tr.duration}>
+        <svg className="cost-clock" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <time>{duration(Number(seconds))}</time>
+      </span>
     </span>
   )
 }

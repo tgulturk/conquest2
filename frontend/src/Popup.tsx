@@ -1,0 +1,39 @@
+import { useEffect, type ReactNode } from 'react'
+import { tr } from './i18n/tr'
+
+interface Props {
+  title?: string
+  /** A wide screen, such as the map. */
+  wide?: boolean
+  onClose: () => void
+  children: ReactNode
+}
+
+/** A window in the middle of the screen over the village, in the style of the drawers. */
+export default function Popup({ title, wide, onClose, children }: Props) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div className="pop-back" onClick={onClose}>
+      <div
+        className={wide ? 'pop wide' : 'pop'}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="pop-head">
+          {title && <h2 className="pop-title">{title}</h2>}
+          <button type="button" className="pop-close" aria-label={tr.close} onClick={onClose}>
+            ×
+          </button>
+        </header>
+        <div className="pop-body">{children}</div>
+      </div>
+    </div>
+  )
+}

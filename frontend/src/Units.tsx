@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import { cancelResearch, cancelTraining, startResearch, train, type Village } from './api/client'
-import Asset from './Asset'
-import { unitPictures } from './assets'
 import Cost from './Cost'
 import { duration, resources, stockAt } from './format'
-import { unitIcon } from './icons'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 
@@ -17,11 +14,8 @@ interface Props {
 const needs = (missing: Village['units'][number]['missing']) =>
   `${tr.requires}: ${missing.map((r) => `${tr.buildingNames[Number(r.buildingId)]} ${r.level}`).join(', ')}`
 
-const face = (id: number) => (
-  <Asset picture={unitPictures[id]} className="face">
-    {unitIcon}
-  </Asset>
-)
+/** Pictures cut from docs/art/yanpaneller.jpeg by scripts/cut-panel-icons.py. */
+const face = (id: number) => <img className="face" src={`/assets/panel/unit-${id}.png`} alt="" />
 
 export function Garrison({ village }: { village: Village }) {
   const home = village.units.filter((unit) => Number(unit.home) > 0)
@@ -44,7 +38,7 @@ export function Garrison({ village }: { village: Village }) {
   )
 }
 
-export function Training({ village, elapsed, reload, ids, openSmithy }: Props & { ids: number[]; openSmithy: () => void }) {
+export function Training({ village, elapsed, reload, ids }: Props & { ids: number[] }) {
   const { error, busy, run } = useAction(reload)
   const [counts, setCounts] = useState<Record<number, string>>({})
   const orders = village.training.filter((order) => ids.includes(Number(order.unitId)))
@@ -65,7 +59,7 @@ export function Training({ village, elapsed, reload, ids, openSmithy }: Props & 
             const id = Number(unit.id)
             const name = tr.unitNames[id]
             return (
-              <li key={id}>
+              <li key={id} className={unit.research ? 'locked' : undefined}>
                 {face(id)}
                 <span>
                   <b>{name}</b> · {tr.home}: {unit.home}
@@ -73,9 +67,7 @@ export function Training({ village, elapsed, reload, ids, openSmithy }: Props & 
                   <Cost cost={unit.cost} seconds={unit.trainSeconds} population={unit.population} stock={stock} />
                 </span>
                 {unit.research ? (
-                  <button type="button" className="link" onClick={openSmithy}>
-                    {tr.researchFirst}
-                  </button>
+                  <em className="bad">{tr.researchFirst}</em>
                 ) : unit.missing.length > 0 ? (
                   <em>{needs(unit.missing)}</em>
                 ) : (

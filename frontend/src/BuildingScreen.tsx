@@ -157,16 +157,13 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
         const trained = Object.keys(unitBuilding)
           .map(Number)
           .filter((unit) => unitBuilding[unit] === id)
-        return trained.length > 0 ? <Training {...units} ids={trained} openSmithy={() => show(10)} /> : null
+        return trained.length > 0 ? <Training {...units} ids={trained} /> : null
       }
     }
   }
 
   return (
     <article className="building sheet">
-      <button type="button" className="link back" onClick={() => show(null)}>
-        ‹ {tr.backToVillage}
-      </button>
       <header>
         <Asset picture={buildingPictures[id]} className="portrait">
           {buildingIcons[id]}

@@ -47,6 +47,13 @@ async function signUp(page: Page, userName: string) {
 const enter = (page: Page, building: number) =>
   page.getByRole('button', { name: new RegExp(`^${tr.buildingNames[building]} \\d+$`) }).click()
 
+/** Closes any window, opens the menu from the cog, and goes to one of its pages. */
+const openPage = async (page: Page, name: string) => {
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: tr.settings }).click()
+  await page.getByRole('link', { name }).click()
+}
+
 const villageOf = (userName: string) =>
   `"Villages" where "OwnerId" = (select "Id" from "AspNetUsers" where "UserName" = '${userName}')`
 
@@ -95,10 +102,10 @@ test('one player attacks another and both get a report', async ({ page, browser 
   await form.getByLabel(`${tr.unitNames[3]} (20)`).fill('20')
   await form.getByRole('button', { name: tr.send }).click()
 
-  await page.getByRole('link', { name: tr.reports }).click()
+  await openPage(page, tr.reports)
   await expect(page.getByText(tr.attackerWon)).toBeVisible()
 
-  await other.getByRole('link', { name: tr.reports }).click()
+  await openPage(other, tr.reports)
   await other.getByRole('button', { name: tr.reportTabs.defence }).click()
   await expect(other.getByText(tr.attackerWon)).toBeVisible()
   await other.context().close()
@@ -106,7 +113,7 @@ test('one player attacks another and both get a report', async ({ page, browser 
 
 test('the map draws', async ({ page }) => {
   await signUp(page, newName('harita'))
-  await page.getByRole('link', { name: tr.map }).click()
+  await page.getByRole('button', { name: tr.map }).click()
   await expect(page.locator('.map canvas')).toBeVisible()
   await expect(page.getByRole('button', { name: tr.zoomIn })).toBeVisible()
 })

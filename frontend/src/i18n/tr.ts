@@ -60,7 +60,7 @@ export const tr = {
   fullIn: 'Depo dolmasına',
   trainTitle: 'Asker yetiştir',
   merchantsTitle: 'Tüccarlar',
-  researchFirst: 'Demircide araştır',
+  researchFirst: 'Araştırılmadı',
   allResearched: 'Araştırılacak birlik kalmadı.',
   buildingAbout: {
     1: 'İnşaatlar buradan yönetilir. Yükseldikçe yapım hızlanır.',
@@ -130,6 +130,7 @@ export const tr = {
   attack: 'Saldırı',
   send: 'Gönder',
   travelTime: 'Yürüme süresi',
+  duration: 'Gereken süre',
   movements: 'Seferler',
   noMovements: 'Yolda ordu yok.',
   outgoing: 'Saldırıya gidiyor',

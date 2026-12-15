@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Village } from './api/client'
 import BuildingScreen from './BuildingScreen'
+import Popup from './Popup'
 import VillageScene from './VillageScene'
 
 interface Props {
@@ -30,19 +31,22 @@ export default function VillageView({ village, others, elapsed, reload }: Props)
     window.scrollTo(0, 0)
   }, [openId])
 
-  if (open) {
-    return (
-      <BuildingScreen
-        key={openId}
-        village={village}
-        others={others}
-        building={open}
-        elapsed={elapsed}
-        reload={reload}
-        show={show}
-      />
-    )
-  }
-
-  return <VillageScene village={village} others={others} elapsed={elapsed} reload={reload} onSelect={show} />
+  return (
+    <>
+      <VillageScene village={village} others={others} elapsed={elapsed} reload={reload} onSelect={show} />
+      {open && (
+        <Popup onClose={() => show(null)}>
+          <BuildingScreen
+            key={openId}
+            village={village}
+            others={others}
+            building={open}
+            elapsed={elapsed}
+            reload={reload}
+            show={show}
+          />
+        </Popup>
+      )}
+    </>
+  )
 }

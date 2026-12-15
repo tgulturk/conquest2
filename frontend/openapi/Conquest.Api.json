@@ -1404,6 +1404,15 @@
               ],
               "format": "int32"
             }
+          },
+          "targetBuildingId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -2219,7 +2228,12 @@
           "loyaltyBefore",
           "loyaltyAfter",
           "conquered",
-          "read"
+          "read",
+          "wallBefore",
+          "wallAfter",
+          "targetBuildingId",
+          "targetBefore",
+          "targetAfter"
         ],
         "type": "object",
         "properties": {
@@ -2369,6 +2383,51 @@
           },
           "read": {
             "type": "boolean"
+          },
+          "wallBefore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wallAfter": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "targetBuildingId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "targetBefore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "targetAfter": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

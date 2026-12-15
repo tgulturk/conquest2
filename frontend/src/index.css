@@ -1,228 +1,740 @@
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+@import 'tailwindcss';
+
+/* Slate and midnight navy, steel borders, gold for the main action. */
+@theme {
+  --color-bg: #0d1117;
+  --color-surface: #151c27;
+  --color-raised: #1e293b;
+  --color-line: #334155;
+  --color-line-strong: #475569;
+  --color-ink: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-gold: #eab308;
+  --color-gold-strong: #f59e0b;
+  --color-good: #34d399;
+  --color-bad: #f87171;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-title: 'Cinzel', 'Trajan Pro', Georgia, serif;
 }
 
-body {
-  margin: 0;
-  padding: 1rem;
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body {
+    min-height: 100vh;
+    color: var(--color-ink);
+    background: var(--color-bg);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-title);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.2rem;
+  }
+
+  h3 {
+    margin: 1.25rem 0 0.5rem;
+    padding-bottom: 0.35rem;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  a {
+    color: var(--color-gold);
+  }
+
+  p {
+    margin: 0.4rem 0;
+  }
+
+  small {
+    color: var(--color-muted);
+  }
+
+  em {
+    font-style: normal;
+    color: var(--color-bad);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    min-height: 2.1rem;
+    border-radius: 0.3rem;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 0.25rem 0.6rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line-strong);
+  }
+
+  button {
+    padding: 0.2rem 0.85rem;
+    font-weight: 600;
+    background: var(--color-raised);
+    border: 1px solid var(--color-line-strong);
+    cursor: pointer;
+  }
+
+  button[type='submit'] {
+    color: var(--color-bg);
+    background: var(--color-gold);
+    border-color: var(--color-gold-strong);
+  }
+
+  button:hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
+
+  button:disabled {
+    color: var(--color-muted);
+    background: transparent;
+    border-color: var(--color-line);
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-strong);
+    outline-offset: 2px;
+  }
+
+  table {
+    width: 100%;
+  }
+
+  th,
+  td {
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  th {
+    font-family: var(--font-title);
+    color: var(--color-muted);
+  }
+
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea,
+    button {
+      min-height: 2.5rem;
+    }
+  }
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
+@layer components {
+  /* Signed-out pages and the panels of the game. */
+  main,
+  body > #root > p {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+
+  .sheet,
+  .panel,
+  main.card,
+  body > #root > p {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    box-shadow: 0 8px 24px #0006;
+  }
+
+  .sheet,
+  .panel {
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  .sheet > h3:first-child {
+    margin-top: 0;
+  }
+
+  main.card {
+    max-width: 24rem;
+    margin-top: 8vh;
+    padding: 1.25rem;
+  }
+
+  form,
+  label,
+  main.card nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  form {
+    gap: 0.9rem;
+  }
+
+  main.card nav {
+    margin-top: 1rem;
+  }
+
+  .error {
+    color: var(--color-bad);
+    font-weight: 700;
+  }
+
+  main.shell {
+    max-width: 88rem;
+    padding: 0.5rem 0.5rem 5rem;
+  }
+
+  /* The dock at the bottom. */
+  .menu {
+    position: fixed;
+    z-index: 100;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.3rem 0.2rem calc(0.3rem + env(safe-area-inset-bottom));
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .menu > * {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    max-width: 6rem;
+    min-height: 0;
+    padding: 0.25rem 0;
+    gap: 0.15rem;
+    font-size: 0.7rem;
+    font-weight: 400;
+    text-align: center;
+    text-decoration: none;
+    color: var(--color-muted);
+    background: none;
+    border: 0;
+  }
+
+  .menu a.active {
+    color: var(--color-gold);
+    background: var(--color-raised);
+    border-radius: 0.3rem;
+  }
+
+  .menu .asset {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .menu svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .menu b {
+    position: absolute;
+    top: 0;
+    right: 0.1rem;
+    color: var(--color-gold);
+  }
+
+  /* The village picture. */
+  .scene {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    background: radial-gradient(ellipse at 50% 55%, #243449, #111a27 75%);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.5rem;
+    box-shadow:
+      inset 0 0 60px #000a,
+      0 8px 24px #0006;
+  }
+
+  .backdrop.asset {
+    position: absolute;
+    inset: 0;
+  }
+
+  .backdrop > img {
+    object-fit: cover;
+  }
+
+  .backdrop .placeholder {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .scene .house {
+    position: absolute;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 40%;
+    filter: none;
+  }
+
+  /* The picture reaches past the part that takes clicks, so it must not take any itself. */
+  .house > .layer {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .house:hover,
+  .house:focus-visible {
+    z-index: 99 !important;
+  }
+
+  .house:hover > .layer,
+  .house:focus-visible > .layer {
+    filter: drop-shadow(0 0 0.4cqw var(--color-gold)) brightness(1.1);
+  }
+
+  /* Without a picture of its own there is nothing to light up, so the spot is ringed. */
+  .house:not(:has(.layer)):hover,
+  .house:not(:has(.layer)):focus-visible {
+    box-shadow: 0 0 0 2px var(--color-gold);
+  }
+
+  .tag {
+    position: absolute;
+    bottom: -0.5rem;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.1rem 0.15rem 0.1rem 0.6rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 1rem;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tag b {
+    min-width: 1.2rem;
+    text-align: center;
+    color: var(--color-bg);
+    background: var(--color-gold);
+    border-radius: 1rem;
+  }
+
+  .house:hover .tag,
+  .house:focus-visible .tag {
+    opacity: 1;
+  }
+
+  /* Not built yet. */
+  .plot > .layer {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+
+  .smoke,
+  .smoke::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: 1.6cqw;
+    height: 1.6cqw;
+    border-radius: 50%;
+    background: #cbd5e155;
+    animation: smoke 3s ease-out infinite;
+  }
+
+  .smoke::after {
+    top: 0;
+    left: 0;
+    animation-delay: 1.5s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .smoke {
+      display: none;
+    }
+  }
+
+  /* A narrow screen keeps the picture's shape, so that the spots stay true, and pans sideways. */
+  @media (max-width: 40rem) {
+    .scene {
+      aspect-ratio: 4 / 5;
+      overflow-x: auto;
+    }
+
+    .stage {
+      width: auto;
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  /* A picture slot: a dashed slate box with the path until the file is there. */
+  .asset {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .asset > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .asset.loading > img {
+    opacity: 0;
+  }
+
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .placeholder svg {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .file {
+    display: none;
+    max-width: 100%;
+    padding: 0 3px;
+    font: 0.6rem/1.2 ui-monospace, monospace;
+    text-align: center;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* Only slots large enough to read carry the path and the frame; the others show it on hover. */
+  .portrait .placeholder,
+  .house .placeholder {
+    background: #0d111799;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: 0.4rem;
+  }
+
+  .portrait .file,
+  .backdrop .file,
+  .house .file {
+    display: block;
+  }
+
+  .house .file {
+    font-size: clamp(0.45rem, 0.85cqw, 0.62rem);
+  }
+
+  .portrait .placeholder svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  .house .placeholder svg {
+    width: 46%;
+    height: 46%;
+  }
+
+  /* Inside a building. */
+  .building > header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .building > header > div {
+    flex: 1;
+    min-width: 15rem;
+  }
+
+  .building > header > .asset {
+    width: 10rem;
+    height: 10rem;
+  }
+
+  .building h2 small {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+  }
+
+  button.link {
+    min-height: 0;
+    padding: 0;
+    text-align: left;
+    color: var(--color-gold);
+    background: none;
+    border: 0;
+  }
+
+  button.link:hover {
+    text-decoration: underline;
+  }
+
+  button.primary,
+  .toolbar button[aria-pressed='true'],
+  .tabs a.active {
+    color: var(--color-bg);
+    background: var(--color-gold);
+    border-color: var(--color-gold-strong);
+  }
+
+  .rows,
+  .garrison {
+    padding: 0;
+    margin: 0.25rem 0;
+    list-style: none;
+  }
+
+  .rows li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.45rem 0.25rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .rows li:last-child {
+    border-bottom: 0;
+  }
+
+  .rows li > span:not(.asset) {
+    flex: 1;
+    min-width: 10rem;
+  }
+
+  .face {
+    width: 2.4rem;
+    height: 3rem;
+  }
+
+  .garrison {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .garrison li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .upgrade {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .rows .upgrade {
+    justify-content: flex-end;
+  }
+
+  .buildings .upgrade button {
+    min-width: 6rem;
+  }
+
+  .note {
+    color: var(--color-muted);
+  }
+
+  .cost {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .cost > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .cost .asset {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .cost time {
+    color: var(--color-muted);
+  }
+
+  .cost .short {
+    color: var(--color-bad);
+  }
+
+  .inline {
+    flex-direction: row;
+    flex-shrink: 0;
+    gap: 0.35rem;
+  }
+
+  .inline input {
+    width: 5rem;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .fields input {
+    min-width: 0;
+  }
+
+  .report {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .tabs,
+  .toolbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.4rem 0;
+  }
+
+  .tabs a {
+    padding: 0.25rem 0.85rem;
+    text-decoration: none;
+    color: var(--color-ink);
+    background: var(--color-raised);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.3rem;
+  }
+
+  .toolbar button {
+    min-width: 2.1rem;
+  }
+
+  /* The map takes the drag and the pinch itself, instead of scrolling the page. */
+  .map {
+    height: 65vh;
+    min-height: 18rem;
+    overflow: hidden;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.5rem;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .map canvas {
+    display: block;
+  }
+
+  .legend span::before {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.3em;
+    background: var(--colour);
+    border-radius: 2px;
+  }
+
+  .pick {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .pick input {
+    min-height: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--color-gold);
+  }
+
+  .pick details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .unread summary {
+    font-weight: 700;
+    color: var(--color-gold);
+  }
+
+  /* Messages keep their line breaks. */
+  .body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .scroll {
+    overflow-x: auto;
+  }
+
+  tr.selected {
+    font-weight: 700;
+    background: var(--color-raised);
+  }
 }
 
-main.card {
-  max-width: 22rem;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-form,
-label,
-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-form {
-  gap: 1rem;
-}
-
-nav {
-  margin-top: 1rem;
-}
-
-input,
-button {
-  font: inherit;
-  padding: 0.5rem 0.75rem;
-  min-height: 2.75rem;
-  box-sizing: border-box;
-}
-
-.error {
-  color: light-dark(#b00020, #ff8a8a);
-}
-
-.resources {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  gap: 0.5rem;
-}
-
-.resources div {
-  border: 1px solid GrayText;
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-}
-
-dd {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.rows {
-  list-style: none;
-  padding: 0;
-}
-
-.rows li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid GrayText;
-}
-
-.rows button {
-  flex-shrink: 0;
-}
-
-.inline {
-  flex-direction: row;
-  flex-shrink: 0;
-  gap: 0.5rem;
-}
-
-.inline input {
-  width: 5rem;
-}
-
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.5rem;
-}
-
-.fields input {
-  min-width: 0;
-}
-
-.report {
-  border-bottom: 1px solid GrayText;
-  padding: 0.5rem 0;
-}
-
-.tabs {
-  flex-direction: row;
-  flex-wrap: wrap;
-  margin: 0 0 0.5rem;
-}
-
-.tabs a {
-  flex: 1;
-  padding: 0.6rem;
-  text-align: center;
-  border: 1px solid GrayText;
-  border-radius: 0.5rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.tabs a.active {
-  font-weight: 600;
-  border-color: currentcolor;
-}
-
-/* The map takes the drag and the pinch itself, instead of scrolling the page. */
-.map {
-  height: 65vh;
-  min-height: 18rem;
-  overflow: hidden;
-  border: 1px solid GrayText;
-  border-radius: 0.5rem;
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-}
-
-.map canvas {
-  display: block;
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
-}
-
-.toolbar button {
-  min-width: 2.75rem;
-}
-
-button[aria-pressed='true'] {
-  font-weight: 600;
-}
-
-.legend span::before {
-  content: '';
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 0.3em;
-  background: var(--colour);
-  border-radius: 2px;
-}
-
-textarea {
-  font: inherit;
-  padding: 0.5rem 0.75rem;
-}
-
-.pick {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.pick input {
-  min-height: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.pick details {
-  flex: 1;
-  min-width: 0;
-}
-
-.unread summary {
-  font-weight: 700;
-}
-
-/* Messages keep their line breaks. */
-.body {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  padding: 0.4rem;
-  text-align: left;
-  border-bottom: 1px solid GrayText;
-}
-
-tr.selected {
-  font-weight: 600;
+@keyframes smoke {
+  from {
+    translate: 0 1cqw;
+    scale: 0.5;
+    opacity: 1;
+  }
+  to {
+    translate: 2cqw -5cqw;
+    scale: 2;
+    opacity: 0;
+  }
 }

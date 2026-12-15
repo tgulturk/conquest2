@@ -1810,6 +1810,8 @@ export interface components {
             /** Format: int32 */
             y: number | string;
             units: (number | string)[];
+            /** Format: int32 */
+            targetBuildingId?: null | number | string;
         };
         BuildingResponse: {
             /** Format: int32 */
@@ -2023,6 +2025,16 @@ export interface components {
             loyaltyAfter: null | number | string;
             conquered: boolean;
             read: boolean;
+            /** Format: int32 */
+            wallBefore: null | number | string;
+            /** Format: int32 */
+            wallAfter: null | number | string;
+            /** Format: int32 */
+            targetBuildingId: null | number | string;
+            /** Format: int32 */
+            targetBefore: null | number | string;
+            /** Format: int32 */
+            targetAfter: null | number | string;
         };
         ReportVillageResponse: {
             name: string;

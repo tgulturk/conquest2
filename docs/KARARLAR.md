@@ -52,7 +52,7 @@ Bu dosyalara dokunulmadı.
 
 **Öneri:** Denge verileri için `static-data.json` kullanılsın, kullanıcı verisi taşınmasın, sıfırdan başlansın.
 
-**Karar:** Oyun dengesi için canlı veritabanından alınan `docs/eski-db/oyun-verisi.json` esas alınacak (Gizli Depo verisi ayrıca `static-data.json` içinden alınacak; Mancınık ilk sürüm dışı). Eski kullanıcılar ve köyler taşınmayacak, sıfırdan başlanacak.
+**Karar:** Oyun dengesi için canlı veritabanından alınan `docs/eski-db/oyun-verisi.json` esas alınacak (Gizli Depo verisi ayrıca `static-data.json` içinden alınacak; Mancınık aşama 8'de eklendi). Eski kullanıcılar ve köyler taşınmayacak, sıfırdan başlanacak.
 
 ## 3. Zaman ve olay motoru
 

@@ -8,6 +8,7 @@ namespace Conquest.Domain.Tests;
 public class GameDataTests
 {
     private const int HiddenStoreBuildingId = 15;
+    private const int FirstSiegeUnitId = 8;
 
     private static readonly JsonElement Legacy = Parse(File.OpenRead(LegacyExportPath()));
     private static readonly JsonElement Current = Parse(GameData.OpenJson());
@@ -20,9 +21,12 @@ public class GameDataTests
     {
         var columns = Rows(Legacy, table).First().EnumerateObject().Select(column => column.Name).ToArray();
 
-        var expected = Rows(Legacy, table).Select(row => Describe(row, columns)).Order().ToList();
+        var expected = Rows(Legacy, table)
+            .Where(row => !(table == "Units" && int.Parse(row.GetProperty("uID").GetString()!, CultureInfo.InvariantCulture) >= FirstSiegeUnitId))
+            .Select(row => Describe(row, columns)).Order().ToList();
         var actual = Rows(Current, table)
             .Where(row => !(row.TryGetProperty("bID", out var id) && id.GetInt32() == HiddenStoreBuildingId))
+            .Where(row => !(table == "Units" && row.GetProperty("uID").GetInt32() >= FirstSiegeUnitId))
             .Select(row => Describe(row, columns))
             .Order()
             .ToList();
@@ -38,6 +42,32 @@ public class GameDataTests
 
         Assert.Equal([HiddenStoreBuildingId], added);
         Assert.NotEmpty(Rows(Current, "HiddenResources"));
+    }
+
+    // The ram is the legacy row with a pace that fits it (the export has it walking six times as fast as a
+    // spy), and the catapult comes from the prototype's data. Neither is in the legacy export's units.
+    [Theory]
+    [InlineData(8, "Şahmerdan", 300, 200, 200, 5)]
+    [InlineData(9, "Mancınık", 320, 400, 100, 8)]
+    public void Siege_units_are_slow_and_cost_what_the_prototype_says(
+        int id, string name, int wood, int clay, int iron, int population)
+    {
+        var unit = Rows(Current, "Units").Single(row => row.GetProperty("uID").GetInt32() == id);
+
+        Assert.Equal(name, unit.GetProperty("uName").GetString());
+        Assert.Equal((wood, clay, iron, population), (
+            unit.GetProperty("u1price").GetInt32(), unit.GetProperty("u2price").GetInt32(),
+            unit.GetProperty("u3price").GetInt32(), unit.GetProperty("uPopulation").GetInt32()));
+        Assert.Equal(600, unit.GetProperty("uSpeed").GetInt32());
+        Assert.Equal(14, unit.GetProperty("bId").GetInt32());
+    }
+
+    [Fact]
+    public void Siege_tables_cover_the_wall_and_the_buildings()
+    {
+        Assert.Equal(20, Rows(Current, "SiegeRams").Count());
+        Assert.Equal(30, Rows(Current, "SiegeCatapults").Count());
+        Assert.Equal(Enumerable.Range(1, 20), Rows(Current, "SiegeRams").Select(row => row.GetProperty("bLevel").GetInt32()));
     }
 
     private static IEnumerable<JsonElement> Rows(JsonElement data, string table)

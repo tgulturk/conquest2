@@ -128,6 +128,21 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<double?>("SeenWood")
                         .HasColumnType("double precision");
 
+                    b.Property<int?>("TargetAfter")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TargetBefore")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TargetBuildingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WallAfter")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WallBefore")
+                        .HasColumnType("integer");
+
                     b.Property<double>("Wood")
                         .HasColumnType("double precision");
 
@@ -356,7 +371,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer[]")
-                        .HasDefaultValueSql("'{0,0,0,0,0,0,0}'");
+                        .HasDefaultValueSql("'{0,0,0,0,0,0,0,0,0}'");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -682,6 +697,9 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnUpdateSometimes()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("SentAt");
+
+                    b.Property<int?>("TargetBuildingId")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("TargetVillageId")
                         .ValueGeneratedOnUpdateSometimes()

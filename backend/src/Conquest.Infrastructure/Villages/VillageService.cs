@@ -167,7 +167,8 @@ internal sealed class VillageService(
         }, cancellationToken);
 
     public async Task<string?> AttackAsync(
-        Guid userId, Guid villageId, int x, int y, int[] units, CancellationToken cancellationToken)
+        Guid userId, Guid villageId, int x, int y, int[] units, int? targetBuildingId,
+        CancellationToken cancellationToken)
     {
         Guid? targetOwner = null;
         var targetId = Guid.Empty;
@@ -180,7 +181,7 @@ internal sealed class VillageService(
                 return nameof(AttackError.NoVillageThere);
             }
 
-            var (movement, refused) = context.Village.Attack(target, units, context.Now, context.Speed);
+            var (movement, refused) = context.Village.Attack(target, units, context.Now, context.Speed, targetBuildingId);
             if (movement is not null)
             {
                 db.Movements.Add(movement);

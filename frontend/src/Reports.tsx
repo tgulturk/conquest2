@@ -132,6 +132,17 @@ function Battle({ report }: { report: Report }) {
       <p>
         {tr.loot}: {amounts(report.loot)}
       </p>
+      {report.wallBefore !== null && (
+        <p>
+          {tr.wallDown}: {report.wallBefore} → {report.wallAfter}
+        </p>
+      )}
+      {report.targetBuildingId !== null && (
+        <p>
+          {tr.buildingDown}: {tr.buildingNames[Number(report.targetBuildingId)]}{' '}
+          {report.targetBefore === null ? tr.notHit : `${report.targetBefore} → ${report.targetAfter}`}
+        </p>
+      )}
       {report.loyaltyBefore !== null && (
         <p>
           {tr.loyalty}: {report.loyaltyBefore} → {report.loyaltyAfter}

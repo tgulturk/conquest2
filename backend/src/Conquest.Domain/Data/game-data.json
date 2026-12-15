@@ -10310,7 +10310,23 @@
    "uAttack": 2,
    "uGDefense": 20,
    "uCDefense": 50,
-   "uSpeed": 30,
+   "uSpeed": 600,
+   "uCarry": 0,
+   "uTime": 80,
+   "bId": 14,
+   "unitType": 0
+  },
+  {
+   "uID": 9,
+   "uName": "Mancınık",
+   "u1price": 320,
+   "u2price": 400,
+   "u3price": 100,
+   "uPopulation": 8,
+   "uAttack": 100,
+   "uGDefense": 100,
+   "uCDefense": 50,
+   "uSpeed": 600,
    "uCarry": 0,
    "uTime": 80,
    "bId": 14,
@@ -10427,6 +10443,210 @@
    "clay": 2400,
    "iron": 2000,
    "time": 3600
+  }
+ ],
+ "SiegeRams": [
+  {
+   "bLevel": 1,
+   "Rams": 2
+  },
+  {
+   "bLevel": 2,
+   "Rams": 4
+  },
+  {
+   "bLevel": 3,
+   "Rams": 7
+  },
+  {
+   "bLevel": 4,
+   "Rams": 10
+  },
+  {
+   "bLevel": 5,
+   "Rams": 14
+  },
+  {
+   "bLevel": 6,
+   "Rams": 19
+  },
+  {
+   "bLevel": 7,
+   "Rams": 24
+  },
+  {
+   "bLevel": 8,
+   "Rams": 30
+  },
+  {
+   "bLevel": 9,
+   "Rams": 37
+  },
+  {
+   "bLevel": 10,
+   "Rams": 45
+  },
+  {
+   "bLevel": 11,
+   "Rams": 55
+  },
+  {
+   "bLevel": 12,
+   "Rams": 65
+  },
+  {
+   "bLevel": 13,
+   "Rams": 77
+  },
+  {
+   "bLevel": 14,
+   "Rams": 91
+  },
+  {
+   "bLevel": 15,
+   "Rams": 106
+  },
+  {
+   "bLevel": 16,
+   "Rams": 124
+  },
+  {
+   "bLevel": 17,
+   "Rams": 143
+  },
+  {
+   "bLevel": 18,
+   "Rams": 166
+  },
+  {
+   "bLevel": 19,
+   "Rams": 191
+  },
+  {
+   "bLevel": 20,
+   "Rams": 219
+  }
+ ],
+ "SiegeCatapults": [
+  {
+   "bLevel": 1,
+   "Catapults": 2
+  },
+  {
+   "bLevel": 2,
+   "Catapults": 6
+  },
+  {
+   "bLevel": 3,
+   "Catapults": 10
+  },
+  {
+   "bLevel": 4,
+   "Catapults": 15
+  },
+  {
+   "bLevel": 5,
+   "Catapults": 21
+  },
+  {
+   "bLevel": 6,
+   "Catapults": 28
+  },
+  {
+   "bLevel": 7,
+   "Catapults": 36
+  },
+  {
+   "bLevel": 8,
+   "Catapults": 45
+  },
+  {
+   "bLevel": 9,
+   "Catapults": 56
+  },
+  {
+   "bLevel": 10,
+   "Catapults": 68
+  },
+  {
+   "bLevel": 11,
+   "Catapults": 82
+  },
+  {
+   "bLevel": 12,
+   "Catapults": 98
+  },
+  {
+   "bLevel": 13,
+   "Catapults": 115
+  },
+  {
+   "bLevel": 14,
+   "Catapults": 136
+  },
+  {
+   "bLevel": 15,
+   "Catapults": 159
+  },
+  {
+   "bLevel": 16,
+   "Catapults": 185
+  },
+  {
+   "bLevel": 17,
+   "Catapults": 215
+  },
+  {
+   "bLevel": 18,
+   "Catapults": 248
+  },
+  {
+   "bLevel": 19,
+   "Catapults": 286
+  },
+  {
+   "bLevel": 20,
+   "Catapults": 328
+  },
+  {
+   "bLevel": 21,
+   "Catapults": 376
+  },
+  {
+   "bLevel": 22,
+   "Catapults": 430
+  },
+  {
+   "bLevel": 23,
+   "Catapults": 490
+  },
+  {
+   "bLevel": 24,
+   "Catapults": 558
+  },
+  {
+   "bLevel": 25,
+   "Catapults": 634
+  },
+  {
+   "bLevel": 26,
+   "Catapults": 720
+  },
+  {
+   "bLevel": 27,
+   "Catapults": 815
+  },
+  {
+   "bLevel": 28,
+   "Catapults": 922
+  },
+  {
+   "bLevel": 29,
+   "Catapults": 1041
+  },
+  {
+   "bLevel": 30,
+   "Catapults": 1175
   }
  ]
 }

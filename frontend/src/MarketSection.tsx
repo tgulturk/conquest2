@@ -23,7 +23,7 @@ export default function MarketSection({ village, others, elapsed, reload }: Prop
 
   return (
     <>
-      <h3>{tr.market}</h3>
+      <h3>{tr.merchantsTitle}</h3>
       {error && (
         <p className="error" role="alert">
           {error}

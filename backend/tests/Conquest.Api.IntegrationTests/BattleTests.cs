@@ -16,6 +16,14 @@ public sealed class BattleTests : ConstructionTest
         HttpClient client, VillageResponse from, VillageResponse to, params (int, int)[] units) =>
         Post(client, $"/api/villages/{from.Id}/attacks", new AttackRequest(to.X, to.Y, Army.Of(units)));
 
+    private static Task<HttpResponseMessage> Siege(
+        HttpClient client, VillageResponse from, VillageResponse to, int? aim, params (int, int)[] units) =>
+        Post(client, $"/api/villages/{from.Id}/attacks", new AttackRequest(to.X, to.Y, Army.Of(units), aim));
+
+    private Task SetLevel(VillageResponse village, int building, int level) => Db(db => db.Set<VillageBuilding>()
+        .Where(b => b.VillageId == village.Id && b.BuildingId == building)
+        .ExecuteUpdateAsync(set => set.SetProperty(b => b.Level, level)));
+
     private static async Task<List<ReportResponse>> Reports(HttpClient client) =>
         (await client.GetFromJsonAsync<List<ReportResponse>>("/api/reports"))!;
 
@@ -162,6 +170,40 @@ public sealed class BattleTests : ConstructionTest
             HttpStatusCode.BadRequest, "InvalidCount");
         await Fails(Attack(deniz, home, home, (UnitIds.Axeman, 1)), HttpStatusCode.BadRequest, "OwnVillage");
         await Fails(Attack(other, home, away, (UnitIds.Axeman, 1)), HttpStatusCode.NotFound, "NotFound");
+    }
+
+    [Fact]
+    public async Task Rams_and_catapults_that_survive_bring_down_the_wall_and_the_building_aimed_at()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var (other, away) = await Player("Other");
+        var army = new[] { (UnitIds.Axeman, 40000), (UnitIds.Ram, 30), (UnitIds.Catapult, 20) };
+        await Garrison(home, army);
+        await Garrison(away, (UnitIds.Spearman, 10));
+        await SetLevel(away, BuildingIds.Wall, 10);
+        await SetLevel(away, BuildingIds.Smithy, 10);
+
+        await Fails(Siege(deniz, home, away, null, army), HttpStatusCode.BadRequest, "InvalidTarget");
+        await Fails(Siege(deniz, home, away, BuildingIds.Main, army), HttpStatusCode.BadRequest, "InvalidTarget");
+        await Succeeds(Siege(deniz, home, away, BuildingIds.Smithy, army));
+
+        Clock.Advance(TimeSpan.FromHours(12));
+        await ProcessEvents();
+
+        // The game's own simulator gives wall 10 -> 4 for thirty rams and smithy 10 -> 7 for twenty catapults.
+        foreach (var client in new[] { deniz, other })
+        {
+            var report = Assert.Single(await Reports(client));
+            Assert.Equal((10, 4), (report.WallBefore, report.WallAfter));
+            Assert.Equal((BuildingIds.Smithy, 10, 7), (report.TargetBuildingId, report.TargetBefore, report.TargetAfter));
+        }
+
+        await Db(async db =>
+        {
+            var levels = await db.Set<VillageBuilding>().Where(b => b.VillageId == away.Id)
+                .ToDictionaryAsync(b => b.BuildingId, b => b.Level);
+            Assert.Equal((4, 7), (levels[BuildingIds.Wall], levels[BuildingIds.Smithy]));
+        });
     }
 
     [Fact]

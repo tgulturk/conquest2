@@ -45,8 +45,10 @@ public interface IVillageService
 
     Task<string?> CancelResearchAsync(Guid userId, Guid villageId, long orderId, CancellationToken cancellationToken);
 
+    /// <param name="targetBuildingId">The building catapults aim at; needed when any are sent.</param>
     Task<string?> AttackAsync(
-        Guid userId, Guid villageId, int x, int y, int[] units, CancellationToken cancellationToken);
+        Guid userId, Guid villageId, int x, int y, int[] units, int? targetBuildingId,
+        CancellationToken cancellationToken);
 
     Task<string?> RecallAsync(Guid userId, Guid villageId, long movementId, CancellationToken cancellationToken);
 

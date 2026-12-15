@@ -51,7 +51,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             village.Ignore(v => v.Merchants);
             village.Ignore(v => v.PopulationCapacity);
             // Villages founded before there were units start with none of each.
-            village.Property(v => v.Units).HasDefaultValueSql("'{0,0,0,0,0,0,0}'");
+            village.Property(v => v.Units).HasDefaultValueSql("'{0,0,0,0,0,0,0,0,0}'");
             village.Property(v => v.Researched).HasDefaultValueSql("'{}'");
             village.HasIndex(v => new { v.WorldId, v.X, v.Y }).IsUnique();
             village.HasIndex(v => v.OwnerId);

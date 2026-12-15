@@ -77,6 +77,31 @@ public static class GameRules
     public static int WallDefense(int wallLevel) =>
         Data.WallDefense.SingleOrDefault(row => row.BLevel == wallLevel)?.WDefense ?? 0;
 
+    /// <summary>Levels the wall loses to this many surviving rams.</summary>
+    public static int WallDrop(int wallLevel, int rams) =>
+        SiegeDrop(wallLevel, rams, Data.SiegeRams.Select(row => row.Rams).ToList());
+
+    /// <summary>Levels a building loses to this many surviving catapults.</summary>
+    public static int BuildingDrop(int level, int catapults) =>
+        SiegeDrop(level, catapults, Data.SiegeCatapults.Select(row => row.Catapults).ToList());
+
+    // The table holds how many siege units take level L down to nothing. What is left falls evenly with
+    // the units and is rounded to a whole level, which is how the original game's simulator behaves. A
+    // level only reads 0 once rounding says so, so the count that "just" clears it sits half a level
+    // short of the straight line; the line is stretched to put the table's number exactly there.
+    private static int SiegeDrop(int level, int units, List<int> table)
+    {
+        if (level <= 0 || units <= 0)
+        {
+            return 0;
+        }
+
+        var full = table[Math.Min(level, table.Count) - 1];
+        var stretched = (2.0 * full - 1) * level / (2 * level - 1);
+        var left = Math.Round(level * (1 - units / stretched), MidpointRounding.AwayFromZero);
+        return Math.Clamp(level - (int)Math.Max(0, left), 0, level);
+    }
+
     public static int Merchants(int marketLevel) =>
         Data.MarketMerchants.SingleOrDefault(row => row.BLevel == marketLevel)?.Merchants ?? 0;
 
@@ -113,7 +138,12 @@ public static class GameRules
         List<WallRow> WallDefense,
         List<HiddenRow> HiddenResources,
         List<ResearchRow> UnitResearch,
-        List<MerchantRow> MarketMerchants);
+        List<MerchantRow> MarketMerchants,
+        List<RamRow> SiegeRams,
+        List<CatapultRow> SiegeCatapults);
+
+    private sealed record RamRow(int BLevel, int Rams);
+    private sealed record CatapultRow(int BLevel, int Catapults);
 
     private sealed record UnitRow(
         int UID, int U1price, int U2price, int U3price, int UPopulation, int UAttack, int UGDefense,

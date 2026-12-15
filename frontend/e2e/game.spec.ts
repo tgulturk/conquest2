@@ -43,6 +43,10 @@ async function signUp(page: Page, userName: string) {
   await expect(page.getByRole('button', { name: tr.logout })).toBeVisible()
 }
 
+/** Opens a building from the picture of the village. */
+const enter = (page: Page, building: number) =>
+  page.getByRole('button', { name: new RegExp(`^${tr.buildingNames[building]} \\d+$`) }).click()
+
 const villageOf = (userName: string) =>
   `"Villages" where "OwnerId" = (select "Id" from "AspNetUsers" where "UserName" = '${userName}')`
 
@@ -63,7 +67,8 @@ test('a new player confirms the address, signs in and builds', async ({ page, co
 
   const woodcutter = `${tr.buildingNames[2]} · ${tr.level} 2`
   await expect(page.getByText(woodcutter)).toBeHidden()
-  await page.getByRole('button', { name: `${tr.buildingNames[2]}: ${tr.build}` }).click()
+  await enter(page, 1)
+  await page.getByRole('button', { name: `${tr.buildingNames[2]}: ${tr.upgrade}` }).click()
 
   // No reload.
   await expect(page.getByText(woodcutter)).toBeVisible()
@@ -79,10 +84,11 @@ test('one player attacks another and both get a report', async ({ page, browser 
   await signUp(other, defender)
 
   // Training them would need a barracks first; the units are put in the village directly.
-  sql(`update "Villages" set "Units" = '{0,0,20,0,0,0,0}' where "Id" in (select "Id" from ${villageOf(attacker)})`)
+  sql(`update "Villages" set "Units" = '{0,0,20,0,0,0,0,0,0}' where "Id" in (select "Id" from ${villageOf(attacker)})`)
   const [x, y] = sql(`select "X", "Y" from ${villageOf(defender)}`).split('|')
 
   await page.reload()
+  await enter(page, 6)
   const form = page.locator('form', { has: page.getByLabel(`${tr.unitNames[3]} (20)`) })
   await form.getByLabel('X').fill(x)
   await form.getByLabel('Y').fill(y)

@@ -15,10 +15,8 @@ public static class BuildingIds
     public const int Wall = 11;
     public const int Market = 12;
     public const int Palace = 13;
-    public const int HiddenStore = 15;
-
-    /// <summary>Present in the data but left out of the first release (rule C7).</summary>
     public const int Workshop = 14;
+    public const int HiddenStore = 15;
 }
 
 public sealed class VillageBuilding

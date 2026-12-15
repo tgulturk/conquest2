@@ -12,6 +12,8 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
     "@microsoft/signalr": "^11.0.0",
     "pixi.js": "^8.23.0",
     "react": "^19.3.1",
@@ -20,12 +22,14 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "openapi-typescript": "^7.13.0",
     "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "vite": "^8.4.0"
   }

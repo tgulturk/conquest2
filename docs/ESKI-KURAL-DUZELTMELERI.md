@@ -38,10 +38,10 @@ Canlı veritabanında zaten çözülmüş olduğu için listeden çıkanlar: B1 
 | C4 | Sadakat 0'ın altına inince köy alınıyor, sadakat 20 oluyor (`db:644-646`) | 0 veya altında alınır, 20 olur |
 | C5 | İnşaat ve asker iptalinde **%75** iade, sıra öne çekiliyor (trigger'lar, `db:1192-1279`) | İnşaat ve asker iptalinde %75 iade (eski oyunla aynı); saldırı ve pazar ilk 10 dakikada iptal |
 | C6 | İnşaat sırası 3 (`Conquest1/main.aspx.cs:78`) | 2 |
-| C7 | Atölye ve Şahmerdan veride var; sayfası ve savaş etkisi yok | İlk sürüm dışı |
+| C7 | Atölye ve Şahmerdan veride var; sayfası ve savaş etkisi yok | Aşama 8'de eklendi: Atölye açıldı, Şahmerdan sur, Mancınık seçilen bina seviyesi indirir (bölüm "Kuşatma birimleri") |
 | C8 | Ele geçirilen köyün sıraları için kural yok | Sıralar iadesiz silinir; dışarıdaki askerler dağılır |
 | C9 | Kendi köyüne saldırı serbest | Yasak |
-| C10 | Gizli Depo canlı veritabanında **yok**; yalnızca `conquest2` içindeki `static-data.json` dosyasında var (Mancınık da öyle) | Eklenecek: Gizli Depo yağmadan kaynak korur (veri `static-data.json` içinden) |
+| C10 | Gizli Depo canlı veritabanında **yok**; yalnızca `conquest2` içindeki `static-data.json` dosyasında var (Mancınık da öyle; Mancınık aşama 8'de bu dosyadan alındı) | Eklenecek: Gizli Depo yağmadan kaynak korur (veri `static-data.json` içinden) |
 | C11 | Saldıran tamamen yenilince hayatta kalan casuslar yol süresi beklemeden eve dönüyor (`db:723-725`, trigger) | Casuslar normal yürüme süresiyle döner; kuralların tamamı "Casus mekaniği" bölümünde |
 | C12 | Kışla ve ahır için süre kısaltma verisi (`TimeReduce`) var ama asker yetiştirmede kullanılmıyor | Kışla ve ahır seviyesi yetiştirme süresini kısaltacak (`TimeReduce`) |
 
@@ -91,7 +91,7 @@ Sınama değerleri (S, D, kayıp): (20,0,0) (20,1,1) (20,3,2) (20,5,3) (20,8,6) 
 
 ## Oyun verisi karşılaştırması
 
-`static-data.json` canlı veritabanıyla aynı. Fazlası yalnızca Gizli Depo (bina 15 ve ilgili tablolar) ile Mancınık (asker 9).
+`static-data.json` canlı veritabanıyla aynı. Fazlası yalnızca Gizli Depo (bina 15 ve ilgili tablolar) ile Mancınık (asker 9). Mancınık ilk sürümde yoktu; aşama 8'de eklendi (maliyet, nüfus, savunma ve süre bu dosyadan; hız için aşağıya bakın).
 
 ## Üretim ve sadakat (kullanıcıdan)
 
@@ -185,3 +185,18 @@ Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranı
 - Başka oyuncunun e-posta adresi gösterilmez (eski sıralama sayfası gösteriyordu).
 - "Arkadaş olarak ekle" bağlantısı eski oyunda çalışmıyordu; yapılmadı.
 - Giriş sayfasında en yeni 10 haber görünür. Eskisi gibi haber yazma ekranı yoktur; `News` tablosuna elle eklenir.
+
+## Kuşatma birimleri (aşama 8)
+
+Eski veritabanında Şahmerdan'ın savaş etkisi yoktu. Kurallar, Klanlar'ın (tr106) içtima meydanı simülatöründe şans 0 ile denenerek çıkarıldı: saldıran çok güçlü, savunan 10 mızrakçı, sonuç "Sur X seviyesinden Y seviyesine indi" ve "Bina zarar gördü ve X seviyesinden Y seviyesine indi" satırlarından okundu (sur için yaklaşık 250, bina için yaklaşık 190 nokta).
+
+- **Etki yalnızca saldıran kazanırsa** ve **hayatta kalan** birimlerle olur. Yenilen saldırıda kuşatma birimleri ölür, zarar yok.
+- Savaş, sur eski seviyesiyle savunurken yapılır; düşüş savaştan sonra uygulanır.
+- Seviye `L`, `H(L)` birimle sıfırlanır. Kalan seviye: `yuvarla(L * (1 - N / S))`, `S = (2H - 1) * L / (2L - 1)`. Simülatörle sur için 130 noktada 2, bina için 187 noktada 0 fark verdi.
+- `H` sur (şahmerdan, seviye 1..20): 2, 4, 7, 10, 14, 19, 24, 30, 37, 45, 55, 65, 77, 91, 106, 124, 143, 166, 191, 219.
+- `H` bina (mancınık, seviye 1..30): 2, 6, 10, 15, 21, 28, 36, 45, 56, 68, 82, 98, 115, 136, 159, 185, 215, 248, 286, 328, 376, 430, 490, 558, 634, 720, 815, 922, 1041, 1175. Tablolar `game-data.json` içinde `SiegeRams` ve `SiegeCatapults`.
+- Mancınık hedef bir bina seçer (Ana Bina, Atölye ve Gizli Depo hariç; Sur seçilebilir) ve onu seviye 1'in altına indiremez. Hedef, mancınık gönderilirse zorunludur.
+- Kuşatma birimleri saldırıya güç katmaz; evdeyken savunmaya katılır. Yalnızca kuşatma birimleriyle yapılan saldırıyı savunucular yener.
+- Hız: eski veride Şahmerdan 30 (casustan 2 kat hızlı); ikisi de 600 yapıldı: en yavaş birim, 10 alan 1000 saniye.
+- Atölye: Ana Bina 10 ve Demirci 10 ister. Mevcut köylere migration ile seviye 0 olarak eklenir.
+- Bilinen kenar: yükseltmesi sırada bekleyen bir bina mancınıkla indirilirse yükseltme bitince sıradaki hedef seviyesine çıkar.

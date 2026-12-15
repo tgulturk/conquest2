@@ -1,10 +1,13 @@
-import { build, cancelConstruction, type Village } from './api/client'
-import ArmySection from './ArmySection'
-import { duration, resources, stockAt } from './format'
+import { useEffect, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router'
+import type { Village } from './api/client'
+import Asset from './Asset'
+import { unitPictures } from './assets'
+import BuildingScreen from './BuildingScreen'
+import { duration, unitBuilding } from './format'
+import { unitIcon } from './icons'
 import { tr } from './i18n/tr'
-import MarchSection from './MarchSection'
-import MarketSection from './MarketSection'
-import { useAction } from './useAction'
+import VillageScene from './VillageScene'
 
 interface Props {
   village: Village
@@ -14,129 +17,131 @@ interface Props {
   reload: () => Promise<void>
 }
 
+const movementKinds: Record<string, string> = {
+  Outgoing: tr.outgoing,
+  Returning: tr.returning,
+  Incoming: tr.incoming,
+}
+
+/** One line of a side panel. It is read only, and leads to the building that handles it. */
+function Line({ onClick, value, alarm, children }: { onClick: () => void; value: ReactNode; alarm?: boolean; children: ReactNode }) {
+  return (
+    <li className="border-b border-line last:border-0">
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex w-full items-center justify-between gap-2 rounded-none border-0 bg-transparent px-0 py-1.5 text-left font-normal"
+      >
+        <span className={`flex items-center gap-2 ${alarm ? 'text-bad' : ''}`}>{children}</span>
+        <b className="text-gold">{value}</b>
+      </button>
+    </li>
+  )
+}
+
+/** The village from above; a building opens its own screen. */
 export default function VillageView({ village, others, elapsed, reload }: Props) {
-  const { error, busy, run } = useAction(reload)
-  const capacity = Number(village.capacity)
+  const [params, setParams] = useSearchParams()
+  const open = village.buildings.find((building) => Number(building.id) === Number(params.get('bina')))
+  const openId = open ? Number(open.id) : null
 
-  const stock = (key: (typeof resources)[number][0]) => stockAt(village, key, elapsed)
+  const show = (id: number | null) =>
+    setParams((old) => {
+      if (id === null) old.delete('bina')
+      else old.set('bina', String(id))
+      return old
+    })
 
-  const queueFull = village.queue.length >= Number(village.queueSize)
+  // In braces: scrollTo returns a promise in newer browsers, which an effect must not.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [openId])
+
+  if (open) {
+    return (
+      <BuildingScreen
+        key={openId}
+        village={village}
+        others={others}
+        building={open}
+        elapsed={elapsed}
+        reload={reload}
+        show={show}
+      />
+    )
+  }
+
+  const left = (seconds: number | string) => duration(Math.max(0, Number(seconds) - elapsed))
+  const home = village.units.filter((unit) => Number(unit.home) > 0)
 
   return (
-    <section>
-      <h2>{village.name}</h2>
-      <p>
-        {tr.coordinates}: {village.x}|{village.y} · {tr.points}: {village.points} · {tr.loyalty}: {village.loyalty}
-      </p>
-      <dl className="resources">
-        {resources.map(([key, label]) => (
-          <div key={key}>
-            <dt>{label}</dt>
-            <dd>{stock(key)}</dd>
-            <small>
-              {Math.round(Number(village.perHour[key]))}
-              {tr.perHour}
-            </small>
-          </div>
-        ))}
-        <div>
-          <dt>{tr.capacity}</dt>
-          <dd>{capacity}</dd>
-        </div>
-      </dl>
-
-      <MarchSection village={village} elapsed={elapsed} reload={reload} />
-      <ArmySection village={village} elapsed={elapsed} reload={reload} />
-      <MarketSection village={village} others={others} elapsed={elapsed} reload={reload} />
-
-      <h3>{tr.construction}</h3>
-      {error && (
-        <p className="error" role="alert">
-          {error}
+    <section className="grid items-start gap-2 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div>
+        <VillageScene buildings={village.buildings} onSelect={show} />
+        <p className="text-xs text-muted">
+          {tr.points}: {village.points} · {tr.loyalty}: {village.loyalty}
         </p>
-      )}
-      {village.queue.length === 0 ? (
-        <p>{tr.queueEmpty}</p>
-      ) : (
-        <ul className="rows">
-          {village.queue.map((order, index) => {
-            // Only the first order is being built; the rest wait, so their own time does not run yet.
-            const ahead = index === 0 ? 0 : Number(village.queue[index - 1].secondsLeft)
-            const left = Number(order.secondsLeft) - Math.max(elapsed, ahead)
-            return (
-              <li key={order.id}>
-                <span>
-                  {tr.buildingNames[Number(order.buildingId)]} · {tr.level} {order.level}
-                  <br />
-                  <time>{duration(Math.max(0, left))}</time>
-                </span>
-                <button
-                  type="button"
-                  title={tr.cancelHint}
-                  disabled={busy || !order.cancellable}
-                  onClick={() => run(() => cancelConstruction(village.id, Number(order.id)))}
-                >
-                  {tr.cancel}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      </div>
 
-      <h3>{tr.buildings}</h3>
-      <ul className="rows">
-        {village.buildings.map((building) => {
-          const next = building.next
-          const short = next !== null && resources.some(([key]) => stock(key) < Number(next.cost[key]))
-          const blocked =
-            building.missing.length > 0
-              ? `${tr.requires}: ${building.missing
-                  .map((r) => `${tr.buildingNames[Number(r.buildingId)]} ${r.level}`)
-                  .join(', ')}`
-              : queueFull
-                ? tr.queueFull
-                : short
-                  ? tr.notEnough
-                  : ''
-          return (
-            <li key={building.id}>
-              <span>
-                {tr.buildingNames[Number(building.id)]} · {tr.level} {building.level}
-                {building.effect && (
-                  <>
-                    {' '}
-                    · {tr.effects[Number(building.id)]} {Math.round(Number(building.effect.current))}
-                    {building.effect.next !== null && ` → ${Math.round(Number(building.effect.next))}`}
-                  </>
-                )}
-                <br />
-                <small>
-                  {next ? (
-                    <>
-                      {resources.map(([key, label]) => `${label} ${next.cost[key]}`).join(' · ')} ·{' '}
-                      {duration(Number(next.seconds))}
-                      {blocked && <em> · {blocked}</em>}
-                    </>
-                  ) : (
-                    tr.topLevel
-                  )}
-                </small>
-              </span>
-              {next && (
-                <button
-                  type="button"
-                  aria-label={`${tr.buildingNames[Number(building.id)]}: ${tr.build}`}
-                  disabled={busy || blocked !== ''}
-                  onClick={() => run(() => build(village.id, Number(building.id)))}
-                >
-                  {tr.build}
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      <aside className="grid gap-2">
+        {village.movements.length > 0 && (
+          <div className="sheet">
+            <h3>{tr.movements}</h3>
+            <ul>
+              {village.movements.map((march) => (
+                <Line key={march.id} onClick={() => show(6)} value={left(march.secondsLeft)} alarm={march.kind === 'Incoming'}>
+                  {movementKinds[march.kind]} · {march.villageName}
+                </Line>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="sheet">
+          <h3>{tr.construction}</h3>
+          {village.queue.length === 0 ? (
+            <p className="text-muted">{tr.queueEmpty}</p>
+          ) : (
+            <ul>
+              {village.queue.map((order, index) => {
+                // Only the first order is being built; the time of a later one does not run yet.
+                const ahead = index === 0 ? 0 : Number(village.queue[index - 1].secondsLeft)
+                return (
+                  <Line
+                    key={order.id}
+                    onClick={() => show(1)}
+                    value={duration(Math.max(0, Number(order.secondsLeft) - Math.max(elapsed, ahead)))}
+                  >
+                    {tr.buildingNames[Number(order.buildingId)]} → {order.level}
+                  </Line>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="sheet">
+          <h3>{tr.troops}</h3>
+          {home.length === 0 && <p className="text-muted">{tr.noUnitsHome}</p>}
+          <ul>
+            {home.map((unit) => (
+              <Line key={unit.id} onClick={() => show(6)} value={unit.home}>
+                <Asset picture={unitPictures[Number(unit.id)]} className="size-7">
+                  {unitIcon}
+                </Asset>
+                {tr.unitNames[Number(unit.id)]}
+              </Line>
+            ))}
+            {village.training.map((order) => (
+              <Line key={`t${order.id}`} onClick={() => show(unitBuilding[Number(order.unitId)])} value={left(order.secondsLeft)}>
+                <span className="text-muted">
+                  {order.remaining} {tr.unitNames[Number(order.unitId)]} · {tr.inTraining}
+                </span>
+              </Line>
+            ))}
+          </ul>
+        </div>
+      </aside>
     </section>
   )
 }

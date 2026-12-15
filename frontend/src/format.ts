@@ -25,6 +25,9 @@ export const army = (units: (number | string)[]) =>
     .filter(Boolean)
     .join(', ') || tr.none
 
+/** Which building trains which unit, for showing only; the server enforces it. */
+export const unitBuilding: Record<number, number> = { 1: 8, 2: 8, 3: 8, 4: 9, 5: 9, 6: 9, 7: 13, 8: 14, 9: 14 }
+
 /** The same arithmetic as the server, for display only. The server decides what can be spent. */
 export function stockAt(village: Village, key: (typeof resources)[number][0], elapsed: number) {
   const amount = Number(village.resources[key])

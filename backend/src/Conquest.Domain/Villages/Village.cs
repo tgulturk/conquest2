@@ -83,7 +83,7 @@ public sealed partial class Village
     public Upgrade? NextUpgrade(int buildingId, IReadOnlyCollection<ConstructionOrder> queue, double speed)
     {
         var level = LevelOf(buildingId) + queue.Count(order => order.BuildingId == buildingId) + 1;
-        if (buildingId == BuildingIds.Workshop || level > GameRules.MaxLevel(buildingId))
+        if (level > GameRules.MaxLevel(buildingId))
         {
             return null;
         }
@@ -101,7 +101,7 @@ public sealed partial class Village
     public (ConstructionOrder? Order, BuildError? Error) Build(
         int buildingId, IReadOnlyCollection<ConstructionOrder> queue, DateTimeOffset now, double speed)
     {
-        if (buildingId == BuildingIds.Workshop || Buildings.All(b => b.BuildingId != buildingId))
+        if (Buildings.All(b => b.BuildingId != buildingId))
         {
             return (null, BuildError.InvalidBuilding);
         }
@@ -199,7 +199,6 @@ public sealed partial class Village
             ResourcesUpdatedAt = now,
             CreatedAt = now,
             Buildings = GameRules.Buildings
-                .Where(type => type.BID != BuildingIds.Workshop)
                 .Select(type => new VillageBuilding { VillageId = id, BuildingId = type.BID, Level = type.StartingLevel })
                 .ToList(),
         };

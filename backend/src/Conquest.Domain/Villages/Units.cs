@@ -1,6 +1,6 @@
 namespace Conquest.Domain.Villages;
 
-/// <summary>Unit numbers come from the legacy database. Rams (8) are left out of the first release.</summary>
+/// <summary>Unit numbers come from the legacy database; the catapult (9) comes from its prototype data.</summary>
 public static class UnitIds
 {
     public const int Spearman = 1;
@@ -10,8 +10,10 @@ public static class UnitIds
     public const int LightCavalry = 5;
     public const int HeavyCavalry = 6;
     public const int Missionary = 7;
+    public const int Ram = 8;
+    public const int Catapult = 9;
 
-    public const int Count = 7;
+    public const int Count = 9;
 }
 
 /// <summary>An army is a count per unit, unit 1 first.</summary>

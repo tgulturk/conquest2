@@ -8,6 +8,9 @@ public sealed class ArmyMovement : GameEvent
 {
     public Guid TargetVillageId { get; set; }
     public int[] Units { get; set; } = Army.None();
+
+    /// <summary>The building the catapults aim at; null when none were sent.</summary>
+    public int? TargetBuildingId { get; set; }
     public bool Returning { get; set; }
     public DateTimeOffset SentAt { get; set; }
 
@@ -27,6 +30,7 @@ public enum AttackError
     NotEnoughUnits,
     NoVillageThere,
     OwnVillage,
+    InvalidTarget,
 }
 
 public enum RecallError
@@ -52,13 +56,27 @@ public sealed partial class Village
         return Math.Max(1, (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy) * slowest / 6.0 / speed));
     }
 
+    /// <summary>Buildings the catapults may aim at: not the main building, the workshop or the hidden store.</summary>
+    public static bool CanBeShot(int buildingId) =>
+        buildingId is not (BuildingIds.Main or BuildingIds.Workshop or BuildingIds.HiddenStore)
+        && GameRules.Buildings.Any(type => type.BID == buildingId);
+
+    /// <param name="targetBuildingId">Needed when the army has catapults, and ignored otherwise.</param>
     public (ArmyMovement? Movement, AttackError? Error) Attack(
-        Village target, int[] army, DateTimeOffset now, double speed)
+        Village target, int[] army, DateTimeOffset now, double speed, int? targetBuildingId = null)
     {
         if (army.Length != UnitIds.Count || army.Any(count => count < 0))
         {
             return (null, AttackError.InvalidCount);
         }
+
+        var shooting = army[UnitIds.Catapult - 1] > 0;
+        if (shooting && (targetBuildingId is not { } aimed || !CanBeShot(aimed)))
+        {
+            return (null, AttackError.InvalidTarget);
+        }
+
+        var aim = shooting ? targetBuildingId : null;
 
         if (target.Id == Id || (target.OwnerId is not null && target.OwnerId == OwnerId))
         {
@@ -81,6 +99,7 @@ public sealed partial class Village
             VillageId = Id,
             TargetVillageId = target.Id,
             Units = army.ToArray(),
+            TargetBuildingId = aim,
             SentAt = now,
             TravelSeconds = seconds,
             DueAt = now.AddSeconds(seconds),

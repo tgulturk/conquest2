@@ -12,11 +12,19 @@ interface Props {
   reload: () => Promise<void>
 }
 
+/** What catapults may aim at: everything but the main building, the workshop and the hidden store. */
+const shootable = Object.keys(tr.buildingNames)
+  .map(Number)
+  .filter((id) => ![1, 14, 15].includes(id))
+
+const catapult = 9
+
 export default function AttackForm({ village, target, reload }: Props) {
   const { error, busy, run } = useAction(reload)
   const [x, setX] = useState('')
   const [y, setY] = useState('')
   const [counts, setCounts] = useState<Record<number, string>>({})
+  const [aim, setAim] = useState(String(shootable[0]))
   const [sent, setSent] = useState(false)
 
   const to = target ?? { x: Number(x), y: Number(y) }
@@ -32,7 +40,12 @@ export default function AttackForm({ village, target, reload }: Props) {
         event.preventDefault()
         setSent(false)
         void run(async () => {
-          await attack(village.id, { x: to.x, y: to.y, units: chosen })
+          await attack(village.id, {
+            x: to.x,
+            y: to.y,
+            units: chosen,
+            targetBuildingId: chosen[catapult - 1] > 0 ? Number(aim) : undefined,
+          })
           setCounts({})
           setSent(true)
         })
@@ -60,6 +73,18 @@ export default function AttackForm({ village, target, reload }: Props) {
             </label>
           )
         })}
+        {chosen[catapult - 1] > 0 && (
+          <label>
+            {tr.catapultTarget}
+            <select value={aim} onChange={(event) => setAim(event.target.value)}>
+              {shootable.map((id) => (
+                <option key={id} value={id}>
+                  {tr.buildingNames[id]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       {slowest > 0 && (target || (x !== '' && y !== '')) && distance > 0 && (
         <p>

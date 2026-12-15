@@ -85,4 +85,16 @@ Sadakat saatte 1 artar.
 
 ## Sonrası
 
-Klan / ittifak, görevler; ardından Atölye ve kuşatma birimleri değerlendirilir.
+## Aşama 8: Atölye ve kuşatma birimleri
+
+- [x] Atölye (bina 14) açıldı; Ana Bina 10 ve Demirci 10 ister.
+- [x] Şahmerdan (birim 8) sur indirir, Mancınık (birim 9) seçilen binayı indirir; kurallar simülatörden ölçüldü ([ESKI-KURAL-DUZELTMELERI.md](ESKI-KURAL-DUZELTMELERI.md#kuşatma-birimleri-aşama-8)).
+- [x] Migration: ordu dizileri 9 birime genişler, her köye Atölye satırı eklenir.
+- [x] Saldırı formunda mancınık hedefi, raporda sur ve bina düşüşü.
+- [ ] Atölye, şahmerdan ve mancınık görselleri ([GORSEL-ISTEMLERI.md](GORSEL-ISTEMLERI.md) 36–38).
+
+**Bitti:** atölye inşa edilir, kuşatma birimleri yetişir ve savaşta etkili olur.
+
+## Sonrası
+
+Klan / ittifak ve görevler.

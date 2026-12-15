@@ -19,8 +19,11 @@ public class VillageTests
         Assert.All(Village.Buildings, b => Assert.Equal(b.BuildingId <= 7 ? 1 : 0, b.Level));
 
     [Fact]
-    public void Workshop_is_left_out() =>
-        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15], Village.Buildings.Select(b => b.BuildingId).Order());
+    public void The_workshop_is_there_and_unbuilt()
+    {
+        Assert.Equal(Enumerable.Range(1, 15), Village.Buildings.Select(b => b.BuildingId).Order());
+        Assert.Equal(0, Village.LevelOf(BuildingIds.Workshop));
+    }
 
     [Fact]
     public void New_village_is_worth_39_points_as_in_the_legacy_game() => Assert.Equal(39, Village.Points);

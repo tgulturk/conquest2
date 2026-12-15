@@ -118,7 +118,12 @@ public sealed record ReportResponse(
     int? LoyaltyBefore,
     int? LoyaltyAfter,
     bool Conquered,
-    bool Read);
+    bool Read,
+    int? WallBefore,
+    int? WallAfter,
+    int? TargetBuildingId,
+    int? TargetBefore,
+    int? TargetAfter);
 
 public sealed record TradeReportResponse(
     long Id,
@@ -132,7 +137,8 @@ public sealed record TradeReportResponse(
 public sealed record BuildRequest(int BuildingId);
 public sealed record TrainRequest(int UnitId, int Count);
 public sealed record ResearchRequest(int UnitId);
-public sealed record AttackRequest(int X, int Y, int[] Units);
+/// <param name="TargetBuildingId">What the catapults aim at; needed when any go, ignored otherwise.</param>
+public sealed record AttackRequest(int X, int Y, int[] Units, int? TargetBuildingId = null);
 public sealed record TradeRequest(int X, int Y, int Wood, int Clay, int Iron);
 
 public static class VillageEndpoints
@@ -175,7 +181,7 @@ public static class VillageEndpoints
         villages.MapPost("/{villageId:guid}/attacks", async (
             Guid villageId, AttackRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.AttackAsync(
-                UserId(user), villageId, request.X, request.Y, request.Units ?? [], ct)));
+                UserId(user), villageId, request.X, request.Y, request.Units ?? [], request.TargetBuildingId, ct)));
 
         villages.MapDelete("/{villageId:guid}/attacks/{movementId:long}", async (
             Guid villageId, long movementId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -392,7 +398,12 @@ public static class VillageEndpoints
             report.LoyaltyBefore,
             report.LoyaltyAfter,
             report.Conquered,
-            attacking ? report.AttackerRead : report.DefenderRead);
+            attacking ? report.AttackerRead : report.DefenderRead,
+            report.WallBefore,
+            report.WallAfter,
+            report.TargetBuildingId,
+            report.TargetBefore,
+            report.TargetAfter);
     }
 
     private static EffectResponse? Effect(VillageBuilding building, double speed)

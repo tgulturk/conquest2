@@ -136,10 +136,10 @@ public class RaidTests
     private int _loyaltyDrop = 25;
     private bool _conquerable = true;
 
-    private (ArmyMovement Movement, BattleReport Report) Attack(int[] army)
+    private (ArmyMovement Movement, BattleReport Report) Attack(int[] army, int? aim = null)
     {
         _home.Units = army.ToArray();
-        var (movement, error) = _home.Attack(_target, army, Now, 1);
+        var (movement, error) = _home.Attack(_target, army, Now, 1, aim);
         Assert.Null(error);
         return (movement!, Raid.Resolve(
             movement!, _home, _target, Army.Of((UnitIds.Axeman, 7)), 0, _loyaltyDrop, _conquerable, 1));
@@ -156,6 +156,8 @@ public class RaidTests
     [InlineData(UnitIds.LightCavalry, 217)]
     [InlineData(UnitIds.HeavyCavalry, 284)]
     [InlineData(UnitIds.Missionary, 1200)]
+    [InlineData(UnitIds.Ram, 1000)]
+    [InlineData(UnitIds.Catapult, 1000)]
     public void Ten_fields_take_a_sixth_of_the_unit_speed_each(int unit, int seconds) =>
         Assert.Equal(seconds, Village.TravelSeconds(_home, _target, Army.Of((unit, 1)), 1));
 
@@ -183,6 +185,102 @@ public class RaidTests
         Assert.True(movement.Returning);
         Assert.Equal(Now.AddSeconds(2 * movement.TravelSeconds), movement.DueAt);
         Assert.Null(report.SeenWood);
+    }
+
+    // Worked out in the original game's simulator: the wall, and a building, that this many survivors leave.
+    [Theory]
+    [InlineData(10, 1, 10)]
+    [InlineData(10, 3, 9)]
+    [InlineData(10, 8, 8)]
+    [InlineData(10, 20, 6)]
+    [InlineData(10, 30, 4)]
+    [InlineData(10, 45, 0)]
+    [InlineData(20, 8, 19)]
+    [InlineData(20, 100, 11)]
+    [InlineData(5, 15, 0)]
+    public void Surviving_rams_take_levels_off_the_wall(int wall, int rams, int left)
+    {
+        Level(_target, BuildingIds.Wall, wall);
+        _target.Units = Army.Of((UnitIds.Spearman, 10));
+
+        var (movement, report) = Attack(Army.Of((UnitIds.Axeman, 40000), (UnitIds.Ram, rams)));
+
+        Assert.True(report.AttackerWon);
+        Assert.Equal(left, _target.LevelOf(BuildingIds.Wall));
+        Assert.Equal(left == wall ? null : wall, report.WallBefore);
+        Assert.Equal(left == wall ? null : left, report.WallAfter);
+        Assert.Equal(rams, movement.Units[UnitIds.Ram - 1]);
+    }
+
+    [Fact]
+    public void A_beaten_army_leaves_the_wall_and_the_building_alone()
+    {
+        Level(_target, BuildingIds.Wall, 10);
+        _target.Units = Army.Of((UnitIds.Spearman, 3000));
+
+        var (movement, report) = Attack(Army.Of((UnitIds.Axeman, 50), (UnitIds.Ram, 100), (UnitIds.Catapult, 100)), BuildingIds.Smithy);
+
+        Assert.False(report.AttackerWon);
+        Assert.Equal(10, _target.LevelOf(BuildingIds.Wall));
+        Assert.Null(report.WallAfter);
+        Assert.Null(report.TargetBuildingId);
+        Assert.Equal(Army.None(), movement.Units);
+    }
+
+    [Theory]
+    [InlineData(10, 20, 7)]
+    [InlineData(10, 68, 1)]
+    [InlineData(10, 2000, 1)] // never below level 1
+    [InlineData(3, 2, 2)]
+    public void Surviving_catapults_take_levels_off_the_building_they_aimed_at(int level, int catapults, int left)
+    {
+        Level(_target, BuildingIds.Smithy, level);
+        _target.Units = Army.Of((UnitIds.Spearman, 10));
+
+        var (_, report) = Attack(Army.Of((UnitIds.Axeman, 40000), (UnitIds.Catapult, catapults)), BuildingIds.Smithy);
+
+        Assert.Equal(left, _target.LevelOf(BuildingIds.Smithy));
+        Assert.Equal(BuildingIds.Smithy, report.TargetBuildingId);
+        Assert.Equal(left == level ? null : level, report.TargetBefore);
+        Assert.Equal(left == level ? null : left, report.TargetAfter);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(BuildingIds.Main)]
+    [InlineData(BuildingIds.Workshop)]
+    [InlineData(BuildingIds.HiddenStore)]
+    [InlineData(99)]
+    public void Catapults_need_a_building_that_can_be_shot(int? aim)
+    {
+        var army = Army.Of((UnitIds.Axeman, 10), (UnitIds.Catapult, 5));
+        _home.Units = army.ToArray();
+
+        var (movement, error) = _home.Attack(_target, army, Now, 1, aim);
+
+        Assert.Null(movement);
+        Assert.Equal(AttackError.InvalidTarget, error);
+    }
+
+    [Fact]
+    public void The_target_only_counts_when_catapults_go()
+    {
+        var (movement, _) = Attack(Army.Of((UnitIds.Axeman, 10), (UnitIds.Ram, 5)), BuildingIds.Smithy);
+
+        Assert.Null(movement.TargetBuildingId);
+    }
+
+    [Fact]
+    public void Siege_units_alone_fall_to_the_defenders_and_bring_nothing_down()
+    {
+        Level(_target, BuildingIds.Wall, 10);
+        _target.Units = Army.Of((UnitIds.Spearman, 1));
+
+        var (movement, report) = Attack(Army.Of((UnitIds.Ram, 50), (UnitIds.Catapult, 50)), BuildingIds.Smithy);
+
+        Assert.False(report.AttackerWon);
+        Assert.Equal(10, _target.LevelOf(BuildingIds.Wall));
+        Assert.Equal(Army.None(), movement.Units);
     }
 
     [Fact]
@@ -389,7 +487,8 @@ public class TrainingTests
     public void Training_needs_the_buildings_the_resources_and_room_on_the_farm()
     {
         Assert.Equal(TrainError.InvalidCount, Refusal(UnitIds.Spearman, -5));
-        Assert.Equal(TrainError.InvalidUnit, Refusal(8, 1));
+        Assert.Equal(TrainError.InvalidUnit, Refusal(UnitIds.Count + 1, 1));
+        Assert.Equal(TrainError.MissingRequirement, Refusal(UnitIds.Ram, 1));
         Assert.Equal(TrainError.MissingRequirement, Refusal(UnitIds.Swordsman, 1));
         Assert.Equal(TrainError.NotEnoughResources, Refusal(UnitIds.Spearman, 16));
 

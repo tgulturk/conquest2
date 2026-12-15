@@ -94,13 +94,24 @@ public class ConstructionTests
     }
 
     [Fact]
-    public void Requirements_resources_and_the_workshop_are_checked()
+    public void Requirements_and_resources_are_checked()
     {
         Assert.Equal(BuildError.MissingRequirement, Refusal(8));
-        Assert.Equal(BuildError.InvalidBuilding, Refusal(BuildingIds.Workshop));
+        Assert.Equal(BuildError.InvalidBuilding, Refusal(99));
 
         _village.Wood = 0;
         Assert.Equal(BuildError.NotEnoughResources, Refusal(BuildingIds.Timber));
+    }
+
+    [Fact]
+    public void The_workshop_waits_for_a_main_building_and_a_smithy_of_level_ten()
+    {
+        Assert.Equal(BuildError.MissingRequirement, Refusal(BuildingIds.Workshop));
+
+        _village.Buildings.Single(b => b.BuildingId == BuildingIds.Main).Level = 10;
+        _village.Buildings.Single(b => b.BuildingId == BuildingIds.Smithy).Level = 10;
+
+        Assert.Equal(1, Build(BuildingIds.Workshop).TargetLevel);
     }
 
     [Fact]

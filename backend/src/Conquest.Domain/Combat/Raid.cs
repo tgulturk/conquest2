@@ -46,6 +46,15 @@ public sealed class BattleReport
     public double Clay { get; set; }
     public double Iron { get; set; }
 
+    // Set when surviving rams brought the wall down: the level before and after.
+    public int? WallBefore { get; set; }
+    public int? WallAfter { get; set; }
+
+    // Set when surviving catapults hit a building: which one, and its level before and after.
+    public int? TargetBuildingId { get; set; }
+    public int? TargetBefore { get; set; }
+    public int? TargetAfter { get; set; }
+
     // What the surviving spies saw; null when too few of them came through.
     public double? SeenWood { get; set; }
     public double? SeenClay { get; set; }
@@ -133,6 +142,11 @@ public static class Raid
             report.SeenOutsideUnits = targetOutside.ToArray();
         }
 
+        if (report.AttackerWon)
+        {
+            Demolish(report, movement, target, survivors);
+        }
+
         // A missionary who lives means the defenders are gone or there were none.
         var missionary = UnitIds.Missionary - 1;
         if (conquerable && report.AttackerWon && survivors[missionary] > 0 && source.OwnerId is { } attacker)
@@ -154,5 +168,34 @@ public static class Raid
         movement.DueAt = movement.DueAt.AddSeconds(movement.TravelSeconds);
 
         return report;
+    }
+
+    /// <summary>
+    /// What the siege units that lived through a won battle bring down. The battle itself was fought
+    /// against the wall as it stood. A catapult never takes a building below level 1.
+    /// </summary>
+    private static void Demolish(BattleReport report, ArmyMovement movement, Village target, int[] survivors)
+    {
+        var wall = target.LevelOf(BuildingIds.Wall);
+        var wallDrop = GameRules.WallDrop(wall, survivors[UnitIds.Ram - 1]);
+        if (wallDrop > 0)
+        {
+            target.Buildings.Single(b => b.BuildingId == BuildingIds.Wall).Level = wall - wallDrop;
+            (report.WallBefore, report.WallAfter) = (wall, wall - wallDrop);
+        }
+
+        if (movement.TargetBuildingId is not { } aimed || !Village.CanBeShot(aimed))
+        {
+            return;
+        }
+
+        var level = target.LevelOf(aimed);
+        var drop = Math.Min(GameRules.BuildingDrop(level, survivors[UnitIds.Catapult - 1]), Math.Max(0, level - 1));
+        report.TargetBuildingId = aimed;
+        if (drop > 0)
+        {
+            target.Buildings.Single(b => b.BuildingId == aimed).Level = level - drop;
+            (report.TargetBefore, report.TargetAfter) = (level, level - drop);
+        }
     }
 }

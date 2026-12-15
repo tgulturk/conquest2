@@ -1,0 +1,192 @@
+import { build, cancelConstruction, type Village } from './api/client'
+import Asset from './Asset'
+import { buildingPictures } from './assets'
+import AttackForm from './AttackForm'
+import Cost from './Cost'
+import { duration, resources, stockAt, unitBuilding } from './format'
+import { buildingIcons } from './icons'
+import { tr } from './i18n/tr'
+import MarchSection from './MarchSection'
+import MarketSection from './MarketSection'
+import { Garrison, Research, Training } from './Units'
+import { useAction } from './useAction'
+
+type Building = Village['buildings'][number]
+
+interface Props {
+  village: Village
+  others: Village[]
+  building: Building
+  elapsed: number
+  reload: () => Promise<void>
+  show: (id: number | null) => void
+}
+
+/** Inside one building: its upgrade, and whatever only it can do. */
+export default function BuildingScreen({ village, others, building, elapsed, reload, show }: Props) {
+  const { error, busy, run } = useAction(reload)
+  const id = Number(building.id)
+  const level = Number(building.level)
+  const built = level > 0
+  const units = { village, elapsed, reload }
+
+  const stock = (key: (typeof resources)[number][0]) => stockAt(village, key, elapsed)
+
+  /** The price of the next level, what stands in the way of it, and the button. */
+  const upgrade = (target: Building) => {
+    const next = target.next
+    if (!next) return <span className="note">{tr.topLevel}</span>
+    const targetId = Number(target.id)
+    const verb = Number(target.level) === 0 ? tr.construct : tr.upgrade
+    const blocked =
+      target.missing.length > 0
+        ? `${tr.requires}: ${target.missing.map((r) => `${tr.buildingNames[Number(r.buildingId)]} ${r.level}`).join(', ')}`
+        : village.queue.length >= Number(village.queueSize)
+          ? tr.queueFull
+          : resources.some(([key]) => stock(key) < Number(next.cost[key]))
+            ? tr.notEnough
+            : ''
+    return (
+      <span className="upgrade">
+        <Cost cost={next.cost} seconds={next.seconds} stock={stock} />
+        {blocked && <em>{blocked}</em>}
+        <button
+          type="button"
+          className="primary"
+          aria-label={`${tr.buildingNames[targetId]}: ${verb}`}
+          disabled={busy || blocked !== ''}
+          onClick={() => run(() => build(village.id, targetId))}
+        >
+          {verb}
+        </button>
+      </span>
+    )
+  }
+
+  const effect = building.effect && (
+    <p>
+      {tr.effects[id]}: <b>{Math.round(Number(building.effect.current))}</b>
+      {building.effect.next !== null && ` (${tr.nextLevel}: ${Math.round(Number(building.effect.next))})`}
+    </p>
+  )
+
+  const room = () => {
+    switch (id) {
+      case 1:
+        return (
+          <>
+            <h3>{tr.construction}</h3>
+            {village.queue.length === 0 ? (
+              <p>{tr.queueEmpty}</p>
+            ) : (
+              <ul className="rows">
+                {village.queue.map((order, index) => {
+                  // Only the first order is being built; the rest wait, so their own time does not run yet.
+                  const ahead = index === 0 ? 0 : Number(village.queue[index - 1].secondsLeft)
+                  const left = Number(order.secondsLeft) - Math.max(elapsed, ahead)
+                  return (
+                    <li key={order.id}>
+                      <span>
+                        {tr.buildingNames[Number(order.buildingId)]} · {tr.level} {order.level}
+                      </span>
+                      <time>{duration(Math.max(0, left))}</time>
+                      <button
+                        type="button"
+                        title={tr.cancelHint}
+                        disabled={busy || !order.cancellable}
+                        onClick={() => run(() => cancelConstruction(village.id, Number(order.id)))}
+                      >
+                        {tr.cancel}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            <h3>{tr.buildings}</h3>
+            <ul className="rows buildings">
+              {village.buildings.map((other) => (
+                <li key={other.id}>
+                  <span>
+                    <button type="button" className="link" onClick={() => show(Number(other.id))}>
+                      {tr.buildingNames[Number(other.id)]}
+                    </button>{' '}
+                    · {tr.level} {other.level}
+                  </span>
+                  {upgrade(other)}
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      case 6:
+        return (
+          <>
+            <Garrison village={village} />
+            <MarchSection {...units} />
+            <h3>{tr.attack}</h3>
+            {village.units.some((unit) => Number(unit.home) > 0) ? (
+              <AttackForm village={village} reload={reload} />
+            ) : (
+              <p>{tr.noUnitsHome}</p>
+            )}
+          </>
+        )
+      case 10:
+        return <Research {...units} />
+      case 12:
+        return <MarketSection village={village} others={others} elapsed={elapsed} reload={reload} />
+      case 2:
+      case 3:
+      case 4: {
+        const key = resources[id - 2][0]
+        const full = (Number(village.capacity) - stock(key)) / Number(village.perHour[key])
+        return (
+          <p>
+            {tr.fullIn}: <time>{duration(Math.max(0, full * 3600))}</time>
+          </p>
+        )
+      }
+      case 5:
+        return (
+          <p>
+            {tr.population}: <b>{village.population}</b> / {village.populationCapacity}
+          </p>
+        )
+      default: {
+        const trained = Object.keys(unitBuilding)
+          .map(Number)
+          .filter((unit) => unitBuilding[unit] === id)
+        return trained.length > 0 ? <Training {...units} ids={trained} openSmithy={() => show(10)} /> : null
+      }
+    }
+  }
+
+  return (
+    <article className="building sheet">
+      <button type="button" className="link back" onClick={() => show(null)}>
+        ‹ {tr.backToVillage}
+      </button>
+      <header>
+        <Asset picture={buildingPictures[id]} className="portrait">
+          {buildingIcons[id]}
+        </Asset>
+        <div>
+          <h2>
+            {tr.buildingNames[id]} <small>{built ? `${tr.level} ${level}` : tr.notBuilt}</small>
+          </h2>
+          <p>{tr.buildingAbout[id]}</p>
+          {effect}
+          {/* The headquarters lists every building below, itself included. */}
+          {(id !== 1 || !built) && upgrade(building)}
+        </div>
+      </header>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {built && room()}
+    </article>
+  )
+}

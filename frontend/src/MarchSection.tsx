@@ -1,5 +1,4 @@
 import { recall, type Village } from './api/client'
-import AttackForm from './AttackForm'
 import { amounts, army, duration } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
@@ -48,13 +47,6 @@ export default function MarchSection({ village, elapsed, reload }: Props) {
             </li>
           ))}
         </ul>
-      )}
-
-      {village.units.some((unit) => Number(unit.home) > 0) && (
-        <>
-          <h3>{tr.attack}</h3>
-          <AttackForm village={village} reload={reload} />
-        </>
       )}
     </>
   )

@@ -26,8 +26,8 @@ const gates: [number, number][] = [
 /** From here down (percent of the picture's height) the wall is in front of what stands by it: the storehouse, the market. */
 const frontFrom = 66
 
-/** Buildings that stand behind the wall, whatever their depth says: the woodcutter's logs lie against it. */
-const behindWall = new Set([2])
+/** Buildings that stand behind the wall, whatever their depth says: the woodcutter's logs and the clay pit's edge lie against it. */
+const behindWall = new Set([2, 3])
 
 const boxStyle = ([left, top, width, height]: Box) => ({
   left: `${left}%`,
@@ -151,7 +151,7 @@ export default function VillageScene({ buildings, onSelect }: Props) {
               {level > 0 &&
                 smoke?.map(([x, y]) => <i key={x} className="smoke" style={within([x, y, 1, 1.78], hit)} />)}
             </button>
-            <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${top + height}%` }}>
+            <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${Math.min(top + height, 95)}%` }}>
               {tr.buildingNames[id]}
               <b>{level}</b>
             </span>
@@ -173,7 +173,7 @@ export default function VillageScene({ buildings, onSelect }: Props) {
             >
               {layer && <img className="layer" src={layer.src} style={within(layer.box, hit)} alt="" />}
             </button>
-            <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${top + height}%` }}>
+            <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${Math.min(top + height, 95)}%` }}>
               {to ? name : `${name} · ${tr.soon}`}
             </span>
             </Fragment>

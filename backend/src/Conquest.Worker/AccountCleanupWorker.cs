@@ -26,6 +26,8 @@ internal sealed class AccountCleanupWorker(IServiceScopeFactory scopes, ILogger<
                 {
                     logger.LogInformation("Deleted {Count} unconfirmed accounts", deleted);
                 }
+
+                await scope.ServiceProvider.GetRequiredService<IClanService>().CleanupAsync(stoppingToken);
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {

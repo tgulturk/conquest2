@@ -105,7 +105,8 @@ public sealed record VillageResponse(
     MerchantsResponse Merchants,
     IReadOnlyList<TradeResponse> Trades);
 
-public sealed record ReportVillageResponse(string Name, int X, int Y);
+/// <summary><paramref name="Clan"/> is the tag of the owner's clan now, which a report does not keep.</summary>
+public sealed record ReportVillageResponse(string Name, int X, int Y, string? Clan = null);
 
 /// <summary>Units are counted unit 1 first, building levels building 1 first. Null means not learnt.</summary>
 public sealed record ReportResponse(
@@ -237,11 +238,14 @@ public static class VillageEndpoints
                 report.SenderId == id ? report.SenderRead : report.ReceiverRead)).ToList());
         }).RequireAuthorization();
 
-        app.MapGet("/api/reports", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        app.MapGet("/api/reports", async (
+            ClaimsPrincipal user, IVillageService service, IClanService clans, CancellationToken ct) =>
         {
             var id = UserId(user);
             var reports = await service.ReportsAsync(id, ct);
-            return TypedResults.Ok(reports.Select(report => ToResponse(report, id)).ToList());
+            var tags = await clans.TagsAsync(
+                reports.SelectMany(r => new[] { r.AttackerId, r.DefenderId }).OfType<Guid>(), ct);
+            return TypedResults.Ok(reports.Select(report => ToResponse(report, id, tags)).ToList());
         }).RequireAuthorization();
 
         app.MapPost("/api/reports/read", async (
@@ -402,7 +406,7 @@ public static class VillageEndpoints
     private static StationedResponse ToResponse(Stationed stationed, Village other) =>
         new(stationed.Id, other.Name, other.X, other.Y, stationed.Units);
 
-    private static ReportResponse ToResponse(BattleReport report, Guid userId)
+    private static ReportResponse ToResponse(BattleReport report, Guid userId, IReadOnlyDictionary<Guid, string> tags)
     {
         var attacking = report.AttackerId == userId;
         var seesDefenders = !attacking || report.AttackerSawDefenders;
@@ -413,8 +417,12 @@ public static class VillageEndpoints
             attacking,
             report.AttackerWon,
             report.Luck,
-            new ReportVillageResponse(report.AttackerVillage, report.AttackerX, report.AttackerY),
-            new ReportVillageResponse(report.DefenderVillage, report.DefenderX, report.DefenderY),
+            new ReportVillageResponse(
+                report.AttackerVillage, report.AttackerX, report.AttackerY,
+                report.AttackerId is { } attacker ? tags.GetValueOrDefault(attacker) : null),
+            new ReportVillageResponse(
+                report.DefenderVillage, report.DefenderX, report.DefenderY,
+                report.DefenderId is { } defender ? tags.GetValueOrDefault(defender) : null),
             report.AttackerUnits,
             report.AttackerLosses,
             seesDefenders ? report.DefenderUnits : null,

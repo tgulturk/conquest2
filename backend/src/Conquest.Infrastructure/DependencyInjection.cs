@@ -1,5 +1,6 @@
 using Conquest.Application;
 using Conquest.Infrastructure.Accounts;
+using Conquest.Infrastructure.Clans;
 using Conquest.Infrastructure.Email;
 using Conquest.Infrastructure.Persistence;
 using Conquest.Infrastructure.Players;
@@ -52,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IVillageService, VillageService>();
         services.AddScoped<IEventProcessor, EventProcessor>();
         services.AddScoped<IPlayerService, PlayerService>();
+        services.AddScoped<IClanService, ClanService>();
 
         return services;
     }

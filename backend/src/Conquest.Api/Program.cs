@@ -53,6 +53,7 @@ app.MapHealth();
 app.MapAuth();
 app.MapVillages();
 app.MapPlayers();
+app.MapClans();
 app.MapHub<GameHub>(GameHub.Path);
 
 app.Run();

@@ -3,14 +3,15 @@ using Conquest.Domain;
 namespace Conquest.Application;
 
 /// <summary>Points are those of the buildings of all the player's villages.</summary>
-public sealed record Ranking(int Rank, string Name, int Villages, int Points, int Average);
+public sealed record Ranking(int Rank, string Name, int Villages, int Points, int Average, string? Clan = null);
 
 public sealed record PlayerVillage(string Name, int X, int Y, int Points);
 
-public sealed record PlayerProfile(string Name, int Rank, int Points, IReadOnlyList<PlayerVillage> Villages);
+public sealed record PlayerProfile(
+    string Name, int Rank, int Points, IReadOnlyList<PlayerVillage> Villages, Guid? ClanId = null, string? ClanName = null, string? ClanTag = null);
 
-/// <summary>Unread items, for the badges in the menu.</summary>
-public sealed record Notices(int Messages, int Reports);
+/// <summary>Unread items, for the badges in the menu. <c>Clan</c> counts unread chat lines.</summary>
+public sealed record Notices(int Messages, int Reports, int Clan = 0);
 
 public enum Mailbox
 {

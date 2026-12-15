@@ -13,4 +13,7 @@ public interface IVillageNotifier
 
     /// <summary>Tells the player's open clients that a message arrived.</summary>
     Task MessageReceivedAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Tells these players' open clients that their clan changed or has a new chat line.</summary>
+    Task ClanChangedAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 }

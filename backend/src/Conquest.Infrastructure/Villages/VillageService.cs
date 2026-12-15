@@ -193,6 +193,13 @@ internal sealed class VillageService(
                 return nameof(AttackError.NoVillageThere);
             }
 
+            if (target.OwnerId is { } defender && defender != userId
+                && db.ClanMembers.Any(m => m.UserId == userId
+                    && db.ClanMembers.Any(o => o.UserId == defender && o.ClanId == m.ClanId)))
+            {
+                return "SameClan";
+            }
+
             // The attacker's own troops standing there would be fighting themselves: they have to come home first.
             if (db.Stationed.Any(s => s.HostVillageId == target.Id
                 && db.Villages.Any(v => v.Id == s.HomeVillageId && v.OwnerId == userId)))
@@ -457,14 +464,37 @@ internal sealed class VillageService(
             .GroupBy(v => v.OwnerId!.Value)
             .ToDictionary(g => g.Key, g => (Points: g.Sum(v => v.Points), Count: g.Count()));
 
+        var memberships = await db.ClanMembers.AsNoTracking()
+            .Join(db.Clans, m => m.ClanId, c => c.Id, (m, c) => new { m.UserId, Clan = c })
+            .ToDictionaryAsync(x => x.UserId, x => x.Clan, cancellationToken);
+        var mine = memberships.GetValueOrDefault(userId)?.Id;
+        var relations = mine is { } own
+            ? (await db.ClanRelations.AsNoTracking()
+                .Where(r => (r.ClanA == own || r.ClanB == own) && !(r.Kind == Diplomacy.Ally && r.Pending))
+                .ToListAsync(cancellationToken))
+                .ToDictionary(r => r.ClanA == own ? r.ClanB : r.ClanA, r => r.Kind)
+            : [];
+
+        string Relation(Village v, Clan? clan) =>
+            v.OwnerId is not { } owner ? "Bandit"
+            : owner == userId ? "Own"
+            : clan is null ? "Neutral"
+            : clan.Id == mine ? "Clan"
+            : relations.TryGetValue(clan.Id, out var kind) ? kind.ToString() : "Neutral";
+
         return new MapState(size, villages
-            .Select(v => new MapVillage(
-                v.Id, v.Name, v.X, v.Y,
-                v.OwnerId is { } owner ? owners.GetValueOrDefault(owner) : null,
-                v.OwnerId == userId,
-                v.Points,
-                v.OwnerId is { } o1 ? totals[o1].Points : 0,
-                v.OwnerId is { } o2 ? totals[o2].Count : 0))
+            .Select(v =>
+            {
+                var clan = v.OwnerId is { } member ? memberships.GetValueOrDefault(member) : null;
+                return new MapVillage(
+                    v.Id, v.Name, v.X, v.Y,
+                    v.OwnerId is { } owner ? owners.GetValueOrDefault(owner) : null,
+                    v.OwnerId == userId,
+                    v.Points,
+                    v.OwnerId is { } o1 ? totals[o1].Points : 0,
+                    v.OwnerId is { } o2 ? totals[o2].Count : 0,
+                    clan?.Id, clan?.Name, clan?.Tag, Relation(v, clan));
+            })
             .ToList());
     }
 

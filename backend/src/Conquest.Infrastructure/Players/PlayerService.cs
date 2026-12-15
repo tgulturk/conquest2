@@ -29,14 +29,18 @@ internal sealed class PlayerService(
         var users = await db.Users
             .Where(u => db.Villages.Any(v => v.OwnerId == u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.UserName!, cancellationToken);
+        var tags = await db.ClanMembers.AsNoTracking()
+            .Join(db.Clans, m => m.ClanId, c => c.Id, (m, c) => new { m.UserId, c.Tag })
+            .ToDictionaryAsync(x => x.UserId, x => x.Tag, cancellationToken);
 
         return villages
             .GroupBy(v => v.OwnerId!.Value)
             .Where(owner => users.ContainsKey(owner.Key))
-            .Select(owner => (Name: users[owner.Key], Villages: owner.Count(), Points: owner.Sum(v => v.Points)))
+            .Select(owner => (Id: owner.Key, Name: users[owner.Key], Villages: owner.Count(), Points: owner.Sum(v => v.Points)))
             .OrderByDescending(player => player.Points).ThenBy(player => player.Name, StringComparer.OrdinalIgnoreCase)
             .Select((player, index) => new Ranking(
-                index + 1, player.Name, player.Villages, player.Points, player.Points / player.Villages))
+                index + 1, player.Name, player.Villages, player.Points, player.Points / player.Villages,
+                tags.GetValueOrDefault(player.Id)))
             .ToList();
     }
 
@@ -58,13 +62,19 @@ internal sealed class PlayerService(
         var ranking = (await RankingsAsync(cancellationToken))
             .SingleOrDefault(r => names.NormalizeName(r.Name) == normalized);
 
+        var clan = await db.ClanMembers.AsNoTracking()
+            .Where(m => m.UserId == userId)
+            .Join(db.Clans, m => m.ClanId, c => c.Id, (m, c) => c)
+            .SingleOrDefaultAsync(cancellationToken);
+
         return ranking is null
             ? null
             : new PlayerProfile(
                 ranking.Name,
                 ranking.Rank,
                 ranking.Points,
-                villages.Select(v => new PlayerVillage(v.Name, v.X, v.Y, v.Points)).ToList());
+                villages.Select(v => new PlayerVillage(v.Name, v.X, v.Y, v.Points)).ToList(),
+                clan?.Id, clan?.Name, clan?.Tag);
     }
 
     public async Task<Notices> NoticesAsync(Guid userId, CancellationToken cancellationToken)
@@ -80,7 +90,12 @@ internal sealed class PlayerService(
                 || (r.ReceiverId == userId && !r.ReceiverRead && !r.ReceiverDeleted),
             cancellationToken);
 
-        return new Notices(messages, battles + trades);
+        var chat = await db.ClanMembers
+            .Where(m => m.UserId == userId)
+            .Select(m => db.ClanMessages.Count(c => c.ClanId == m.ClanId && c.Id > m.LastReadChatId && c.UserId != userId))
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return new Notices(messages, battles + trades, chat);
     }
 
     public async Task<IReadOnlyList<MailItem>> MessagesAsync(

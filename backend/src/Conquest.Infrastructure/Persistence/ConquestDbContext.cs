@@ -24,6 +24,11 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<MerchantTrip> Trades => Set<MerchantTrip>();
     public DbSet<TradeReport> TradeReports => Set<TradeReport>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<Clan> Clans => Set<Clan>();
+    public DbSet<ClanMember> ClanMembers => Set<ClanMember>();
+    public DbSet<ClanInvite> ClanInvites => Set<ClanInvite>();
+    public DbSet<ClanRelation> ClanRelations => Set<ClanRelation>();
+    public DbSet<ClanMessage> ClanMessages => Set<ClanMessage>();
     public DbSet<NewsItem> News => Set<NewsItem>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
@@ -148,6 +153,51 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             message.HasIndex(m => new { m.SenderId, m.SentAt });
             message.HasOne<User>().WithMany().HasForeignKey(m => m.SenderId).OnDelete(DeleteBehavior.SetNull);
             message.HasOne<User>().WithMany().HasForeignKey(m => m.RecipientId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Clan>(clan =>
+        {
+            clan.Property(c => c.Name).HasMaxLength(Clan.MaxNameLength);
+            clan.Property(c => c.Tag).HasMaxLength(Clan.MaxTagLength);
+            clan.Property(c => c.NormalizedName).HasMaxLength(Clan.MaxNameLength);
+            clan.Property(c => c.NormalizedTag).HasMaxLength(Clan.MaxTagLength);
+            clan.Property(c => c.Description).HasMaxLength(Clan.MaxDescriptionLength);
+            clan.HasIndex(c => c.NormalizedName).IsUnique();
+            clan.HasIndex(c => c.NormalizedTag).IsUnique();
+        });
+
+        // The unique index on the user is what keeps a player in one clan, even for two requests at once.
+        builder.Entity<ClanMember>(member =>
+        {
+            member.HasIndex(m => m.UserId).IsUnique();
+            member.HasIndex(m => m.ClanId);
+            member.HasOne<Clan>().WithMany().HasForeignKey(m => m.ClanId).OnDelete(DeleteBehavior.Cascade);
+            member.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ClanInvite>(invite =>
+        {
+            invite.HasIndex(i => new { i.ClanId, i.UserId }).IsUnique();
+            invite.HasIndex(i => i.UserId);
+            invite.HasOne<Clan>().WithMany().HasForeignKey(i => i.ClanId).OnDelete(DeleteBehavior.Cascade);
+            invite.HasOne<User>().WithMany().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Cascade);
+            invite.HasOne<User>().WithMany().HasForeignKey(i => i.InvitedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<ClanRelation>(relation =>
+        {
+            relation.HasIndex(r => new { r.ClanA, r.ClanB }).IsUnique();
+            relation.HasIndex(r => r.ClanB);
+            relation.HasOne<Clan>().WithMany().HasForeignKey(r => r.ClanA).OnDelete(DeleteBehavior.Cascade);
+            relation.HasOne<Clan>().WithMany().HasForeignKey(r => r.ClanB).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ClanMessage>(message =>
+        {
+            message.Property(m => m.Text).HasMaxLength(ClanMessage.MaxLength);
+            message.HasIndex(m => new { m.ClanId, m.Id });
+            message.HasOne<Clan>().WithMany().HasForeignKey(m => m.ClanId).OnDelete(DeleteBehavior.Cascade);
+            message.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<VillageBuilding>().HasKey(b => new { b.VillageId, b.BuildingId });

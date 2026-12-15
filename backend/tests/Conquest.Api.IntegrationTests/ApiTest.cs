@@ -125,6 +125,18 @@ public sealed class RecordingNotifier : IVillageNotifier
 
     public ConcurrentQueue<Guid> Inboxes { get; } = new();
 
+    public ConcurrentQueue<Guid> ClanUsers { get; } = new();
+
+    public Task ClanChangedAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+    {
+        foreach (var id in userIds)
+        {
+            ClanUsers.Enqueue(id);
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task MessageReceivedAsync(Guid userId, CancellationToken cancellationToken)
     {
         Inboxes.Enqueue(userId);

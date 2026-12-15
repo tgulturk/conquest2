@@ -20,6 +20,7 @@ internal sealed class AccountService(
     SignInManager<User> signIn,
     VillageFounder founder,
     IEventProcessor events,
+    IClanService clans,
     IOptions<EmailOptions> email,
     TimeProvider time) : IAccountService
 {
@@ -345,6 +346,8 @@ internal sealed class AccountService(
         db.ChangeTracker.Clear();
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // A leader hands the clan on, or closes it if no one is left.
+        await clans.RemovePlayerAsync(userId, cancellationToken);
         var villages = await db.Villages.Where(v => v.OwnerId == userId).ToListAsync(cancellationToken);
         foreach (var village in villages)
         {

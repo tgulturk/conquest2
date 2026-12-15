@@ -11,6 +11,7 @@ public sealed class GameHub : Hub
     public const string Path = "/hubs/game";
     public const string VillageChanged = "villageChanged";
     public const string MessageReceived = "messageReceived";
+    public const string ClanChanged = "clanChanged";
 }
 
 internal sealed class HubVillageNotifier(IHubContext<GameHub> hub) : IVillageNotifier
@@ -20,6 +21,11 @@ internal sealed class HubVillageNotifier(IHubContext<GameHub> hub) : IVillageNot
 
     public Task MessageReceivedAsync(Guid userId, CancellationToken cancellationToken) =>
         hub.Clients.User(userId.ToString()).SendAsync(GameHub.MessageReceived, cancellationToken);
+
+    public Task ClanChangedAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        userIds.Count == 0
+            ? Task.CompletedTask
+            : hub.Clients.Users(userIds.Select(id => id.ToString())).SendAsync(GameHub.ClanChanged, cancellationToken);
 }
 
 public static class Realtime

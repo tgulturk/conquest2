@@ -22,6 +22,183 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Conquest.Domain.Clan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("NormalizedTag")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.HasIndex("NormalizedTag")
+                        .IsUnique();
+
+                    b.ToTable("Clans");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanInvite", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("ClanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("InvitedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedBy");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ClanId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ClanInvites");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanMember", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("ClanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("LastReadChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClanId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("ClanMembers");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("ClanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Pinned")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ClanId", "Id");
+
+                    b.ToTable("ClanMessages");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanRelation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("ClanA")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClanB")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Pending")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ProposedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClanB");
+
+                    b.HasIndex("ClanA", "ClanB")
+                        .IsUnique();
+
+                    b.ToTable("ClanRelations");
+                });
+
             modelBuilder.Entity("Conquest.Domain.Combat.BattleReport", b =>
                 {
                     b.Property<long>("Id")
@@ -152,7 +329,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DefenderId", "At");
 
-                    b.ToTable("BattleReports", (string)null);
+                    b.ToTable("BattleReports");
                 });
 
             modelBuilder.Entity("Conquest.Domain.Message", b =>
@@ -197,7 +374,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SenderId", "SentAt");
 
-                    b.ToTable("Messages", (string)null);
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("Conquest.Domain.NewsItem", b =>
@@ -217,7 +394,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("News", (string)null);
+                    b.ToTable("News");
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.GameEvent", b =>
@@ -289,7 +466,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasIndex("HomeVillageId", "HostVillageId")
                         .IsUnique();
 
-                    b.ToTable("Stationed", (string)null);
+                    b.ToTable("Stationed");
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.TradeReport", b =>
@@ -358,7 +535,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SenderId", "At");
 
-                    b.ToTable("TradeReports", (string)null);
+                    b.ToTable("TradeReports");
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.Village", b =>
@@ -432,7 +609,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasIndex("WorldId", "X", "Y")
                         .IsUnique();
 
-                    b.ToTable("Villages", (string)null);
+                    b.ToTable("Villages");
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.VillageBuilding", b =>
@@ -448,7 +625,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("VillageId", "BuildingId");
 
-                    b.ToTable("VillageBuilding", (string)null);
+                    b.ToTable("VillageBuilding");
                 });
 
             modelBuilder.Entity("Conquest.Domain.World", b =>
@@ -472,7 +649,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Worlds", (string)null);
+                    b.ToTable("Worlds");
 
                     b.HasData(
                         new
@@ -510,7 +687,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId", "At");
 
-                    b.ToTable("LoginRecords", (string)null);
+                    b.ToTable("LoginRecords");
                 });
 
             modelBuilder.Entity("Conquest.Infrastructure.Persistence.OutboxEmail", b =>
@@ -553,7 +730,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasIndex("NextAttemptAt")
                         .HasFilter("\"SentAt\" IS NULL");
 
-                    b.ToTable("OutboxEmails", (string)null);
+                    b.ToTable("OutboxEmails");
                 });
 
             modelBuilder.Entity("Conquest.Infrastructure.Persistence.User", b =>
@@ -641,7 +818,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("DataProtectionKeys", (string)null);
+                    b.ToTable("DataProtectionKeys");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
@@ -869,13 +1046,77 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<int>("UnitSeconds")
                         .HasColumnType("integer");
 
-                    b.ToTable("GameEvents", null, t =>
+                    b.ToTable("GameEvents", t =>
                         {
                             t.Property("BuildingId")
                                 .HasColumnName("TrainingOrder_BuildingId");
                         });
 
                     b.HasDiscriminator().HasValue("Training");
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanInvite", b =>
+                {
+                    b.HasOne("Conquest.Domain.Clan", null)
+                        .WithMany()
+                        .HasForeignKey("ClanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanMember", b =>
+                {
+                    b.HasOne("Conquest.Domain.Clan", null)
+                        .WithMany()
+                        .HasForeignKey("ClanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanMessage", b =>
+                {
+                    b.HasOne("Conquest.Domain.Clan", null)
+                        .WithMany()
+                        .HasForeignKey("ClanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Conquest.Domain.ClanRelation", b =>
+                {
+                    b.HasOne("Conquest.Domain.Clan", null)
+                        .WithMany()
+                        .HasForeignKey("ClanA")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Conquest.Domain.Clan", null)
+                        .WithMany()
+                        .HasForeignKey("ClanB")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Conquest.Domain.Combat.BattleReport", b =>

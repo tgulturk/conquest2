@@ -8,6 +8,7 @@ public static class RateLimiting
 {
     public const string AuthPolicy = "auth";
     public const string MessagePolicy = "messages";
+    public const string ChatPolicy = "chat";
 
     /// <summary>
     /// Limits are per client address. Behind a reverse proxy, forwarded headers must be configured
@@ -24,6 +25,8 @@ public static class RateLimiting
                 PerAddress(context, "RateLimiting:AuthRequestsPerMinute", 10));
             options.AddPolicy(MessagePolicy, context =>
                 PerAddress(context, "RateLimiting:MessagesPerMinute", 20));
+            options.AddPolicy(ChatPolicy, context =>
+                PerAddress(context, "RateLimiting:ChatPerMinute", 20));
         });
 
         return services;

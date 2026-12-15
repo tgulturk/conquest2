@@ -56,8 +56,20 @@ internal sealed class VillageService(
                 .Where(t => t.VillageId == village.Id || (t.TargetVillageId == village.Id && !t.Returning))
                 .OrderBy(t => t.DueAt).ThenBy(t => t.Id)
                 .ToListAsync(cancellationToken);
+            var abroad = await db.Stationed
+                .AsNoTracking()
+                .Where(s => s.HomeVillageId == village.Id)
+                .OrderBy(s => s.Id)
+                .ToListAsync(cancellationToken);
+            var hosting = await db.Stationed
+                .AsNoTracking()
+                .Where(s => s.HostVillageId == village.Id)
+                .OrderBy(s => s.Id)
+                .ToListAsync(cancellationToken);
             var otherIds = movements
                 .Select(m => m.VillageId == village.Id ? m.TargetVillageId : m.VillageId)
+                .Concat(abroad.Select(s => s.HostVillageId))
+                .Concat(hosting.Select(s => s.HomeVillageId))
                 .Concat(trades.Select(t => t.VillageId == village.Id ? t.TargetVillageId : t.VillageId))
                 .ToList();
             var others = await db.Villages
@@ -70,8 +82,8 @@ internal sealed class VillageService(
             // Settled for display only: the processor, or the next command, saves it.
             var completed = village.Settle(queue, now, speed);
             states.Add(new VillageState(
-                village, queue.Except(completed).ToList(), training, research, movements, trades, others,
-                speed, now));
+                village, queue.Except(completed).ToList(), training, research, movements, abroad, hosting, trades,
+                others, speed, now));
         }
 
         return states;
@@ -119,7 +131,7 @@ internal sealed class VillageService(
         ChangeAsync(userId, villageId, context =>
         {
             var (order, error) = context.Village.Train(
-                unitId, count, context.Training, context.Marching, context.Now, context.Speed);
+                unitId, count, context.Training, context.Marching, context.Now, context.Speed, context.Abroad);
             if (order is not null)
             {
                 db.TrainingOrders.Add(order);
@@ -181,6 +193,13 @@ internal sealed class VillageService(
                 return nameof(AttackError.NoVillageThere);
             }
 
+            // The attacker's own troops standing there would be fighting themselves: they have to come home first.
+            if (db.Stationed.Any(s => s.HostVillageId == target.Id
+                && db.Villages.Any(v => v.Id == s.HomeVillageId && v.OwnerId == userId)))
+            {
+                return "OwnSupport";
+            }
+
             var (movement, refused) = context.Village.Attack(target, units, context.Now, context.Speed, targetBuildingId);
             if (movement is not null)
             {
@@ -219,6 +238,93 @@ internal sealed class VillageService(
                 .SingleAsync(cancellationToken) is { } owner)
         {
             await notifier.VillageChangedAsync(owner, targetId, cancellationToken);
+        }
+
+        return error;
+    }
+
+    public async Task<string?> SupportAsync(
+        Guid userId, Guid villageId, int x, int y, int[] units, CancellationToken cancellationToken)
+    {
+        Guid? targetOwner = null;
+        var targetId = Guid.Empty;
+        var error = await ChangeAsync(userId, villageId, context =>
+        {
+            var target = db.Villages.AsNoTracking()
+                .SingleOrDefault(v => v.WorldId == context.Village.WorldId && v.X == x && v.Y == y);
+            if (target is null)
+            {
+                return nameof(SupportError.NoVillageThere);
+            }
+
+            var (movement, refused) = context.Village.Support(target, units, context.Now, context.Speed);
+            if (movement is not null)
+            {
+                db.Movements.Add(movement);
+                (targetOwner, targetId) = (target.OwnerId, target.Id);
+            }
+
+            return refused?.ToString();
+        }, cancellationToken);
+
+        if (error is null && targetOwner is { } owner)
+        {
+            await notifier.VillageChangedAsync(owner, targetId, cancellationToken);
+        }
+
+        return error;
+    }
+
+    public async Task<string?> CallBackAsync(
+        Guid userId, Guid villageId, long stationedId, CancellationToken cancellationToken)
+    {
+        Guid? hostOwner = null;
+        var hostId = Guid.Empty;
+        var error = await ChangeAsync(userId, villageId, context =>
+        {
+            if (context.Abroad.SingleOrDefault(s => s.Id == stationedId) is not { } stationed)
+            {
+                return NotFound;
+            }
+
+            var host = db.Villages.AsNoTracking().Single(v => v.Id == stationed.HostVillageId);
+            db.Movements.Add(Village.Dismiss(stationed, context.Village, host, context.Now, context.Speed));
+            db.Stationed.Remove(stationed);
+            (hostOwner, hostId) = (host.OwnerId, host.Id);
+            return null;
+        }, cancellationToken);
+
+        if (error is null && hostOwner is { } owner)
+        {
+            await notifier.VillageChangedAsync(owner, hostId, cancellationToken);
+        }
+
+        return error;
+    }
+
+    public async Task<string?> SendAwayAsync(
+        Guid userId, Guid villageId, long stationedId, CancellationToken cancellationToken)
+    {
+        Guid? homeOwner = null;
+        var homeId = Guid.Empty;
+        var error = await ChangeAsync(userId, villageId, context =>
+        {
+            var stationed = db.Stationed.SingleOrDefault(s => s.Id == stationedId && s.HostVillageId == villageId);
+            if (stationed is null)
+            {
+                return NotFound;
+            }
+
+            var home = db.Villages.AsNoTracking().Single(v => v.Id == stationed.HomeVillageId);
+            db.Movements.Add(Village.Dismiss(stationed, home, context.Village, context.Now, context.Speed));
+            db.Stationed.Remove(stationed);
+            (homeOwner, homeId) = (home.OwnerId, home.Id);
+            return null;
+        }, cancellationToken);
+
+        if (error is null && homeOwner is { } owner)
+        {
+            await notifier.VillageChangedAsync(owner, homeId, cancellationToken);
         }
 
         return error;
@@ -368,6 +474,7 @@ internal sealed class VillageService(
         List<TrainingOrder> Training,
         List<ResearchOrder> Research,
         List<ArmyMovement> Marching,
+        List<Stationed> Abroad,
         List<MerchantTrip> Trading,
         double Speed,
         DateTimeOffset Now);
@@ -407,6 +514,9 @@ internal sealed class VillageService(
             var marching = await db.Movements
                 .Where(m => m.VillageId == villageId)
                 .ToListAsync(cancellationToken);
+            var abroad = await db.Stationed
+                .Where(s => s.HomeVillageId == villageId)
+                .ToListAsync(cancellationToken);
             var trading = await db.Trades
                 .Where(t => t.VillageId == villageId)
                 .ToListAsync(cancellationToken);
@@ -419,7 +529,7 @@ internal sealed class VillageService(
                 construction.Remove(completed);
             }
 
-            var error = command(new CommandContext(village, construction, training, research, marching, trading, speed, now));
+            var error = command(new CommandContext(village, construction, training, research, marching, abroad, trading, speed, now));
 
             // The concurrency check only runs when the village row itself is written.
             db.Entry(village).Property(v => v.ResourcesUpdatedAt).IsModified = true;

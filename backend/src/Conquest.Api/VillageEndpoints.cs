@@ -58,7 +58,14 @@ public sealed record MovementResponse(
     int[]? Units,
     ResourcesResponse? Loot,
     double SecondsLeft,
-    double RecallSecondsLeft);
+    double RecallSecondsLeft,
+    bool Support);
+
+/// <summary>
+/// Troops standing in a village. For one of this village's own armies abroad it names the host; for another
+/// village's army here it names the home village. The units are those standing.
+/// </summary>
+public sealed record StationedResponse(long Id, string VillageName, int X, int Y, int[] Units);
 
 /// <summary>Incoming goods are told, as the legacy game did.</summary>
 public sealed record TradeResponse(
@@ -92,6 +99,8 @@ public sealed record VillageResponse(
     IReadOnlyList<UnitResponse> Units,
     IReadOnlyList<TrainingResponse> Training,
     IReadOnlyList<MovementResponse> Movements,
+    IReadOnlyList<StationedResponse> Abroad,
+    IReadOnlyList<StationedResponse> Hosting,
     ResearchOrderResponse? Research,
     MerchantsResponse Merchants,
     IReadOnlyList<TradeResponse> Trades);
@@ -139,6 +148,7 @@ public sealed record TrainRequest(int UnitId, int Count);
 public sealed record ResearchRequest(int UnitId);
 /// <param name="TargetBuildingId">What the catapults aim at; needed when any go, ignored otherwise.</param>
 public sealed record AttackRequest(int X, int Y, int[] Units, int? TargetBuildingId = null);
+public sealed record SupportRequest(int X, int Y, int[] Units);
 public sealed record TradeRequest(int X, int Y, int Wood, int Clay, int Iron);
 
 public static class VillageEndpoints
@@ -186,6 +196,20 @@ public static class VillageEndpoints
         villages.MapDelete("/{villageId:guid}/attacks/{movementId:long}", async (
             Guid villageId, long movementId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.RecallAsync(UserId(user), villageId, movementId, ct)));
+
+        villages.MapPost("/{villageId:guid}/supports", async (
+            Guid villageId, SupportRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.SupportAsync(UserId(user), villageId, request.X, request.Y, request.Units ?? [], ct)));
+
+        // The home village calls its troops back.
+        villages.MapDelete("/{villageId:guid}/stationed/{stationedId:long}", async (
+            Guid villageId, long stationedId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.CallBackAsync(UserId(user), villageId, stationedId, ct)));
+
+        // The host village sends the troops of another village away.
+        villages.MapPost("/{villageId:guid}/guests/{stationedId:long}/dismissals", async (
+            Guid villageId, long stationedId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.SendAwayAsync(UserId(user), villageId, stationedId, ct)));
 
         villages.MapPost("/{villageId:guid}/trades", async (
             Guid villageId, TradeRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -294,7 +318,7 @@ public static class VillageEndpoints
                 ToResponse(village.MissingRequirements(building.BuildingId)),
                 Effect(building, speed)))
                 .ToList(),
-            Village.PopulationUsed(village.Owned(state.Movements, state.Training)),
+            Village.PopulationUsed(village.Owned(state.Movements, state.Training, state.Abroad)),
             village.PopulationCapacity,
             GameRules.Units.Select(unit => new UnitResponse(
                 unit.Id,
@@ -320,6 +344,8 @@ public static class VillageEndpoints
                 SecondsUntil(order.EndsAt, state.Now)))
                 .ToList(),
             state.Movements.Select(movement => ToResponse(movement, state)).ToList(),
+            state.Abroad.Select(s => ToResponse(s, state.Others[s.HostVillageId])).ToList(),
+            state.Hosting.Select(s => ToResponse(s, state.Others[s.HomeVillageId])).ToList(),
             state.Research
                 .Select(order => new ResearchOrderResponse(
                     order.Id, order.UnitId, SecondsUntil(order.DueAt, state.Now)))
@@ -369,8 +395,12 @@ public static class VillageEndpoints
             own ? movement.Units : null,
             kind == MovementKind.Returning ? new ResourcesResponse(movement.Wood, movement.Clay, movement.Iron) : null,
             SecondsUntil(movement.DueAt, state.Now),
-            kind == MovementKind.Outgoing ? SecondsUntil(movement.SentAt + Village.RecallWindow, state.Now) : 0);
+            kind == MovementKind.Outgoing ? SecondsUntil(movement.SentAt + Village.RecallWindow, state.Now) : 0,
+            movement.Support);
     }
+
+    private static StationedResponse ToResponse(Stationed stationed, Village other) =>
+        new(stationed.Id, other.Name, other.X, other.Y, stationed.Units);
 
     private static ReportResponse ToResponse(BattleReport report, Guid userId)
     {

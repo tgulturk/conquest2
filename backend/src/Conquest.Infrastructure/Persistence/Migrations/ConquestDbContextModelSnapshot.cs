@@ -152,7 +152,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DefenderId", "At");
 
-                    b.ToTable("BattleReports");
+                    b.ToTable("BattleReports", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Domain.Message", b =>
@@ -197,7 +197,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SenderId", "SentAt");
 
-                    b.ToTable("Messages");
+                    b.ToTable("Messages", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Domain.NewsItem", b =>
@@ -217,7 +217,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("News");
+                    b.ToTable("News", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.GameEvent", b =>
@@ -256,6 +256,40 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasDiscriminator<string>("Type").HasValue("GameEvent");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.Stationed", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("HomeVillageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HostVillageId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<int[]>("Units")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HostVillageId");
+
+                    b.HasIndex("HomeVillageId", "HostVillageId")
+                        .IsUnique();
+
+                    b.ToTable("Stationed", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.TradeReport", b =>
@@ -324,7 +358,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SenderId", "At");
 
-                    b.ToTable("TradeReports");
+                    b.ToTable("TradeReports", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.Village", b =>
@@ -398,7 +432,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasIndex("WorldId", "X", "Y")
                         .IsUnique();
 
-                    b.ToTable("Villages");
+                    b.ToTable("Villages", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Domain.Villages.VillageBuilding", b =>
@@ -414,7 +448,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("VillageId", "BuildingId");
 
-                    b.ToTable("VillageBuilding");
+                    b.ToTable("VillageBuilding", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Domain.World", b =>
@@ -438,7 +472,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Worlds");
+                    b.ToTable("Worlds", (string)null);
 
                     b.HasData(
                         new
@@ -476,7 +510,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId", "At");
 
-                    b.ToTable("LoginRecords");
+                    b.ToTable("LoginRecords", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Infrastructure.Persistence.OutboxEmail", b =>
@@ -519,7 +553,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasIndex("NextAttemptAt")
                         .HasFilter("\"SentAt\" IS NULL");
 
-                    b.ToTable("OutboxEmails");
+                    b.ToTable("OutboxEmails", (string)null);
                 });
 
             modelBuilder.Entity("Conquest.Infrastructure.Persistence.User", b =>
@@ -607,7 +641,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("DataProtectionKeys");
+                    b.ToTable("DataProtectionKeys", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
@@ -697,6 +731,11 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnUpdateSometimes()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("SentAt");
+
+                    b.Property<bool>("Support")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<int?>("TargetBuildingId")
                         .HasColumnType("integer");
@@ -830,7 +869,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<int>("UnitSeconds")
                         .HasColumnType("integer");
 
-                    b.ToTable("GameEvents", t =>
+                    b.ToTable("GameEvents", null, t =>
                         {
                             t.Property("BuildingId")
                                 .HasColumnName("TrainingOrder_BuildingId");
@@ -871,6 +910,21 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("VillageId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.Stationed", b =>
+                {
+                    b.HasOne("Conquest.Domain.Villages.Village", null)
+                        .WithMany()
+                        .HasForeignKey("HomeVillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Conquest.Domain.Villages.Village", null)
+                        .WithMany()
+                        .HasForeignKey("HostVillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

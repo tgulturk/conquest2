@@ -65,9 +65,44 @@ public sealed class BattleReport
 
     public int[]? SeenOutsideUnits { get; set; }
 
+    /// <summary>
+    /// The report a village that stood in the defence reads: the same battle, with its own troops as the
+    /// defenders. It belongs to no attacker, so that the attacker's list does not show it twice.
+    /// </summary>
+    public BattleReport ForSupporter(Guid owner, int[] units, int[] losses) => new()
+    {
+        At = At,
+        AttackerId = null,
+        DefenderId = owner,
+        AttackerVillage = AttackerVillage,
+        AttackerX = AttackerX,
+        AttackerY = AttackerY,
+        DefenderVillage = DefenderVillage,
+        DefenderX = DefenderX,
+        DefenderY = DefenderY,
+        Luck = Luck,
+        AttackerWon = AttackerWon,
+        Conquered = Conquered,
+        DefenderInformed = DefenderInformed,
+        AttackerUnits = AttackerUnits.ToArray(),
+        AttackerLosses = AttackerLosses.ToArray(),
+        DefenderUnits = units,
+        DefenderLosses = losses,
+        WallBefore = WallBefore,
+        WallAfter = WallAfter,
+        TargetBuildingId = TargetBuildingId,
+        TargetBefore = TargetBefore,
+        TargetAfter = TargetAfter,
+    };
+
     /// <summary>The attacker only learns the defenders if somebody lives to tell.</summary>
     public bool AttackerSawDefenders => AttackerUnits.Zip(AttackerLosses).Any(u => u.First > u.Second);
 }
+
+/// <summary>The part of a defending army that stood in the target for another village, as it was and what it lost.</summary>
+public sealed record SupportingArmy(Village Home, int[] Units, int[] Losses);
+
+public sealed record RaidResult(BattleReport Report, IReadOnlyList<SupportingArmy> Supporters);
 
 public static class Raid
 {
@@ -83,16 +118,39 @@ public static class Raid
     /// <param name="conquerable">False for a player's last village, which cannot be taken.</param>
     public static BattleReport Resolve(
         ArmyMovement movement, Village source, Village target, int[] targetOutside, int luck,
-        int loyaltyDrop, bool conquerable, double speed)
+        int loyaltyDrop, bool conquerable, double speed) =>
+        ResolveWithSupport(movement, source, target, [], targetOutside, luck, loyaltyDrop, conquerable, speed).Report;
+
+    /// <summary>
+    /// The same, with other villages' troops standing in the target. They defend with everyone else and lose
+    /// the same share of themselves; their rows are cut down in place, and left empty ones are for the caller
+    /// to remove. The report totals everyone.
+    /// </summary>
+    public static RaidResult ResolveWithSupport(
+        ArmyMovement movement, Village source, Village target, IReadOnlyList<(Stationed Row, Village Home)> garrisons,
+        int[] targetOutside, int luck, int loyaltyDrop, bool conquerable, double speed)
     {
         var sent = movement.Units;
-        var defenders = target.Units;
+        var atHome = target.Units;
+        var defenders = garrisons.Aggregate(atHome, (sum, g) => Army.Add(sum, g.Row.Units));
         var wall = GameRules.WallDefense(target.LevelOf(BuildingIds.Wall));
         var outcome = Battle.Fight(sent, defenders, wall, luck);
         var survivors = Army.Subtract(sent, outcome.AttackerLosses);
         var loot = Loot.Split(Loot.Exposed(target), Loot.Capacity(sent, outcome));
 
-        target.Units = Army.Subtract(defenders, outcome.DefenderLosses);
+        int[] Fallen(int[] group) => group.Select(count => Battle.Share(count, outcome.DefenderLossPercent)).ToArray();
+        var homeLosses = Fallen(atHome);
+        var supporters = new List<SupportingArmy>();
+        var defenderLosses = homeLosses;
+        foreach (var (row, home) in garrisons)
+        {
+            var fallen = Fallen(row.Units);
+            supporters.Add(new SupportingArmy(home, row.Units.ToArray(), fallen));
+            row.Units = Army.Subtract(row.Units, fallen);
+            defenderLosses = Army.Add(defenderLosses, fallen);
+        }
+
+        target.Units = Army.Subtract(atHome, homeLosses);
         target.Wood -= loot.Wood;
         target.Clay -= loot.Clay;
         target.Iron -= loot.Iron;
@@ -119,7 +177,7 @@ public static class Raid
             AttackerUnits = sent.ToArray(),
             AttackerLosses = outcome.AttackerLosses,
             DefenderUnits = defenders.ToArray(),
-            DefenderLosses = outcome.DefenderLosses,
+            DefenderLosses = defenderLosses,
             Wood = loot.Wood,
             Clay = loot.Clay,
             Iron = loot.Iron,
@@ -167,7 +225,7 @@ public static class Raid
         movement.Returning = true;
         movement.DueAt = movement.DueAt.AddSeconds(movement.TravelSeconds);
 
-        return report;
+        return new RaidResult(report, supporters);
     }
 
     /// <summary>

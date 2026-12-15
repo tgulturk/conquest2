@@ -98,6 +98,10 @@ internal sealed class EventProcessor(
                 return [Changed(home)];
             }
 
+            // Before the general case: support is not a fight, not even towards a village of the sender.
+            case ArmyMovement { Support: true } support:
+                return await ArriveSupportAsync(support, cancellationToken);
+
             case ArmyMovement movement:
                 return await ArriveAsync(movement, cancellationToken);
 
@@ -126,6 +130,28 @@ internal sealed class EventProcessor(
 
     private static (Guid? Owner, Guid Village) Changed(Village village) => (village.OwnerId, village.Id);
 
+    /// <summary>Troops sent to defend a village have got there: they join those of the same home already standing.</summary>
+    private async Task<List<(Guid? Owner, Guid Village)>> ArriveSupportAsync(
+        ArmyMovement movement, CancellationToken cancellationToken)
+    {
+        var home = await db.Villages.AsNoTracking().SingleAsync(v => v.Id == movement.VillageId, cancellationToken);
+        var host = await db.Villages.AsNoTracking().SingleAsync(v => v.Id == movement.TargetVillageId, cancellationToken);
+
+        var standing = await db.Stationed
+            .SingleOrDefaultAsync(s => s.HomeVillageId == home.Id && s.HostVillageId == host.Id, cancellationToken);
+        if (standing is null)
+        {
+            db.Stationed.Add(new Stationed { HomeVillageId = home.Id, HostVillageId = host.Id, Units = movement.Units });
+        }
+        else
+        {
+            standing.Units = Army.Add(standing.Units, movement.Units);
+        }
+
+        db.Remove(movement);
+        return [Changed(home), Changed(host)];
+    }
+
     private async Task<List<(Guid? Owner, Guid Village)>> ArriveAsync(
         ArmyMovement movement, CancellationToken cancellationToken)
     {
@@ -144,6 +170,26 @@ internal sealed class EventProcessor(
                 .ToListAsync(cancellationToken))
             .Aggregate(Army.None(), (sum, m) => Army.Add(sum, m.Units));
 
+        // Troops of the target standing in other villages are outside too, for a spy to count.
+        outside = (await db.Stationed.AsNoTracking()
+                .Where(s => s.HomeVillageId == target.Id)
+                .ToListAsync(cancellationToken))
+            .Aggregate(outside, (sum, s) => Army.Add(sum, s.Units));
+
+        // Other villages' troops standing here defend it. The attacker's own, if any got here after it set out, stand aside.
+        var standing = await db.Stationed
+            .Where(s => s.HostVillageId == target.Id)
+            .ToListAsync(cancellationToken);
+        var supporting = new List<(Stationed Row, Village Home)>();
+        foreach (var row in standing)
+        {
+            var home = await db.Villages.AsNoTracking().SingleAsync(v => v.Id == row.HomeVillageId, cancellationToken);
+            if (home.OwnerId is null || home.OwnerId != source.OwnerId)
+            {
+                supporting.Add((row, home));
+            }
+        }
+
         // A player's last village cannot be taken. Bandits have no such protection.
         var others = defender is null
             ? []
@@ -155,9 +201,28 @@ internal sealed class EventProcessor(
 
         var luck = Random.Shared.Next(-Battle.MaxLuck, Battle.MaxLuck + 1);
         var drop = Random.Shared.Next(Raid.MinLoyaltyDrop, Raid.MaxLoyaltyDrop + 1);
-        var report = Raid.Resolve(
-            movement, source, target, outside, luck, drop, defender is null || others.Count > 0, speed);
+        var arrivedAt = movement.DueAt;
+        var result = Raid.ResolveWithSupport(
+            movement, source, target, supporting, outside, luck, drop, defender is null || others.Count > 0, speed);
+        var report = result.Report;
         db.BattleReports.Add(report);
+        var changed = new List<(Guid? Owner, Guid Village)> { Changed(source), Changed(target), (defender, target.Id) };
+
+        // Every village that stood in the defence reads the battle as it went for its own troops.
+        foreach (var army in result.Supporters)
+        {
+            if (army.Home.OwnerId is { } owner)
+            {
+                db.BattleReports.Add(report.ForSupporter(owner, army.Units, army.Losses));
+            }
+
+            changed.Add(Changed(army.Home));
+        }
+
+        foreach (var (row, _) in supporting.Where(s => s.Row.Units.All(count => count == 0)))
+        {
+            db.Stationed.Remove(row);
+        }
         if (movement.Units.All(count => count == 0))
         {
             db.Remove(movement);
@@ -167,6 +232,15 @@ internal sealed class EventProcessor(
         {
             // Rule C8: what the old owner had under way here is gone, troops outside included.
             await db.DropEventsAsync(target.Id, cancellationToken);
+            db.Stationed.RemoveRange(await db.Stationed
+                .Where(s => s.HomeVillageId == target.Id).ToListAsync(cancellationToken));
+
+            // Other villages' troops that outlived the fight go home; the new owner is not their friend.
+            foreach (var (row, home) in supporting.Where(s => s.Row.Units.Any(count => count > 0)))
+            {
+                db.Movements.Add(Village.Dismiss(row, home, target, arrivedAt, speed));
+                db.Stationed.Remove(row);
+            }
 
             // Writing the loser's other villages too makes two conquests at once collide, so that
             // neither takes what has just become the last one.
@@ -176,7 +250,7 @@ internal sealed class EventProcessor(
             }
         }
 
-        return [Changed(source), Changed(target), (defender, target.Id)];
+        return changed;
     }
 
     private async Task<Village> SettleAsync(Guid villageId, DateTimeOffset until, CancellationToken cancellationToken)

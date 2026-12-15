@@ -109,19 +109,19 @@ Başkasının köyüne destek göndermenin getirdiği kurallar:
 
 - Destek askeri bir köyde dururken köyün sahibi onu geri gönderebilir; gönderen de istediği an geri çeker.
 - Oyuncu, kendi desteğinin durduğu köye saldıramaz (saldırı `OwnSupport` hatasıyla reddedilir); önce askerini çekmesi gerekir. Başka oyuncunun desteği o köyde durabilir ve savunur.
-- Haydut köyünde duran destek, o köye saldıran herkese karşı savunur. Haydut köyü fethedilirse destek askerleri evine döner.
+- Haydut köyünde duran destek, o köye saldıran herkese karşı savunur. Haydut köyü fethedilirse hayatta kalan destek askerleri evine döner (fetih için savunanların hepsinin ölmesi gerektiğinden pratikte yalnızca yuvarlama artıkları kalır).
 - Ev sahibi destek askerini görür (Toplanma Yeri), destekçi de ev sahibini bilir; ev sahibine "destek geldi" bildirimi gider. Casus raporu, köyde duran yabancı destek askerlerini de gösterir.
-- Gönderen, destek yoldayken hedef köy el değiştirirse askerler varışta çatışmaz, `TurnBack` gibi evine döner.
+- Destek, hedef köyün sahibi kim olursa olsun varınca durur; yoldayken köy el değiştirirse de askerler yine oraya varır (yeni sahibi köyün sahibi olarak onları geri gönderebilir).
 
 Veri ve kurallar:
 
-- [ ] `ArmyMovement`'a destek bayrağı (`Support`) eklenir. Varışta saldırı çözülmez; asker hedef köyde `Stationed` kaydına (ev köy, ev sahibi köy, birlik dizisi) eklenir. Aynı ev köyden gelen destek tek satırda birleşir. Migration: yeni tablo ve sütun.
-- [ ] Yürüme süresi saldırıyla aynı (en yavaş birim), yağma yok. Gönderirken askerler ev köyden düşer, geri çekilince `Welcome` ile döner.
-- [ ] Savunma (`Raid.Resolve`): savunan birimler = köydeki birimler + köydeki bütün destek birimleri. Kayıplar her gruba payı oranında dağıtılır; duvar ve şans tüm gruba aynı uygulanır.
-- [ ] Geri çekme: destek gönderen kendi askerini istediği an geri çeker, ev sahibi de yabancı askeri geri yollayabilir. İkisi de dönüş hareketi başlatır (varış süresi gidiş kadar). Yoldaki destek, saldırı gibi 10 dakika içinde geri çevrilebilir.
-- [ ] Casus raporu: "dışarıdaki birlikler" bölümü ev köyün hem yoldaki hem başka köyde duran askerlerini kapsar.
-- [ ] Rapor: savunma raporunda her destekçi kendi askerini ve kaybını görür; ev sahibi toplamı görür. Destek varışı ve geri dönüşü için kısa bildirim.
-- [ ] API: `POST /villages/{id}/support`, köy özetine gelen/giden destek ve duran birlikler, `POST .../stationed/{id}/recall` (gönderen) ve `.../send-back` (ev sahibi).
+- [x] `ArmyMovement`'a destek bayrağı (`Support`) eklenir. Varışta saldırı çözülmez; asker hedef köyde `Stationed` kaydına (ev köy, ev sahibi köy, birlik dizisi) eklenir. Aynı ev köyden gelen destek tek satırda birleşir. Migration: yeni tablo ve sütun.
+- [x] Yürüme süresi saldırıyla aynı (en yavaş birim), yağma yok. Gönderirken askerler ev köyden düşer, geri çekilince `Welcome` ile döner.
+- [x] Savunma (`Raid.Resolve`): savunan birimler = köydeki birimler + köydeki bütün destek birimleri. Kayıplar her gruba payı oranında dağıtılır; duvar ve şans tüm gruba aynı uygulanır.
+- [x] Geri çekme: destek gönderen kendi askerini istediği an geri çeker, ev sahibi de yabancı askeri geri yollayabilir. İkisi de dönüş hareketi başlatır (varış süresi gidiş kadar). Yoldaki destek, saldırı gibi 10 dakika içinde geri çevrilebilir.
+- [x] Casus raporu: "dışarıdaki birlikler" bölümü ev köyün hem yoldaki hem başka köyde duran askerlerini kapsar.
+- [x] Rapor: savunma raporunda her destekçi kendi askerini ve kaybını görür; ev sahibi toplamı görür. (Destek varışı için ayrı bildirim yok: köy ekranı canlı güncellenir ve gelen destek Toplanma Yeri listesinde görünür; bildirim sonraya bırakıldı.)
+- [x] API: `POST /villages/{id}/supports`, köy özetinde `abroad` (dışarıdaki birliklerim) ve `hosting` (köydeki yabancı birlikler), `DELETE /villages/{id}/stationed/{sid}` (gönderen geri çeker), `POST /villages/{id}/guests/{sid}/dismissals` (ev sahibi gönderir). Yoldaki destek saldırı gibi `DELETE .../attacks/{id}` ile geri çevrilir.
 
 Arayüz:
 
@@ -131,14 +131,14 @@ Arayüz:
 
 Testler:
 
-- [ ] Destek varır ve kaydı oluşur; ikinci destek aynı satırda birleşir.
-- [ ] Saldırıda destek askeri savunur, kayıplar orantılı dağılır, raporlar iki tarafa doğru yazılır.
-- [ ] Geri çekme ve ev sahibinin geri göndermesi; yoldaki desteğin geri çevrilmesi.
-- [ ] Ev sahibi köy fethedilince destek askerleri döner; ev köy fethedilince kayıtlar silinir.
-- [ ] Başkasının köyüne ve haydut köyüne destek gider ve durur; kendi köyüne de gider. Misyonerli ordu reddedilir.
-- [ ] Kendi desteğinin durduğu köye saldırı reddedilir; başkasının desteği olan köyde savunur.
-- [ ] Haydut köyünde duran destek saldırıda savunur; köy fethedilince destek evine döner.
-- [ ] Destek yoldayken hedef el değiştirirse askerler çatışmadan döner.
+- [x] Destek varır ve kaydı oluşur; ikinci destek aynı satırda birleşir.
+- [x] Saldırıda destek askeri savunur, kayıplar orantılı dağılır, raporlar iki tarafa doğru yazılır.
+- [x] Geri çekme ve ev sahibinin geri göndermesi; yoldaki desteğin geri çevrilmesi.
+- [x] Ev sahibi köy fethedilince destek askerleri döner; ev köy fethedilince kayıtlar silinir.
+- [x] Başkasının köyüne ve haydut köyüne destek gider ve durur; kendi köyüne de gider. Misyonerli ordu reddedilir.
+- [x] Kendi desteğinin durduğu köye saldırı reddedilir; başkasının desteği olan köyde savunur.
+- [x] Haydut köyünde duran destek saldırıda savunur; köy fethedilince destek evine döner.
+- [x] Destek yoldayken hedef el değiştirirse yine varır (yeni karar, bkz. yukarı).
 
 **Bitti:** oyuncu askerini kendi köyüne yollar, saldırıda orada savunur, istediği an geri çeker; raporlar ve harita doğru gösterir.
 

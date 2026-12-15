@@ -38,10 +38,15 @@ public sealed partial class Village
     /// <summary>Everyone the farm feeds: at home, on the march and in training.</summary>
     public static long PopulationUsed(int[] owned) => Army.Population(owned);
 
-    /// <summary>Units this village owns wherever they are, including those still being trained.</summary>
-    public int[] Owned(IEnumerable<ArmyMovement> marching, IEnumerable<TrainingOrder> training)
+    /// <summary>
+    /// Units this village owns wherever they are: on the march, standing in other villages, and those
+    /// still being trained.
+    /// </summary>
+    public int[] Owned(
+        IEnumerable<ArmyMovement> marching, IEnumerable<TrainingOrder> training, IEnumerable<Stationed>? abroad = null)
     {
         var owned = marching.Where(m => m.VillageId == Id).Aggregate(Units.ToArray(), (sum, m) => Army.Add(sum, m.Units));
+        owned = (abroad ?? []).Where(s => s.HomeVillageId == Id).Aggregate(owned, (sum, s) => Army.Add(sum, s.Units));
         foreach (var order in training)
         {
             owned[order.UnitId - 1] += order.Remaining;
@@ -64,7 +69,7 @@ public sealed partial class Village
 
     public (TrainingOrder? Order, TrainError? Error) Train(
         int unitId, int count, IReadOnlyCollection<TrainingOrder> training,
-        IEnumerable<ArmyMovement> marching, DateTimeOffset now, double speed)
+        IEnumerable<ArmyMovement> marching, DateTimeOffset now, double speed, IEnumerable<Stationed>? abroad = null)
     {
         if (unitId is < 1 or > UnitIds.Count)
         {
@@ -86,7 +91,7 @@ public sealed partial class Village
             return (null, TrainError.NotResearched);
         }
 
-        var owned = Owned(marching, training);
+        var owned = Owned(marching, training, abroad);
         if (unitId == UnitIds.Missionary && (long)owned[unitId - 1] + count > MaxMissionaries)
         {
             return (null, TrainError.MissionaryLimit);

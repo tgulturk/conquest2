@@ -2,7 +2,10 @@ using Conquest.Domain.Villages;
 
 namespace Conquest.Domain.Combat;
 
-public sealed record BattleOutcome(int[] AttackerLosses, int[] DefenderLosses, double AttackerLossPercent);
+/// <param name="DefenderLossPercent">What share of every defending unit fell, spies aside; defenders in different
+/// places each lose that share of their own.</param>
+public sealed record BattleOutcome(
+    int[] AttackerLosses, int[] DefenderLosses, double AttackerLossPercent, double DefenderLossPercent = 0);
 
 /// <summary>
 /// The legacy formula of the BinaKontrol procedure, with the spy rules that replaced the old ones.
@@ -55,7 +58,7 @@ public static class Battle
         var spy = UnitIds.Spy - 1;
         attackerLosses[spy] = SpyLosses(attacker[spy], defender[spy]);
 
-        return new BattleOutcome(attackerLosses, defenderLosses, attackerPercent);
+        return new BattleOutcome(attackerLosses, defenderLosses, attackerPercent, defenderPercent);
     }
 
     /// <summary>Attacking spies lost to the defending ones; armies play no part.</summary>
@@ -103,6 +106,7 @@ public static class Battle
         return (Math.Clamp(attacker, 0, 100), Math.Clamp(defender, 0, 100));
     }
 
-    private static int Share(int count, double percent) =>
+    /// <summary>The units of one group that fall when the defenders lose <paramref name="percent"/>.</summary>
+    public static int Share(int count, double percent) =>
         (int)Math.Round(count * percent / 100, MidpointRounding.AwayFromZero);
 }

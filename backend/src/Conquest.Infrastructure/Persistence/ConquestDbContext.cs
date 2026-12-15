@@ -19,6 +19,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<TrainingOrder> TrainingOrders => Set<TrainingOrder>();
     public DbSet<ResearchOrder> ResearchOrders => Set<ResearchOrder>();
     public DbSet<ArmyMovement> Movements => Set<ArmyMovement>();
+    public DbSet<Stationed> Stationed => Set<Stationed>();
     public DbSet<BattleReport> BattleReports => Set<BattleReport>();
     public DbSet<MerchantTrip> Trades => Set<MerchantTrip>();
     public DbSet<TradeReport> TradeReports => Set<TradeReport>();
@@ -90,11 +91,20 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             // event kind cannot move existing rows to differently named columns.
             movement.Property(m => m.TargetVillageId).HasColumnName("TargetVillageId");
             movement.Property(m => m.Returning).HasColumnName("Returning");
+            movement.Property(m => m.Support).HasDefaultValue(false);
             movement.Property(m => m.SentAt).HasColumnName("SentAt");
             movement.Property(m => m.TravelSeconds).HasColumnName("TravelSeconds");
             movement.Property(m => m.Wood).HasColumnName("ArmyMovement_Wood");
             movement.Property(m => m.Clay).HasColumnName("ArmyMovement_Clay");
             movement.Property(m => m.Iron).HasColumnName("ArmyMovement_Iron");
+        });
+        builder.Entity<Stationed>(stationed =>
+        {
+            stationed.Property(s => s.Version).IsRowVersion();
+            stationed.HasIndex(s => new { s.HomeVillageId, s.HostVillageId }).IsUnique();
+            stationed.HasIndex(s => s.HostVillageId);
+            stationed.HasOne<Village>().WithMany().HasForeignKey(s => s.HomeVillageId).OnDelete(DeleteBehavior.Restrict);
+            stationed.HasOne<Village>().WithMany().HasForeignKey(s => s.HostVillageId).OnDelete(DeleteBehavior.Restrict);
         });
         builder.Entity<MerchantTrip>(trip =>
         {

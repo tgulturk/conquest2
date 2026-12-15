@@ -5,6 +5,8 @@ namespace Conquest.Application;
 
 /// <summary>A village brought up to <see cref="Now"/>, with everything still under way.</summary>
 /// <param name="Movements">Its own armies, and attacks on the way to it.</param>
+/// <param name="Abroad">Its own troops standing in other villages.</param>
+/// <param name="Hosting">Other villages' troops standing in it.</param>
 /// <param name="Trades">Its own merchants, and those on the way to it.</param>
 /// <param name="Others">The villages at the other end of those movements and trades.</param>
 public sealed record VillageState(
@@ -13,6 +15,8 @@ public sealed record VillageState(
     IReadOnlyList<TrainingOrder> Training,
     IReadOnlyList<ResearchOrder> Research,
     IReadOnlyList<ArmyMovement> Movements,
+    IReadOnlyList<Stationed> Abroad,
+    IReadOnlyList<Stationed> Hosting,
     IReadOnlyList<MerchantTrip> Trades,
     IReadOnlyDictionary<Guid, Village> Others,
     double Speed,
@@ -51,6 +55,16 @@ public interface IVillageService
         CancellationToken cancellationToken);
 
     Task<string?> RecallAsync(Guid userId, Guid villageId, long movementId, CancellationToken cancellationToken);
+
+    /// <summary>Sends troops to stand in the village at (x, y), whoever holds it.</summary>
+    Task<string?> SupportAsync(
+        Guid userId, Guid villageId, int x, int y, int[] units, CancellationToken cancellationToken);
+
+    /// <summary>The home village calls its troops back from the village where they stand.</summary>
+    Task<string?> CallBackAsync(Guid userId, Guid villageId, long stationedId, CancellationToken cancellationToken);
+
+    /// <summary>The host village sends other villages' troops away.</summary>
+    Task<string?> SendAwayAsync(Guid userId, Guid villageId, long stationedId, CancellationToken cancellationToken);
 
     Task<string?> SendAsync(
         Guid userId, Guid villageId, int x, int y, int wood, int clay, int iron, CancellationToken cancellationToken);

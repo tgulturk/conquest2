@@ -12,6 +12,9 @@ public sealed class ArmyMovement : GameEvent
     /// <summary>The building the catapults aim at; null when none were sent.</summary>
     public int? TargetBuildingId { get; set; }
     public bool Returning { get; set; }
+
+    /// <summary>The army goes to stand in the target and defend it, not to fight it.</summary>
+    public bool Support { get; set; }
     public DateTimeOffset SentAt { get; set; }
 
     /// <summary>Length of one way, which the way back takes again.</summary>

@@ -37,6 +37,9 @@ if (app.Environment.IsDevelopment() && !generatingDocument)
     await app.Services.MigrateDatabaseAsync();
 }
 
+// Ahead of logging and the rate limiter: one screen of the map is many picture requests.
+var servesFrontend = app.UseFrontend();
+
 app.UseSerilogRequestLogging();
 app.UseRateLimiter();
 app.UseHubOriginCheck(app.Configuration["Email:PublicUrl"]);
@@ -55,5 +58,10 @@ app.MapVillages();
 app.MapPlayers();
 app.MapClans();
 app.MapHub<GameHub>(GameHub.Path);
+
+if (servesFrontend)
+{
+    app.MapFrontendFallback();
+}
 
 app.Run();

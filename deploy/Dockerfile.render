@@ -1,0 +1,25 @@
+# One container with the API, the event worker and the built frontend, for Render (docs/RENDER.md).
+# Build context is the repository root.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
+WORKDIR /repo
+COPY global.json ./
+COPY backend/ backend/
+RUN dotnet publish backend/src/Conquest.Api -c Release -o /app -p:OpenApiGenerateDocuments=false
+
+FROM node:26-slim AS web-build
+WORKDIR /repo/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=api-build /app .
+COPY --from=web-build /repo/frontend/dist wwwroot
+# Server GC does not fit in the 512 MB of a free instance.
+ENV DOTNET_gcServer=0
+USER app
+# There is no separate release step here, so the migrations run first, on every start.
+ENTRYPOINT ["sh", "-c", "dotnet Conquest.Api.dll migrate && exec dotnet Conquest.Api.dll"]

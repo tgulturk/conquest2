@@ -33,7 +33,7 @@ export default function MarchSection({ village, elapsed, reload }: Props) {
             const kind = (march.support ? supportKinds : kinds)[march.kind]
             const loot = march.loot
             return (
-              <li key={march.id} className={march.kind === 'Incoming' && !march.support ? 'alarm' : undefined}>
+              <li key={march.id} data-tone={march.kind === 'Incoming' ? (march.support ? 'returning' : 'incoming') : march.kind.toLowerCase()} className={march.kind === 'Incoming' && !march.support ? 'alarm' : undefined}>
                 <img className="march-icon" src={`/assets/panel/movement-${march.kind.toLowerCase()}.webp`} alt={kind} title={kind} />
                 <div className="march-body">
                   <span className="march-name">

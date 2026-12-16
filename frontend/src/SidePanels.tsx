@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { cancelConstruction, recall, sendAway, type Village } from './api/client'
 import Asset from './Asset'
+import Empty from './Empty'
 import { buildingPictures } from './assets'
 import { duration, unitBuilding } from './format'
 import { tr } from './i18n/tr'
@@ -95,7 +96,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
     <>
       <Drawer side="left" title={tr.constructionList} tip={tr.constructionList} badge={<img src="/assets/panel/icon-construction.webp" alt="" />} counts={[{ count: village.queue.length, label: tr.constructionList }]} open={open.construction} onToggle={toggle('construction')}>
         {village.queue.length === 0 ? (
-          <p className="drawer-empty">{tr.queueEmpty}</p>
+          <Empty text={tr.queueEmpty} />
         ) : (
           <ul className="drawer-list">
             {village.queue.map((order, index) => {
@@ -144,14 +145,14 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
         ) : (
           <ul className="drawer-list">
             {village.movements.map((march) => (
-              <li key={march.id} className={`drawer-row march${march.kind === 'Incoming' && !march.support ? ' alarm' : ''}`}>
+              <li key={march.id} data-tone={march.kind === 'Incoming' ? (march.support ? 'returning' : 'incoming') : march.kind.toLowerCase()} className={`drawer-row march${march.kind === 'Incoming' && !march.support ? ' alarm' : ''}`}>
                 <img className="drawer-icon" src={`/assets/panel/movement-${march.kind.toLowerCase()}.webp`} alt={(march.support ? supportKinds : movementKinds)[march.kind]} title={(march.support ? supportKinds : movementKinds)[march.kind]} />
-                <button type="button" className="drawer-name" onClick={() => onSelect(6)}>
+                <div className="drawer-name">
                   <span>{march.villageName}</span>
                   <small>
                     ({march.x}|{march.y}){march.support && ` · ${supportKinds[march.kind]}`}
                   </small>
-                </button>
+                </div>
                 <span className="drawer-time">{duration(Math.max(0, Number(march.secondsLeft) - elapsed))}</span>
                 {Number(march.recallSecondsLeft) > elapsed && (
                   <button
@@ -178,7 +179,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
 
       <Drawer side="right" title={tr.troopsAtHome} tip={tr.troops} badge={<img src="/assets/panel/icon-troops.webp" alt="" />} open={open.troops} onToggle={toggle('troops')}>
         {atHome.length === 0 ? (
-          <p className="drawer-empty">{tr.noUnitsHome}</p>
+          <Empty text={tr.noUnitsHome} />
         ) : (
           <ul className="drawer-list">
             {atHome.map(([id, count]) => (

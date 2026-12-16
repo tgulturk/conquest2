@@ -233,7 +233,7 @@ public sealed partial class Village
         _ => Iron,
     };
 
-    /// <summary>Turns merchants around with their goods, within <see cref="RecallWindow"/> (rules C5, A4).</summary>
+    /// <summary>Turns merchants around with their goods, within <see cref="RecallWindow(int)"/> (rules C5, A4).</summary>
     public RecallError? Recall(MerchantTrip trip, DateTimeOffset now)
     {
         if (trip.VillageId != Id || trip.Returning || trip.Bound || trip.DueAt <= now)
@@ -241,7 +241,7 @@ public sealed partial class Village
             return RecallError.NotFound;
         }
 
-        if (now - trip.SentAt > RecallWindow)
+        if (now - trip.SentAt > RecallWindow(trip.TravelSeconds))
         {
             return RecallError.TooLate;
         }

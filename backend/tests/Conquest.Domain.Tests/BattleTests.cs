@@ -533,6 +533,19 @@ public class RaidTests
         Assert.Equal(RecallError.NotFound, _home.Recall(movement, Now.AddSeconds(601)));
     }
 
+    [Fact]
+    public void A_short_march_can_only_be_recalled_in_the_first_half_of_its_way()
+    {
+        _home.Units = Army.Of((UnitIds.Axeman, 1));
+        var movement = _home.Attack(_target, _home.Units, Now, 1).Movement!;
+        var half = movement.TravelSeconds / 2.0;
+        Assert.True(half < 600);
+
+        Assert.Equal(RecallError.TooLate, _home.Recall(movement, Now.AddSeconds(half + 1)));
+        Assert.Equal(RecallError.TooLate, _home.Recall(movement, movement.DueAt.AddSeconds(-1)));
+        Assert.Null(_home.Recall(movement, Now.AddSeconds(half)));
+    }
+
     private static readonly int[] Escort = Army.Of((UnitIds.Axeman, 50), (UnitIds.Missionary, 2));
 
     [Fact]

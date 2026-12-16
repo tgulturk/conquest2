@@ -45,7 +45,14 @@ public enum RecallError
 
 public sealed partial class Village
 {
-    public static readonly TimeSpan RecallWindow = TimeSpan.FromMinutes(10);
+    public static readonly TimeSpan MaxRecallWindow = TimeSpan.FromMinutes(10);
+
+    /// <summary>How long after setting out a march can be turned around: the first half of its way, 10 minutes at most.</summary>
+    public static TimeSpan RecallWindow(int travelSeconds)
+    {
+        var half = TimeSpan.FromSeconds(travelSeconds / 2.0);
+        return half < MaxRecallWindow ? half : MaxRecallWindow;
+    }
 
     /// <summary>The army walks at the pace of its slowest unit. Null when it is empty.</summary>
     public static int? TravelSeconds(Village from, Village to, int[] army, double speed)
@@ -123,7 +130,7 @@ public sealed partial class Village
             return RecallError.NotFound;
         }
 
-        if (now - movement.SentAt > RecallWindow)
+        if (now - movement.SentAt > RecallWindow(movement.TravelSeconds))
         {
             return RecallError.TooLate;
         }

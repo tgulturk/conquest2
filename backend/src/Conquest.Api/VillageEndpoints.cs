@@ -502,7 +502,7 @@ public static class VillageEndpoints
             new ResourcesResponse(trip.Wood, trip.Clay, trip.Iron),
             trip.Merchants,
             SecondsUntil(trip.DueAt, state.Now),
-            kind == MovementKind.Outgoing && !trip.Bound ? SecondsUntil(trip.SentAt + Village.RecallWindow, state.Now) : 0);
+            kind == MovementKind.Outgoing && !trip.Bound ? SecondsUntil(trip.SentAt + Village.RecallWindow(trip.TravelSeconds), state.Now) : 0);
     }
 
     private static MovementResponse ToResponse(ArmyMovement movement, VillageState state)
@@ -522,7 +522,7 @@ public static class VillageEndpoints
             own ? movement.Units : null,
             kind == MovementKind.Returning ? new ResourcesResponse(movement.Wood, movement.Clay, movement.Iron) : null,
             SecondsUntil(movement.DueAt, state.Now),
-            kind == MovementKind.Outgoing ? SecondsUntil(movement.SentAt + Village.RecallWindow, state.Now) : 0,
+            kind == MovementKind.Outgoing ? SecondsUntil(movement.SentAt + Village.RecallWindow(movement.TravelSeconds), state.Now) : 0,
             movement.Support);
     }
 

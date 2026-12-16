@@ -490,7 +490,7 @@ export const tr = {
     OwnVillage: 'Kendi köyüne saldıramazsın.',
     NoRallyPoint: 'Asker yollamak için Komuta Merkezi gerekli.',
     InvalidTarget: 'Mancınık için hedef bir bina seç.',
-    TooLate: 'Yalnızca ilk 10 dakikada geri çağrılabilir.',
+    TooLate: 'Yalnızca yolun ilk yarısında, en geç 10 dakika içinde geri çağrılabilir.',
     InvalidAmount: 'Miktarlar sıfır veya daha büyük olmalı.',
     NothingToSend: 'Göndereceğin miktarı yaz.',
     SameVillage: 'Aynı köye kaynak gönderemezsin.',

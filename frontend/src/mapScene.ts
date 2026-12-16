@@ -1,6 +1,7 @@
 import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js'
 import type { MapVillage } from './api/client'
 import { MAP_PIXELS, slotAt, slotNear, tierOf } from './mapTiles'
+import { pictureSrc } from './quality'
 
 const MAX_SCALE = 2.5
 const START_SCALE = 0.55
@@ -89,8 +90,8 @@ export async function createMapScene(
     return texture
   }
   const [ground, ...villageTextures] = await Promise.all([
-    load('/map/world.jpg'),
-    ...[1, 2, 3, 4].map((tier) => load(`/map/village_t${tier}.webp`)),
+    load(pictureSrc('/map/world.webp')),
+    ...[1, 2, 3, 4].map((tier) => load(pictureSrc(`/map/village_t${tier}.webp`))),
   ])
 
   const world = new Container()

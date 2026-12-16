@@ -16,7 +16,7 @@ import { useData } from '../useData'
 import { useVillages } from '../useVillages'
 import VillageView from '../VillageView'
 
-const settingsTabs = ['profil', 'parola', 'eposta', 'girisler', 'hesap'] as const
+const settingsTabs = ['profil', 'parola', 'eposta', 'girisler', 'goruntu', 'hesap'] as const
 
 // PixiJS is large, and only the map needs it.
 const MapView = lazy(() => import('../MapView'))

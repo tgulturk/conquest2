@@ -30,14 +30,16 @@ public static class Frontend
             OnPrepareResponse = file =>
             {
                 var path = file.Context.Request.Path;
-                // File names under /static carry a content hash; pictures keep theirs when replaced.
+                // File names under /static carry a content hash. Pictures keep theirs when replaced, so they are
+                // kept for a day and then checked again, which downloads nothing unless the file changed.
                 if (path.StartsWithSegments("/static"))
                 {
                     file.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
                 }
-                else if (path.StartsWithSegments("/assets"))
+                else if ((path.StartsWithSegments("/assets") || path.StartsWithSegments("/map"))
+                    && path.Value!.EndsWith(".webp", StringComparison.Ordinal))
                 {
-                    file.Context.Response.Headers.CacheControl = "no-cache";
+                    file.Context.Response.Headers.CacheControl = "public, max-age=86400, stale-while-revalidate=2592000";
                 }
             },
         });

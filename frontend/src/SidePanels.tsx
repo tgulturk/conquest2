@@ -37,7 +37,7 @@ function Drawer({ side, title, tip, badge, count, open, onToggle, children }: { 
       <button type="button" className="drawer-tab" data-tip={tip} aria-expanded={open} aria-label={`${title}: ${open ? tr.close : tr.open}`} onClick={onToggle}>
         {!open && (
           <span className="drawer-badge">
-            <img src={`/assets/panel/icon-${badge}.png`} alt="" />
+            <img src={`/assets/panel/icon-${badge}.webp`} alt="" />
             {count !== undefined && count > 0 && <b aria-label={`${count}`}>{count}</b>}
           </span>
         )}
@@ -92,7 +92,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
               return (
                 <li key={order.id} className="drawer-row queue">
                   {panelBuildings.has(id) ? (
-                    <img className="drawer-icon" src={`/assets/panel/building-${id}.png`} alt="" />
+                    <img className="drawer-icon" src={`/assets/panel/building-${id}.webp`} alt="" />
                   ) : (
                     <Asset picture={buildingPictures[id]} className="drawer-icon" />
                   )}
@@ -148,7 +148,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
           <ul className="drawer-list">
             {atHome.map(([id, count]) => (
               <li key={id} className="drawer-row troop">
-                <img className="drawer-icon" src={`/assets/panel/unit-${id}.png`} alt="" />
+                <img className="drawer-icon" src={`/assets/panel/unit-${id}.webp`} alt="" />
                 <span className="drawer-name">{tr.unitNames[id]}</span>
                 <b className="drawer-count">{count.toLocaleString('tr-TR')}</b>
               </li>

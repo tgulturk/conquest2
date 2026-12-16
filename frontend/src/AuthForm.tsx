@@ -46,7 +46,7 @@ export default function AuthForm({ title, fields, submit, onSubmit, done, childr
 
   return (
     <main className="card">
-      <img className="card-logo" src="/assets/logo-small.png" alt="Conquest" />
+      <img className="card-logo" src="/assets/logo-small.webp" alt="Conquest" />
       <h1>{title}</h1>
       {succeeded && done ? (
         <p role="status">{done}</p>

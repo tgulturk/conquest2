@@ -10,7 +10,7 @@ interface Props {
 }
 
 /** Pictures cut from docs/art/bilgilendirme.jpeg by scripts/cut-hud-icons.py. */
-const icon = (name: string) => `/assets/hud/icon-${name}.png`
+const icon = (name: string) => `/assets/hud/icon-${name}.webp`
 
 const number = (value: number) => value.toLocaleString('tr-TR')
 

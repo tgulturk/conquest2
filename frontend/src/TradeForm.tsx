@@ -74,7 +74,7 @@ export default function TradeForm({ village, target, others = [], reload, submit
         {resources.map(([key, label]) => (
           <div key={key} className="amount-row">
             <label>
-              <img className="amount-icon" src={`/assets/hud/icon-${key}.png`} alt="" />
+              <img className="amount-icon" src={`/assets/hud/icon-${key}.webp`} alt="" />
               <span>{label}</span>
               <input
                 type="number"

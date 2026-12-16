@@ -1,4 +1,4 @@
-"""Cuts the five icons of the resource bar out of docs/art/bilgilendirme.jpeg into transparent pngs.
+"""Cuts the five icons of the resource bar out of docs/art/bilgilendirme.jpeg into transparent webps.
 
 Run from the repository root: python frontend/scripts/cut-hud-icons.py (needs Pillow and numpy).
 """
@@ -38,5 +38,5 @@ for name, box in boxes.items():
     icon = crop.convert('RGBA')
     icon.putalpha(mask)
     icon = icon.crop(mask.point(lambda v: 255 if v > 40 else 0).getbbox())
-    icon.save(out / f'icon-{name}.png', optimize=True)
+    icon.save(out / f'icon-{name}.webp', lossless=True, method=6)
     print(name, icon.size)

@@ -14,14 +14,14 @@ export default function Overview({ villages, elapsed }: { villages: Village[]; e
               <th>{tr.points}</th>
               {resources.map(([key, label]) => (
                 <th key={key} title={label}>
-                  <img className="overview-icon" src={`/assets/hud/icon-${key}.png`} alt={label} />
+                  <img className="overview-icon" src={`/assets/hud/icon-${key}.webp`} alt={label} />
                 </th>
               ))}
               <th title={tr.capacity}>
-                <img className="overview-icon" src="/assets/hud/icon-storage.png" alt={tr.capacity} />
+                <img className="overview-icon" src="/assets/hud/icon-storage.webp" alt={tr.capacity} />
               </th>
               <th title={tr.population}>
-                <img className="overview-icon" src="/assets/hud/icon-population.png" alt={tr.population} />
+                <img className="overview-icon" src="/assets/hud/icon-population.webp" alt={tr.population} />
               </th>
               <th>{tr.loyalty}</th>
             </tr>

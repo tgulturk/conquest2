@@ -209,7 +209,7 @@ const loads = Object.entries(names).map(([u, n], unit) => new Promise(res => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     gl.uniform1i(U(u), unit); res()
-  }; img.src = '/assets/textures/' + n + '.jpg'
+  }; img.src = '/assets/textures/' + n + '.webp'
 }))
 
 // ---- Sprites, shrunk once to a size that is cheap to draw
@@ -221,7 +221,7 @@ const groups = {
 const sprites = {}, shadows = {}
 const spriteLoads = Object.entries(groups).map(async ([g, list]) => {
   sprites[g] = await Promise.all(list.map(async n => {
-    const img = new Image(); img.src = '/assets/sprites/cut/' + n + '.png'; await img.decode()
+    const img = new Image(); img.src = '/assets/sprites/cut/' + n + '.webp'; await img.decode()
     const k = 220 / Math.max(img.width, img.height)
     const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
     const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height)

@@ -15,7 +15,7 @@ const needs = (missing: Village['units'][number]['missing']) =>
   `${tr.requires}: ${missing.map((r) => `${tr.buildingNames[Number(r.buildingId)]} ${r.level}`).join(', ')}`
 
 /** Pictures cut from docs/art/yanpaneller.jpeg by scripts/cut-panel-icons.py. */
-const face = (id: number) => <img className="face" src={`/assets/panel/unit-${id}.png`} alt="" />
+const face = (id: number) => <img className="face" src={`/assets/panel/unit-${id}.webp`} alt="" />
 
 export function Garrison({ village }: { village: Village }) {
   const home = village.units.filter((unit) => Number(unit.home) > 0)

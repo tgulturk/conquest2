@@ -15,14 +15,14 @@ export default function Cost({ cost, seconds, population, stock }: Props) {
     <span className="cost">
       {resources.map(([key, label]) => (
         <span key={key} title={label} className={stock && stock(key) < Number(cost[key]) ? 'short' : undefined}>
-          <img className="cost-icon" src={`/assets/hud/icon-${key}.png`} alt="" />
+          <img className="cost-icon" src={`/assets/hud/icon-${key}.webp`} alt="" />
           <span className="sr-only">{label} </span>
           {Math.floor(Number(cost[key]))}
         </span>
       ))}
       {population !== undefined && (
         <span title={tr.population}>
-          <img className="cost-icon" src="/assets/hud/icon-population.png" alt="" />
+          <img className="cost-icon" src="/assets/hud/icon-population.webp" alt="" />
           <span className="sr-only">{tr.population} </span>
           {population}
         </span>

@@ -148,7 +148,7 @@ def cut(name, region, src=None, df=None):
         x, y = box[0] + tight[0], box[1] + tight[1]
         k = 1920 / W
         (assets / 'scene').mkdir(exist_ok=True)
-        out.resize((round(out.width * k), round(out.height * k)), Image.LANCZOS).save(assets / 'scene' / f'{name}.png', optimize=True)
+        out.resize((round(out.width * k), round(out.height * k)), Image.LANCZOS).save(assets / 'scene' / f'{name}.webp', quality=90, method=6)
         layers[name] = (x / W, y / H, out.width / W, out.height / H)
     if name in ('community', 'notice-board'):
         print(name, out.size)
@@ -156,9 +156,9 @@ def cut(name, region, src=None, df=None):
     side = int(max(out.size) * 1.04)
     square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     square.paste(out, ((side - out.width) // 2, (side - out.height) // 2))
-    target = art / f'{name}.png' if name.startswith('extra/') else assets / 'buildings' / f'{name}.png'
+    target = art / f'{name}.png' if name.startswith('extra/') else assets / 'buildings' / f'{name}.webp'
     target.parent.mkdir(parents=True, exist_ok=True)
-    square.resize((512, 512), Image.LANCZOS).save(target)
+    square.resize((512, 512), Image.LANCZOS).save(target, **({} if target.suffix == '.png' else {'quality': 90, 'method': 6}))
     print(name, out.size)
     return square.resize((512, 512), Image.LANCZOS)
 
@@ -180,7 +180,7 @@ for stage in (1, 2, 3):
     piece.putalpha(ring)
     piece = piece.crop(tight)
     k = 1920 / W
-    piece.resize((round(piece.width * k), round(piece.height * k)), Image.LANCZOS).save(assets / 'scene' / f'wall-{stage}.png', optimize=True)
+    piece.resize((round(piece.width * k), round(piece.height * k)), Image.LANCZOS).save(assets / 'scene' / f'wall-{stage}.webp', quality=90, method=6)
     wall_layers.append((tight[0] / W, tight[1] / H, piece.width / W, piece.height / H))
     print('wall', stage, piece.size)
 
@@ -220,10 +220,10 @@ def place(name, source, x, y, width):
     side = int(max(piece.size) * 1.04)
     square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     square.paste(piece, ((side - piece.width) // 2, (side - piece.height) // 2))
-    square.resize((512, 512), Image.LANCZOS).save(assets / 'buildings' / f'{name}.png', optimize=True)
+    square.resize((512, 512), Image.LANCZOS).save(assets / 'buildings' / f'{name}.webp', quality=90, method=6)
     height = round(width * piece.height / piece.width)
     on_scene = piece.resize((round(width * S), round(height * S)), Image.LANCZOS)
-    on_scene.resize((round(width * S * k_scene), round(height * S * k_scene)), Image.LANCZOS).save(assets / 'scene' / f'{name}.png', optimize=True)
+    on_scene.resize((round(width * S * k_scene), round(height * S * k_scene)), Image.LANCZOS).save(assets / 'scene' / f'{name}.webp', quality=90, method=6)
     layers[name] = (x * S / W, y * S / H, width * S / W, height * S / H)
     return (x, y, x + width, y + height)
 
@@ -233,11 +233,11 @@ workshop_box = place('workshop', 'workshop.png', 1262, 226, 300)
 rally_box = place('rally-point', 'rally-tent.jpeg', 1640, 560, 430)
 
 # the mailbox is a picture of its own: it stands where the old one was
-post = Image.open(assets / 'buildings' / 'post.png').convert('RGBA')
+post = Image.open(assets / 'buildings' / 'post.webp').convert('RGBA')
 post = post.crop(post.getbbox())
 px, py, pw = 1385, 586, 70
 ph = round(pw * post.height / post.width)
-post.resize((round(pw * k_scene * S), round(ph * k_scene * S)), Image.LANCZOS).save(assets / 'scene' / 'post.png', optimize=True)
+post.resize((round(pw * k_scene * S), round(ph * k_scene * S)), Image.LANCZOS).save(assets / 'scene' / 'post.webp', quality=90, method=6)
 layers['post'] = (px * S / W, py * S / H, pw * S / W, ph * S / H)
 
 wr, wg, wb = ImageChops.difference(walled.filter(blur), base.filter(blur)).split()
@@ -246,7 +246,7 @@ results['wall'] = cut('wall', mask_of([gate]), walled, wall_diff)
 
 (assets / 'bg').mkdir(exist_ok=True)
 for i, picture in enumerate(bases):
-    picture.resize((1920, 1080), Image.LANCZOS).save(assets / 'bg' / f'village-{i}.jpg', quality=86, optimize=True, progressive=True)
+    picture.resize((1920, 1080), Image.LANCZOS).save(assets / 'bg' / f'village-{i}.webp', quality=90, method=6)
 
 # by building number: picture, the part that takes clicks, chimneys (all in preview coordinates)
 spec = {
@@ -286,7 +286,7 @@ for n, (name, (x0, y0, x1, y1), smoke) in list(spec.items()) + list(extras.items
     hit = box4(x0 / 2576, y0 / 1449, (x1 - x0) / 2576, (y1 - y0) / 1449)
     parts = [f'hit: {hit}']
     if name:
-        parts.append(f"layer: {{ src: '/assets/scene/{name}.png', box: {box4(*layers[name])} }}")
+        parts.append(f"layer: {{ src: '/assets/scene/{name}.webp', box: {box4(*layers[name])} }}")
     if smoke:
         parts.append('smoke: [' + ', '.join(f'[{pc(x / 2576)}, {pc(y / 1449)}]' for x, y in smoke) + ']')
     (extra_lines if n in extras else lines).append(f'  {n}: {{\n    ' + ',\n    '.join(parts) + ',\n  },')
@@ -311,7 +311,7 @@ export const spots: Record<number, Spot> = {
 
 /** The whole wall at each stage (fence, palisade, stone wall), as a picture that lines up with the background. */
 export const wallLayers: { src: string; box: Box }[] = [
-''' + '\n'.join(f"  {{ src: '/assets/scene/wall-{i + 1}.png', box: {box4(*b)} }}," for i, b in enumerate(wall_layers)) + '''
+''' + '\n'.join(f"  {{ src: '/assets/scene/wall-{i + 1}.webp', box: {box4(*b)} }}," for i, b in enumerate(wall_layers)) + '''
 ]
 
 /** Things in the village that are not buildings: the notice board (rankings), the mailbox (messages), the meeting platform (clan). */

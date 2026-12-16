@@ -84,7 +84,7 @@ cv.onwheel = e => {
 document.getElementById('grid').onchange = document.getElementById('tint').onchange = draw
 
 fit()
-Promise.all(names.map(n => new Promise(res => { const i = new Image(); i.onload = res; i.src = '/map-preview/' + n + '.jpg'; imgs[n] = i })))
+Promise.all(names.map(n => new Promise(res => { const i = new Image(); i.onload = res; i.src = '/map-preview/' + n + '.webp'; imgs[n] = i })))
   .then(() => {
     scale = Math.min(cv.width, cv.height) / (SIZE * T) * 0.95
     ox = (cv.width - SIZE * T * scale) / 2; oy = (cv.height - SIZE * T * scale) / 2

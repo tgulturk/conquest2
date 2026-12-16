@@ -4,7 +4,7 @@ import { tr } from './i18n/tr'
 export default function Splash({ message, retry }: { message: string; retry?: boolean }) {
   return (
     <main className="card splash">
-      <img className="card-logo" src="/assets/logo-small.png" alt="Conquest" />
+      <img className="card-logo" src="/assets/logo-small.webp" alt="Conquest" />
       {!retry && <span className="splash-spin" aria-hidden="true" />}
       <p role="status">{message}</p>
       {retry && (

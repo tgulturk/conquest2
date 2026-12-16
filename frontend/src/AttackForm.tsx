@@ -71,7 +71,7 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
           return (
             <div key={id} className="amount-row">
               <label>
-                <img className="amount-icon" src={`/assets/panel/unit-${id}.png`} alt="" />
+                <img className="amount-icon" src={`/assets/panel/unit-${id}.webp`} alt="" />
                 <span>
                   {tr.unitNames[id]} ({unit.home})
                 </span>

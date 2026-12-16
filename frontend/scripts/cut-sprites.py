@@ -1,4 +1,4 @@
-"""Cuts the sprite sheets in public/assets/sprites into one transparent PNG per object.
+"""Cuts the sprite sheets in public/assets/sprites into one transparent WebP per object.
 
 The sheets have a flat magenta (#FF00FF) background. It is keyed out with a soft edge, the magenta
 fringe is removed from the foliage, and each separate object becomes its own file in cut/.
@@ -63,7 +63,7 @@ for sheet, names in NAMES.items():
         y0, y1 = max(0, sl[0].start - pad), min(solid.shape[0], sl[0].stop + pad)
         x0, x1 = max(0, sl[1].start - pad), min(solid.shape[1], sl[1].stop + pad)
         crop = rgba[y0:y1, x0:x1].copy()
-        Image.fromarray(crop).save(OUT / f"{name}.png")
+        Image.fromarray(crop).save(OUT / f"{name}.webp", quality=90, method=6)
         manifest[sheet].append({"name": name, "w": int(x1 - x0), "h": int(y1 - y0)})
     print(sheet, len(manifest[sheet]), "sprites")
 

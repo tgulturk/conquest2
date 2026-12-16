@@ -8,13 +8,13 @@ export interface Picture {
 
 const picture = (path: string, size: string): Picture => ({ src: `/assets/${path}`, size })
 
-const building = (name: string) => picture(`buildings/${name}.png`, '512×512')
-const resource = (name: string) => picture(`resources/${name}.png`, '256×256')
-const unit = (name: string) => picture(`units/${name}.png`, '384×480')
-const nav = (name: string) => picture(`ui/nav-${name}.png`, '128×128')
+const building = (name: string) => picture(`buildings/${name}.webp`, '512×512')
+const resource = (name: string) => picture(`resources/${name}.webp`, '256×256')
+const unit = (name: string) => picture(`units/${name}.webp`, '384×480')
+const nav = (name: string) => picture(`ui/nav-${name}.webp`, '128×128')
 
 /** The same village with no wall, a fence, a palisade and a stone wall. */
-export const villageBackground = picture('bg/village_base.jpeg', '2816×1408')
+export const villageBackground = picture('bg/village_base.webp', '2816×1408')
 
 /** Which of those a wall of this level gets. */
 export const wallStage = (level: number) => (level === 0 ? 0 : level <= 5 ? 1 : level <= 12 ? 2 : 3)

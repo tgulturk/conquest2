@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import type { Village } from './api/client'
 import Asset from './Asset'
 import { villageBackground, wallStage } from './assets'
+import { pictureSrc } from './quality'
 import { tr } from './i18n/tr'
 import ResourceHud from './ResourceHud'
 import SidePanels from './SidePanels'
@@ -138,7 +139,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
       context.drawImage(image, 0, 0)
       alpha.current = { src: ring.src, data: context.getImageData(0, 0, canvas.width, canvas.height) }
     }
-    image.src = ring.src
+    image.src = pictureSrc(ring.src)
   }, [ring])
 
   /** Is the pointer on the wall, and on nothing built in front of it? */
@@ -161,7 +162,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
   return (
     <div className="scene-frame">
     <div className="top-bar">
-      <img className="logo" src="/assets/logo-small.png" alt="Conquest" />
+      <img className="logo" src="/assets/logo-small.webp" alt="Conquest" />
       <ResourceHud village={village} />
       <VillagePicker village={village} villages={villages} />
       {shortcuts.map(([key, path, label, drawing]) => {
@@ -217,11 +218,11 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
         onMouseLeave={() => setOnWall(false)}
         onClick={(event) => touchesWall(event) && onSelect(11)}
       >
-        {ring && <img className="wall-layer" src={ring.src} style={boxStyle(ring.box)} alt="" />}
+        {ring && <img className="wall-layer" src={pictureSrc(ring.src)} style={boxStyle(ring.box)} alt="" />}
         {ring && (
           <img
             className="wall-layer front"
-            src={ring.src}
+            src={pictureSrc(ring.src)}
             style={{ ...boxStyle(ring.box), clipPath: `inset(${((frontFrom - ring.box[1]) / ring.box[3]) * 100}% 0 0 0)` }}
             alt=""
           />
@@ -229,7 +230,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
         {ring && (
           <img
             className="wall-layer front"
-            src={ring.src}
+            src={pictureSrc(ring.src)}
             style={{ ...boxStyle(ring.box), clipPath: insetOf(ring.box, overStorehouse) }}
             alt=""
           />
@@ -264,7 +265,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
               aria-label={`${tr.buildingNames[id]} ${level}`}
               onClick={() => onSelect(id)}
             >
-              {layer && <img className="layer" src={layer.src} style={within(layer.box, hit)} alt="" />}
+              {layer && <img className="layer" src={pictureSrc(layer.src)} style={within(layer.box, hit)} alt="" />}
               {level > 0 &&
                 smoke?.map(([x, y]) => <i key={x} className="smoke" style={within([x, y, 1, 1.78], hit)} />)}
             </button>
@@ -290,7 +291,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
               aria-disabled={to === null}
               onClick={() => to && navigate(to)}
             >
-              {layer && <img className="layer" src={layer.src} style={within(layer.box, hit)} alt="" />}
+              {layer && <img className="layer" src={pictureSrc(layer.src)} style={within(layer.box, hit)} alt="" />}
             </button>
             <span className="tag top-tag" style={{ left: `${left + width / 2}%`, top: `${Math.min(top + height, 95)}%` }}>
               {to ? name : `${name} · ${tr.soon}`}

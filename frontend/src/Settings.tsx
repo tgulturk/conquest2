@@ -3,6 +3,7 @@ import { changeEmail, changePassword, deleteAccount, getAccount, getRankings } f
 import { confirm } from './confirm'
 import { tr } from './i18n/tr'
 import ProfileForm from './ProfileForm'
+import { chooseQuality, detectedQuality, qualityChoice } from './quality'
 import { useAction } from './useAction'
 import { useData } from './useData'
 
@@ -67,6 +68,22 @@ export default function Settings({ tab, loadedAt, reload }: Props) {
           </li>
         ))}
       </ul>
+      )}
+
+      {tab === 'goruntu' && (
+        <>
+          <h3>{tr.pictureQuality}</h3>
+          <p>{tr.pictureQualityHint}</p>
+          <fieldset className="choices" aria-label={tr.pictureQuality}>
+            {(['auto', 'high', 'mid', 'low'] as const).map((choice) => (
+              <label key={choice}>
+                <input type="radio" name="quality" checked={choice === qualityChoice()} onChange={() => chooseQuality(choice)} />
+                {tr.pictureQualityOptions[choice]}
+                {choice === 'auto' && qualityChoice() === 'auto' && ` (${tr.pictureQualityOptions[detectedQuality()]})`}
+              </label>
+            ))}
+          </fieldset>
+        </>
       )}
 
       {tab === 'hesap' && (

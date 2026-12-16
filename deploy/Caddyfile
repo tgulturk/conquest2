@@ -15,11 +15,16 @@
 		reverse_proxy api:8080
 	}
 
-	# Pictures keep their names when replaced, so the browser must ask each time. A missing one
-	# is a 404, not the page.
-	handle /assets/* {
+	# Pictures keep their names when replaced, so they are kept for a day and then checked again,
+	# which downloads nothing unless the file changed. A missing one is a 404, not the page.
+	@pictures path /assets/* /map/*
+	handle @pictures {
 		root * /srv
-		header Cache-Control no-cache
+		@found {
+			file
+			path *.webp
+		}
+		header @found Cache-Control "public, max-age=86400, stale-while-revalidate=2592000"
 		file_server
 	}
 

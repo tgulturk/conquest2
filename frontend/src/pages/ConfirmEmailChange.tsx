@@ -26,7 +26,7 @@ export default function ConfirmEmailChange() {
 
   return (
     <main className="card">
-      <img className="card-logo" src="/assets/logo-small.png" alt="Conquest" />
+      <img className="card-logo" src="/assets/logo-small.webp" alt="Conquest" />
       <h1>{tr.title}</h1>
       <p role="status">{message}</p>
       <nav>

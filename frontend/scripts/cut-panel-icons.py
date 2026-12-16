@@ -1,4 +1,4 @@
-"""Cuts the icons of the side panels out of docs/art/yanpaneller.jpeg into pngs with rounded corners.
+"""Cuts the icons of the side panels out of docs/art/yanpaneller.jpeg into webps with rounded corners.
 
 Run from the repository root: python frontend/scripts/cut-panel-icons.py (needs Pillow).
 Buildings are the six rows of the construction list; units are the nine rows of the troops list.
@@ -27,20 +27,20 @@ def icon(left, row, name):
     mask = Image.new('L', piece.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, piece.width - 1, piece.height - 1), radius=round(piece.width * 0.09), fill=255)
     piece.putalpha(mask)
-    piece.save(out / name, optimize=True)
+    piece.save(out / name, lossless=True, method=6)
 
 
 for building, row in BUILDINGS.items():
-    icon(19.3, row, f'building-{building}.png')
+    icon(19.3, row, f'building-{building}.webp')
 for unit in UNITS:
-    icon(1383.7, unit - 1, f'unit-{unit}.png')
+    icon(1383.7, unit - 1, f'unit-{unit}.webp')
 print('done')
 
 # The badge of each drawer, drawn on its own on white (docs/art/constructionlist.jpeg and units.jpeg)
 import numpy as np
 from PIL import ImageChops, ImageFilter
 
-for source, name in (('constructionlist.jpeg', 'icon-construction.png'), ('units.jpeg', 'icon-troops.png')):
+for source, name in (('constructionlist.jpeg', 'icon-construction.webp'), ('units.jpeg', 'icon-troops.webp')):
     badge = Image.open(root / 'docs' / 'art' / source).convert('RGB')
     solid = Image.fromarray(((np.array(badge).min(axis=2) < 205) * 255).astype('uint8'))
     solid = solid.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
@@ -53,5 +53,5 @@ for source, name in (('constructionlist.jpeg', 'icon-construction.png'), ('units
     piece.putalpha(solid)
     piece = piece.crop(solid.point(lambda v: 255 if v > 40 else 0).getbbox())
     piece = piece.resize((192, round(192 * piece.height / piece.width)), Image.LANCZOS)
-    piece.save(out / name, optimize=True)
+    piece.save(out / name, lossless=True, method=6)
     print(name, piece.size)

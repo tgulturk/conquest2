@@ -6,6 +6,9 @@ import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
 import './index.css'
 import App from './App.tsx'
+import { initQuality } from './quality'
+
+await initQuality()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

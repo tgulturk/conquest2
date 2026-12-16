@@ -111,7 +111,7 @@ export default function Reports({ loadedAt, reload }: Props) {
                   >
                     <summary>
                       <span className={`report-mark ${'goods' in report ? 'trade' : good ? 'good' : 'bad'}`}>
-                        <img src={`/assets/panel/${'goods' in report ? 'building-12' : tab === 'attack' ? 'icon-troops' : 'unit-2'}.png`} alt="" />
+                        <img src={`/assets/panel/${'goods' in report ? 'building-12' : tab === 'attack' ? 'icon-troops' : 'unit-2'}.webp`} alt="" />
                       </span>
                       <span className="mail-head">
                         <b>
@@ -151,7 +151,7 @@ function Goods({ title, value }: { title: string; value: Amounts }) {
       <span className="cost">
         {resources.map(([key, label]) => (
           <span key={key} title={label}>
-            <img className="cost-icon" src={`/assets/hud/icon-${key}.png`} alt="" />
+            <img className="cost-icon" src={`/assets/hud/icon-${key}.webp`} alt="" />
             <span className="sr-only">{label} </span>
             {Math.floor(Number(value[key]))}
           </span>
@@ -224,7 +224,7 @@ function Army({ units, losses }: { units: (number | string)[]; losses?: (number 
     <ul className="report-army">
       {present.map(([i, count]) => (
         <li key={i} title={tr.unitNames[i + 1]}>
-          <img src={`/assets/panel/unit-${i + 1}.png`} alt={tr.unitNames[i + 1]} />
+          <img src={`/assets/panel/unit-${i + 1}.webp`} alt={tr.unitNames[i + 1]} />
           <b>{count}</b>
           {losses && <i className={Number(losses[i]) > 0 ? 'bad' : undefined}>{Number(losses[i]) > 0 ? `−${losses[i]}` : '0'}</i>}
         </li>

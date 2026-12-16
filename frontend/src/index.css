@@ -310,7 +310,7 @@
     user-select: none;
   }
 
-  @container (min-width: 70rem) {
+  @container (min-width: 84.01rem) {
     .logo {
       display: block;
     }
@@ -2513,6 +2513,50 @@
     padding-block: 0;
   }
 
+  .scene-badge {
+    position: absolute;
+    top: -0.45em;
+    right: -0.45em;
+    box-sizing: border-box;
+    min-width: 1.8em;
+    height: 1.8em;
+    padding: 0 0.4em;
+    display: grid;
+    place-items: center;
+    font-size: 0.95em;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff6dc;
+    background: linear-gradient(180deg, #b0432c, #7a2416);
+    border: 1px solid #e6c073;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  }
+
+  /* Three buttons beside the picker: on a phone they give it some room. */
+  @media (max-width: 600px) {
+    .top-bar {
+      column-gap: 0.4em;
+    }
+
+    .top-bar .scene-gear {
+      width: 3.7em;
+    }
+
+    .top-bar .picker-overview {
+      width: 3.2em;
+    }
+
+    .top-bar .picker-head {
+      padding: 0 0.6em;
+    }
+
+    .top-bar .picker-meta {
+      gap: 0.5em;
+      overflow: hidden;
+    }
+  }
+
   /* The game menu: one wide button under the other. */
   .game-menu {
     display: grid;
@@ -3025,7 +3069,7 @@
   }
 
   /* Too narrow for the three bars in a row: the picker and the cog take the top, the resource bar the full width under them. */
-  @container (max-width: 60rem) {
+  @container (max-width: 84rem) {
     .top-bar {
       flex-wrap: wrap;
     }
@@ -3071,6 +3115,17 @@
     /* Below the bars, which may take three lines. */
     .drawer {
       top: 10.5rem;
+    }
+  }
+
+  /* Room for the logo and a picker that still shows a long village name; the picker takes what is left.
+     Any narrower and the logo goes, and the picker and the buttons have the row. */
+  @container (min-width: 44rem) and (max-width: 84rem) {
+    .top-bar .logo {
+      position: static;
+      display: block;
+      order: 0;
+      height: 4.6em;
     }
   }
 

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Village } from './api/client'
+import type { Unread } from './VillageScene'
 import BuildingScreen from './BuildingScreen'
 import { tr } from './i18n/tr'
 import Popup from './Popup'
@@ -12,12 +13,13 @@ interface Props {
   others: Village[]
   /** All of them, the open one included. */
   villages: Village[]
+  notices: Unread | undefined
   elapsed: number
   reload: () => Promise<void>
 }
 
 /** The village from above, filling the screen; a building opens its own screen. */
-export default function VillageView({ village, others, villages, elapsed, reload }: Props) {
+export default function VillageView({ village, others, villages, notices, elapsed, reload }: Props) {
   const [params, setParams] = useSearchParams()
   const open = village.buildings.find((building) => Number(building.id) === Number(params.get('bina')))
   const openId = open ? Number(open.id) : null
@@ -36,7 +38,7 @@ export default function VillageView({ village, others, villages, elapsed, reload
 
   return (
     <>
-      <VillageScene village={village} villages={villages} elapsed={elapsed} reload={reload} onSelect={show} />
+      <VillageScene village={village} villages={villages} notices={notices} elapsed={elapsed} reload={reload} onSelect={show} />
       {open && (
         <Popup title={tr.buildingNames[Number(open.id)]} onClose={() => show(null)}>
           <BuildingScreen

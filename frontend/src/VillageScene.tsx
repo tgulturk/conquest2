@@ -48,7 +48,15 @@ const boxStyle = ([left, top, width, height]: Box) => ({
   height: `${height}%`,
 })
 
+export type Unread = Record<'reports' | 'messages', number | string>
+
+const shortcuts = [
+  ['reports', 'raporlar', tr.reports, 'M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3'],
+  ['messages', 'mesajlar', tr.messages, 'M3 6h18v12H3zM3 7l9 7 9-7'],
+] as const
+
 interface Props {
+  notices: Unread | undefined
   village: Village
   villages: Village[]
   elapsed: number
@@ -66,7 +74,7 @@ const places = [
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
 /** The village from above. A building opens its screen; the board, the mailbox and the platform open the pages. */
-export default function VillageScene({ village, villages, elapsed, reload, onSelect }: Props) {
+export default function VillageScene({ village, villages, notices, elapsed, reload, onSelect }: Props) {
   const { buildings } = village
   const scene = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -156,6 +164,28 @@ export default function VillageScene({ village, villages, elapsed, reload, onSel
       <img className="logo" src="/assets/logo-small.png" alt="Conquest" />
       <ResourceHud village={village} />
       <VillagePicker village={village} villages={villages} />
+      {shortcuts.map(([key, path, label, drawing]) => {
+        const count = Number(notices?.[key] ?? 0)
+        return (
+          <button
+            key={key}
+            type="button"
+            className="scene-gear"
+            aria-label={count > 0 ? `${label} (${count})` : label}
+            title={label}
+            onClick={() => navigate(`/${path}?koy=${village.id}`)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
+              <path d={drawing} />
+            </svg>
+            {count > 0 && (
+              <b className="scene-badge" aria-hidden="true">
+                {count > 99 ? '99+' : count}
+              </b>
+            )}
+          </button>
+        )
+      })}
       <button type="button" className="scene-gear" aria-label={tr.menu} onClick={() => navigate(`/menu?koy=${village.id}`)}>
         <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
           <circle cx="12" cy="12" r="3" />

@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import React, { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import {
   deleteMessages,
   getMessages,
+  getRankings,
   readMessages,
   restoreMessages,
   sendMessage,
@@ -43,6 +44,8 @@ export default function Messages({ loadedAt, reload }: Props) {
     Trash: useData(() => getMessages('Trash'), 'Trash', loadedAt),
   }
   const messages = boxes[box]
+  // The ranking is the one list that carries the players' pictures.
+  const rankings = useData(getRankings, 'rankings', loadedAt)
   const { error, busy, run } = useAction(reload)
   const chosen = picked.filter((id) => messages.data?.some((m) => Number(m.id) === id))
   const message = error || messages.error
@@ -171,6 +174,7 @@ export default function Messages({ loadedAt, reload }: Props) {
                   key={`${box}:${item.id}`}
                   item={item}
                   box={box}
+                  avatar={rankings.data?.find((row) => row.name === item.other)?.avatarVersion ?? null}
                   picked={picked.includes(Number(item.id))}
                   onPick={(on) =>
                     setPicked(on ? [...picked, Number(item.id)] : picked.filter((id) => id !== Number(item.id)))
@@ -207,13 +211,14 @@ function Icon({ name }: { name: keyof typeof icons }) {
 interface ItemProps {
   item: MailItem
   box: Mailbox
+  avatar: React.ComponentProps<typeof Avatar>['version']
   picked: boolean
   onPick: (on: boolean) => void
   onOpen: () => void
   onWrite: (draft: Draft) => void
 }
 
-function Item({ item, box, picked, onPick, onOpen, onWrite }: ItemProps) {
+function Item({ item, box, avatar, picked, onPick, onOpen, onWrite }: ItemProps) {
   const other = item.other ?? tr.deletedPlayer
   const unread = box === 'Inbox' && !item.read
   return (
@@ -221,7 +226,7 @@ function Item({ item, box, picked, onPick, onOpen, onWrite }: ItemProps) {
       <input type="checkbox" aria-label={tr.select} checked={picked} onChange={(e) => onPick(e.target.checked)} />
       <details onToggle={(e) => e.currentTarget.open && onOpen()}>
         <summary>
-          <Avatar name={other} version={null} />
+          <Avatar name={other} version={avatar} />
           <span className="mail-head">
             <b>{item.subject}</b>
             <small>

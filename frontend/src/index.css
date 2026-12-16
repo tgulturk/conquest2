@@ -929,7 +929,9 @@
     background: radial-gradient(ellipse at center, rgb(10 6 3 / 0.5), rgb(10 6 3 / 0.78));
   }
 
-  .pop {
+  .pop,
+  .confirm,
+  main.card {
     --color-bg: #1d1209;
     --color-surface: #2e1e11;
     --color-raised: #4a321d;
@@ -939,6 +941,9 @@
     --color-muted: #bfa77d;
     --color-gold: #e6c073;
     --color-gold-strong: #c8a05a;
+  }
+
+  .pop {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1143,7 +1148,7 @@
   }
 
   /* Buttons and fields in the window wear the window's brown and gold, not the page's slate. */
-  .pop-body button {
+  :is(.pop-body, main.card, .confirm) button {
     color: #f3ead2;
     background: linear-gradient(180deg, #77562c, #4d3519);
     border-color: #c8a05a;
@@ -1152,38 +1157,36 @@
       0 1px 3px rgb(0 0 0 / 0.35);
   }
 
-  .pop-body button.link {
+  :is(.pop-body, main.card, .confirm) button.link {
     color: var(--color-gold);
     background: none;
     border-color: transparent;
     box-shadow: none;
   }
 
-  .pop-body button:disabled {
+  :is(.pop-body, main.card, .confirm) button:disabled {
     color: #a99a78;
     background: rgb(0 0 0 / 0.25);
     border-color: rgb(214 170 105 / 0.25);
     box-shadow: none;
   }
 
-  .pop-body button[type='submit']:not(:disabled),
-  .pop-body button.primary:not(:disabled),
+  :is(.pop-body, main.card, .confirm) button[type='submit']:not(:disabled),
+  :is(.pop-body, main.card, .confirm) button.primary:not(:disabled),
   .pop-body .toolbar button[aria-pressed='true'] {
     color: #2a1b0e;
     background: linear-gradient(180deg, #ecd397, #c8a05a);
     border-color: #f0dca6;
   }
 
-  .pop-body input,
-  .pop-body select,
-  .pop-body textarea {
+  :is(.pop-body, main.card) :is(input, select, textarea) {
     color: #f3ead2;
     background: rgb(0 0 0 / 0.38);
     border-color: var(--color-line-strong);
     box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.45);
   }
 
-  .pop-body :is(input, select, textarea):focus-visible {
+  :is(.pop-body, main.card) :is(input, select, textarea):focus-visible {
     outline: 2px solid #e6c073;
     outline-offset: 1px;
   }
@@ -1873,6 +1876,495 @@
     min-width: 8rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+  }
+
+  /* Signing in, the links from e-mails, and the loading screen: a board over the village. */
+  body:has(main.card) {
+    background:
+      linear-gradient(rgb(10 6 3 / 0.55), rgb(10 6 3 / 0.8)),
+      url('/assets/bg/village_base.jpeg') center / cover fixed #1d1209;
+  }
+
+  main.card {
+    box-sizing: border-box;
+    width: calc(100% - 1.5rem);
+    max-width: 26rem;
+    margin: max(1.5rem, 6vh) auto 2rem;
+    padding: 1.5rem 1.5rem 1.25rem;
+    color: var(--color-ink);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgb(255 214 150 / 0.1), transparent 60%),
+      linear-gradient(160deg, rgb(61 40 23 / 0.96), rgb(36 22 8 / 0.96));
+    border: 2px solid #c8a05a;
+    border-radius: 0.75rem;
+    box-shadow:
+      0 0 0 3px #2a1b0e,
+      0 0 0 4px rgb(230 201 138 / 0.45),
+      inset 0 0 2.5rem rgb(0 0 0 / 0.55),
+      0 1.2rem 3.5rem rgb(0 0 0 / 0.7);
+  }
+
+  .card-logo {
+    display: block;
+    width: auto;
+    height: 5.5rem;
+    margin: 0 auto 0.75rem;
+  }
+
+  main.card h1 {
+    margin: 0 0 1.1rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    color: #2a1b0e;
+    background: linear-gradient(180deg, #ecd397, #c8a05a 70%, #a98142);
+    border-radius: 0.5rem;
+    box-shadow:
+      inset 0 1px 0 rgb(255 248 225 / 0.7),
+      0 2px 8px rgb(0 0 0 / 0.45);
+  }
+
+  main.card button[type='submit'] {
+    min-height: 2.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  main.card nav a {
+    text-align: center;
+  }
+
+  main.card nav {
+    align-items: stretch;
+  }
+
+  main.card.splash {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    max-width: 20rem;
+    margin-top: 22vh;
+    text-align: center;
+  }
+
+  .splash p {
+    margin: 0;
+  }
+
+  .splash-spin {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid rgb(230 192 115 / 0.25);
+    border-top-color: #e6c073;
+    border-radius: 50%;
+    animation: splash-spin 0.9s linear infinite;
+  }
+
+  @keyframes splash-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  dialog.confirm {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: 22rem;
+    margin: auto;
+    padding: 1.25rem;
+    color: var(--color-ink);
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgb(255 214 150 / 0.1), transparent 60%),
+      linear-gradient(160deg, #3d2817, #241608);
+    border: 2px solid #c8a05a;
+    border-radius: 0.75rem;
+    box-shadow:
+      0 0 0 3px #2a1b0e,
+      0 0 0 4px rgb(230 201 138 / 0.45),
+      0 1.2rem 3.5rem rgb(0 0 0 / 0.7);
+  }
+
+  dialog.confirm::backdrop {
+    background: rgb(8 5 2 / 0.65);
+  }
+
+  dialog.confirm p {
+    margin: 0 0 1.1rem;
+  }
+
+  dialog.confirm form {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  dialog.confirm button {
+    flex: 1;
+    min-height: 2.5rem;
+  }
+
+  /* The sections of one window: a row of equal tabs in a sunken strip. */
+  .subtabs {
+    display: flex;
+    gap: 0.3rem;
+    margin-bottom: 0.8rem;
+    padding: 0.3rem;
+    background: rgb(0 0 0 / 0.28);
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  .pop-body .subtabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.4rem;
+    padding: 0.3rem 0.4rem;
+    color: var(--color-muted);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    box-shadow: none;
+  }
+
+  .pop-body .subtabs button:hover:not([aria-pressed='true']) {
+    color: #f3ead2;
+    background: rgb(230 192 115 / 0.1);
+  }
+
+  .pop-body .subtabs button[aria-pressed='true'] {
+    color: #f3ead2;
+    background: linear-gradient(180deg, #77562c, #4d3519);
+    border-color: #c8a05a;
+    box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.2);
+  }
+
+  .report-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    background: rgb(0 0 0 / 0.35);
+    border: 2px solid #c8a05a;
+    border-radius: 50%;
+  }
+
+  .report-mark.good {
+    border-color: #7fa650;
+  }
+
+  .report-mark.bad {
+    border-color: #c4574a;
+  }
+
+  .report-mark img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+  }
+
+  .report-won {
+    color: #a9cf74;
+  }
+
+  .report-lost {
+    color: #f08a7d;
+  }
+
+  .report-body {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0.2rem 0 0.75rem;
+  }
+
+  .report-body > p {
+    margin: 0;
+  }
+
+  .report-side {
+    padding: 0.55rem 0.65rem;
+    background: rgb(0 0 0 / 0.26);
+    border: 1px solid var(--color-line);
+    border-radius: 0.55rem;
+  }
+
+  .report-side h4 {
+    margin: 0 0 0.45rem;
+    font-size: 0.8rem;
+    color: #ecd397;
+  }
+
+  .report-side p {
+    margin: 0;
+  }
+
+  .report-army {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .report-army li {
+    display: grid;
+    justify-items: center;
+    width: 3.1rem;
+    padding: 0.25rem 0.1rem;
+    background: rgb(0 0 0 / 0.25);
+    border-radius: 0.4rem;
+  }
+
+  .report-army img {
+    width: 2.3rem;
+    height: 2.3rem;
+    object-fit: cover;
+    border-radius: 0.35rem;
+  }
+
+  .report-army b {
+    font-size: 0.8rem;
+  }
+
+  .report-army i {
+    font-size: 0.72rem;
+    font-style: normal;
+    color: var(--color-muted);
+  }
+
+  .report-army i.bad {
+    color: #f08a7d;
+  }
+
+  .report-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.45rem 0.65rem;
+    background: rgb(0 0 0 / 0.2);
+    border-radius: 0.5rem;
+  }
+
+  .report-line > span:first-child {
+    color: var(--color-muted);
+  }
+
+  .report-line > span:last-child {
+    text-align: right;
+  }
+
+  .clan-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.8rem;
+    padding: 0.8rem;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.34));
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.7rem;
+  }
+
+  .clan-banner > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .clan-banner h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    color: #ecd397;
+    overflow-wrap: anywhere;
+  }
+
+  /* A shield with the clan's letters on it. */
+  .clan-crest {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.8rem;
+    padding-bottom: 0.5rem;
+    box-sizing: border-box;
+    font-family: Cinzel, serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #2a1b0e;
+    background: linear-gradient(160deg, #ecd397, #c8a05a 60%, #8d6a31);
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  }
+
+  .clan-stats {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .clan-stats > div {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    padding: 0.3rem 0.2rem;
+    background: rgb(0 0 0 / 0.26);
+    border-radius: 0.45rem;
+  }
+
+  .clan-stats dt {
+    font-size: 0.68rem;
+    color: var(--color-muted);
+  }
+
+  .clan-stats dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .clan-danger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .clan-danger p {
+    flex: 1 1 12rem;
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .pop-body .clan-danger button.danger:not(:disabled) {
+    margin-left: auto;
+    color: #f3b4aa;
+    background: rgb(150 50 38 / 0.18);
+    border-color: rgb(196 87 74 / 0.6);
+  }
+
+  .pop-body .clan-danger button.danger:not(:disabled):hover {
+    color: #ffe3de;
+    background: rgb(150 50 38 / 0.38);
+  }
+
+  .pop-body .chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 12rem;
+    padding: 0.65rem;
+    background: rgb(0 0 0 / 0.26);
+    border: 1px solid var(--color-line);
+    border-radius: 0.6rem;
+  }
+
+  .pop-body .chat > p {
+    margin: auto;
+    color: var(--color-muted);
+  }
+
+  .pop-body .chat-line {
+    align-self: flex-start;
+    max-width: 85%;
+    padding: 0.45rem 0.65rem;
+    background: rgb(230 192 115 / 0.1);
+    border: 1px solid var(--color-line);
+    border-radius: 0.2rem 0.8rem 0.8rem;
+  }
+
+  .pop-body .chat-line.mine {
+    align-self: flex-end;
+    background: linear-gradient(180deg, rgb(119 86 44 / 0.75), rgb(77 53 25 / 0.75));
+    border-color: rgb(200 160 90 / 0.55);
+    border-radius: 0.8rem 0.2rem 0.8rem 0.8rem;
+  }
+
+  .chat-line small {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-muted);
+  }
+
+  .chat-line small .avatar {
+    width: 1.4rem;
+    height: 1.4rem;
+    font-size: 0.65rem;
+  }
+
+  .target {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .target label,
+  .target input {
+    min-width: 0;
+  }
+
+  .building-stats.stats {
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    margin: 0.5rem 0;
+  }
+
+  .report-line.merchants {
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .train-count {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .pop-body .train-count input {
+    flex: 1;
+    width: 4.5rem;
+    min-width: 0;
+  }
+
+  .pop-body .train-count button {
+    flex: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .overview-icon {
+    display: block;
+    width: 1.6rem;
+    height: 1.6rem;
+    object-fit: contain;
+  }
+
+  @media (max-width: 600px) {
+    /* Eight columns on a phone: tight enough that most of them show without scrolling. */
+    .pop-body table.overview {
+      font-size: 0.75rem;
+    }
+
+    .pop-body table.overview :is(th, td),
+    .pop-body table.ranking :is(th, td) {
+      padding-inline: 0.25rem;
+    }
+
+    .pop-body table.ranking {
+      font-size: 0.8rem;
+    }
+
+    .pop-body table.ranking th {
+      font-size: 0.68rem;
+      letter-spacing: 0;
+    }
+
+    .overview-icon {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
   }
 
   /* The game menu: one wide button under the other. */

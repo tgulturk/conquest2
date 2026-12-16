@@ -7,16 +7,22 @@ export default function Overview({ villages, elapsed }: { villages: Village[]; e
   return (
     <section>
       <div className="scroll">
-        <table>
+        <table className="overview">
           <thead>
             <tr>
               <th>{tr.village}</th>
               <th>{tr.points}</th>
               {resources.map(([key, label]) => (
-                <th key={key}>{label}</th>
+                <th key={key} title={label}>
+                  <img className="overview-icon" src={`/assets/hud/icon-${key}.png`} alt={label} />
+                </th>
               ))}
-              <th>{tr.capacity}</th>
-              <th>{tr.population}</th>
+              <th title={tr.capacity}>
+                <img className="overview-icon" src="/assets/hud/icon-storage.png" alt={tr.capacity} />
+              </th>
+              <th title={tr.population}>
+                <img className="overview-icon" src="/assets/hud/icon-population.png" alt={tr.population} />
+              </th>
               <th>{tr.loyalty}</th>
             </tr>
           </thead>

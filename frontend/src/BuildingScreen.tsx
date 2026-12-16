@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { build, cancelConstruction, type Village } from './api/client'
 import Asset from './Asset'
 import { buildingPictures } from './assets'
@@ -21,6 +22,42 @@ interface Props {
   elapsed: number
   reload: () => Promise<void>
   show: (id: number | null) => void
+}
+
+/** The rally point: what the village has and where, and the two ways of sending it out, one tab each. */
+function Command({ village, elapsed, reload }: { village: Village; elapsed: number; reload: () => Promise<void> }) {
+  const [tab, setTab] = useState<'units' | 'attack' | 'support'>('units')
+  const tabs = [
+    ['units', tr.statusTab],
+    ['attack', tr.attack],
+    ['support', tr.supportTab],
+  ] as const
+  const home = village.units.some((unit) => Number(unit.home) > 0)
+  return (
+    <>
+      <div className="subtabs">
+        {tabs.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'units' && (
+        <>
+          <Garrison village={village} />
+          <MarchSection village={village} elapsed={elapsed} reload={reload} />
+          <StationedSection village={village} reload={reload} />
+        </>
+      )}
+      {tab === 'attack' && (home ? <AttackForm key="attack" village={village} reload={reload} /> : <p>{tr.noUnitsHome}</p>)}
+      {tab === 'support' && (
+        <>
+          <p>{tr.supportHint}</p>
+          {home ? <AttackForm key="support" village={village} reload={reload} stand /> : <p>{tr.noUnitsHome}</p>}
+        </>
+      )}
+    </>
+  )
 }
 
 /** Inside one building: its upgrade, and whatever only it can do. */
@@ -65,10 +102,18 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
   }
 
   const effect = building.effect && (
-    <p>
-      {tr.effects[id]}: <b>{Math.round(Number(building.effect.current))}</b>
-      {building.effect.next !== null && ` (${tr.nextLevel}: ${Math.round(Number(building.effect.next))})`}
-    </p>
+    <dl className="stats building-stats">
+      <div>
+        <dt>{tr.effects[id]}</dt>
+        <dd>{Math.round(Number(building.effect.current))}</dd>
+      </div>
+      {building.effect.next !== null && (
+        <div>
+          <dt>{tr.nextLevelTitle}</dt>
+          <dd>{Math.round(Number(building.effect.next))}</dd>
+        </div>
+      )}
+    </dl>
   )
 
   const room = () => {
@@ -124,26 +169,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
           </>
         )
       case 6:
-        return (
-          <>
-            <Garrison village={village} />
-            <MarchSection {...units} />
-            <StationedSection village={village} reload={reload} />
-            <h3>{tr.attack}</h3>
-            {village.units.some((unit) => Number(unit.home) > 0) ? (
-              <AttackForm village={village} reload={reload} />
-            ) : (
-              <p>{tr.noUnitsHome}</p>
-            )}
-            <h3>{tr.sendSupport}</h3>
-            <p>{tr.supportHint}</p>
-            {village.units.some((unit) => Number(unit.home) > 0) ? (
-              <AttackForm village={village} reload={reload} stand />
-            ) : (
-              <p>{tr.noUnitsHome}</p>
-            )}
-          </>
-        )
+        return <Command {...units} />
       case 10:
         return <Research {...units} />
       case 12:
@@ -154,16 +180,20 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
         const key = resources[id - 2][0]
         const full = (Number(village.capacity) - stock(key)) / Number(village.perHour[key])
         return (
-          <p>
-            {tr.fullIn}: <time>{duration(Math.max(0, full * 3600))}</time>
-          </p>
+          <div className="report-line">
+            <span>{tr.fullIn}</span>
+            <time>{duration(Math.max(0, full * 3600))}</time>
+          </div>
         )
       }
       case 5:
         return (
-          <p>
-            {tr.population}: <b>{village.population}</b> / {village.populationCapacity}
-          </p>
+          <div className="report-line">
+            <span>{tr.population}</span>
+            <span>
+              <b>{village.population}</b> / {village.populationCapacity}
+            </span>
+          </div>
         )
       default: {
         const trained = Object.keys(unitBuilding)

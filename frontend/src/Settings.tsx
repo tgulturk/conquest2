@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { changeEmail, changePassword, deleteAccount, getAccount, getRankings } from './api/client'
+import { confirm } from './confirm'
 import { tr } from './i18n/tr'
 import ProfileForm from './ProfileForm'
 import { useAction } from './useAction'
@@ -74,7 +75,7 @@ export default function Settings({ tab, loadedAt, reload }: Props) {
         title={tr.deleteAccount}
         hint={tr.deleteAccountHint}
         fields={[['password', tr.password, 'password', 'current-password']]}
-        check={() => (window.confirm(tr.deleteAccountConfirm) ? '' : null)}
+        check={async () => ((await confirm(tr.deleteAccountConfirm)) ? '' : null)}
         // A full load: nothing of the deleted account stays in the page.
         submit={(v) => deleteAccount(v.password).then(() => window.location.assign('/giris'))}
         done=""
@@ -90,7 +91,7 @@ interface FormProps {
   hint?: string
   fields: [name: string, label: string, type: string, autoComplete: string][]
   /** An error to show instead of submitting, or null to stop silently. */
-  check?: (values: Record<string, string>) => string | null
+  check?: (values: Record<string, string>) => string | null | Promise<string | null>
   submit: (values: Record<string, string>) => Promise<unknown>
   done: string
   reload: () => Promise<void>
@@ -102,10 +103,10 @@ function Form({ title, hint, fields, check, submit, done, reload }: FormProps) {
   const [refused, setRefused] = useState('')
   const { error, busy, run } = useAction(reload)
 
-  const send = (event: FormEvent) => {
+  const send = async (event: FormEvent) => {
     event.preventDefault()
     setStatus('')
-    const problem = check ? check(values) : ''
+    const problem = check ? await check(values) : ''
     setRefused(problem ?? '')
     if (problem !== '') return
     void run(async () => {

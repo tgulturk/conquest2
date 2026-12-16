@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { getClanRankings, getRankings } from './api/client'
 import Avatar from './Avatar'
@@ -8,6 +9,7 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
   const rankings = useData(getRankings, 'rankings', loadedAt)
   const clans = useData(getClanRankings, 'clan-rankings', loadedAt)
   const message = rankings.error || clans.error
+  const [tab, setTab] = useState<'players' | 'clans'>('players')
 
   return (
     <section>
@@ -16,8 +18,17 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
           {message}
         </p>
       )}
+      <div className="subtabs">
+        <button type="button" aria-pressed={tab === 'players'} onClick={() => setTab('players')}>
+          {tr.playersTab}
+        </button>
+        <button type="button" aria-pressed={tab === 'clans'} onClick={() => setTab('clans')}>
+          {tr.clansTab}
+        </button>
+      </div>
+      {tab === 'players' && (
       <div className="scroll">
-        <table>
+        <table className="ranking">
           <thead>
             <tr>
               <th>{tr.rank}</th>
@@ -46,11 +57,15 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
           </tbody>
         </table>
       </div>
-      {clans.data && clans.data.length > 0 && (
-        <>
-          <h2>{tr.clanRankings}</h2>
+      )}
+      {tab === 'clans' && clans.data?.length === 0 && (
+        <div className="mail-empty">
+          <p>{tr.noClans}</p>
+        </div>
+      )}
+      {tab === 'clans' && clans.data && clans.data.length > 0 && (
           <div className="scroll">
-            <table>
+            <table className="ranking">
               <thead>
                 <tr>
                   <th>{tr.rank}</th>
@@ -75,7 +90,6 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
               </tbody>
             </table>
           </div>
-        </>
       )}
     </section>
   )

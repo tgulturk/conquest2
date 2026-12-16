@@ -9,6 +9,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import ResetPassword from './pages/ResetPassword'
 import VillagePage from './pages/VillagePage'
+import Splash from './Splash'
 
 export default function App() {
   // Undefined until the server has said who is signed in.
@@ -24,8 +25,8 @@ export default function App() {
     )
   }, [])
 
-  if (unreachable) return <p>{tr.serverDown}</p>
-  if (signedIn === undefined) return <p>{tr.loading}</p>
+  if (unreachable) return <Splash message={tr.serverDown} retry />
+  if (signedIn === undefined) return <Splash message={tr.loading} />
 
   return (
     <BrowserRouter>

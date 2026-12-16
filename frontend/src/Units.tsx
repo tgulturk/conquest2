@@ -43,6 +43,17 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
   const [counts, setCounts] = useState<Record<number, string>>({})
   const orders = village.training.filter((order) => ids.includes(Number(order.unitId)))
   const stock = (key: (typeof resources)[number][0]) => stockAt(village, key, elapsed)
+  // As many as the warehouse pays for and the farm feeds. For filling the field only; the server decides.
+  const most = (unit: Village['units'][number]) =>
+    Math.max(
+      0,
+      Math.min(
+        ...resources.map(([key]) => (Number(unit.cost[key]) > 0 ? Math.floor(stock(key) / Number(unit.cost[key])) : Infinity)),
+        Number(unit.population) > 0
+          ? Math.floor((Number(village.populationCapacity) - Number(village.population)) / Number(unit.population))
+          : Infinity,
+      ),
+    )
 
   return (
     <>
@@ -81,14 +92,24 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
                       })
                     }}
                   >
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      aria-label={`${name}: ${tr.count}`}
-                      value={counts[id] ?? ''}
-                      onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
-                    />
+                    <span className="train-count">
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        placeholder="0"
+                        aria-label={`${name}: ${tr.count}`}
+                        value={counts[id] ?? ''}
+                        onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
+                      />
+                      <button
+                        type="button"
+                        disabled={most(unit) === 0}
+                        onClick={() => setCounts((old) => ({ ...old, [id]: String(most(unit)) }))}
+                      >
+                        {tr.max}
+                      </button>
+                    </span>
                     <button type="submit" aria-label={`${name}: ${tr.train}`} disabled={busy}>
                       {tr.train}
                     </button>

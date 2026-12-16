@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { cancelConstruction, type Village } from './api/client'
 import Asset from './Asset'
 import { buildingPictures } from './assets'
@@ -65,6 +65,13 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
     if (!right && narrow()) setLeft(false)
     setRight(!right)
   }
+  // Both may be open from when the screen was wide.
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 600px)')
+    const shut = () => query.matches && setRight(false)
+    query.addEventListener('change', shut)
+    return () => query.removeEventListener('change', shut)
+  }, [])
   const { error, busy, run } = useAction(reload)
   // Only the kinds there are any of.
   const atHome = unitIds

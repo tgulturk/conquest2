@@ -57,9 +57,12 @@ export default function MarketSection({ village, others, elapsed, reload }: Prop
         <p>{tr.noMarket}</p>
       ) : (
         <>
-          <p>
-            {tr.merchants}: {village.merchants.free}/{total}
-          </p>
+          <div className="report-line merchants">
+            <span>{tr.merchants}</span>
+            <span>
+              <b>{village.merchants.free}</b> / {total}
+            </span>
+          </div>
           <TradeForm village={village} others={others} reload={reload} />
         </>
       )}

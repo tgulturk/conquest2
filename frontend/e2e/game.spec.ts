@@ -79,7 +79,7 @@ test('a new player confirms the address, signs in and builds', async ({ page, co
 
   // No reload.
   await expect(page.getByText(woodcutter)).toBeVisible()
-  await expect(page.getByText(tr.queueEmpty)).toBeVisible()
+  await expect(page.getByRole('dialog').getByText(tr.queueEmpty)).toBeVisible()
   await expect.poll(() => pushed).toBeGreaterThan(0)
 })
 
@@ -96,6 +96,7 @@ test('one player attacks another and both get a report', async ({ page, browser 
 
   await page.reload()
   await enter(page, 6)
+  await page.getByRole('button', { name: tr.attack, exact: true }).click()
   const form = page.locator('form', { has: page.getByLabel(`${tr.unitNames[3]} (20)`) })
   await form.getByLabel('X').fill(x)
   await form.getByLabel('Y').fill(y)
@@ -113,7 +114,7 @@ test('one player attacks another and both get a report', async ({ page, browser 
 
 test('the map draws', async ({ page }) => {
   await signUp(page, newName('harita'))
-  await page.getByRole('button', { name: tr.map }).click()
+  await page.getByRole('button', { name: tr.map, exact: true }).click()
   await expect(page.locator('.map canvas')).toBeVisible()
   await expect(page.getByRole('button', { name: tr.zoomIn })).toBeVisible()
 })

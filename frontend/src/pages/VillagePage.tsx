@@ -11,6 +11,7 @@ import Profile from '../Profile'
 import Rankings from '../Rankings'
 import Reports from '../Reports'
 import Settings from '../Settings'
+import Splash from '../Splash'
 import { useData } from '../useData'
 import { useVillages } from '../useVillages'
 import VillageView from '../VillageView'
@@ -105,7 +106,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           {message}
         </p>
       )}
-      {!villages && !message && <p>{tr.loading}</p>}
+      {!villages && !message && <Splash message={tr.loading} />}
       {village && (
         <VillageView
           key={village.id}

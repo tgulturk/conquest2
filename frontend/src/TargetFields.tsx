@@ -12,7 +12,7 @@ interface Props {
 
 export default function TargetFields({ x, y, onX, onY }: Props) {
   return (
-    <>
+    <div className="target">
       <label>
         X
         <input type="number" min="0" max="49" required value={x} onChange={(e) => onX(e.target.value)} />
@@ -21,6 +21,6 @@ export default function TargetFields({ x, y, onX, onY }: Props) {
         Y
         <input type="number" min="0" max="49" required value={y} onChange={(e) => onY(e.target.value)} />
       </label>
-    </>
+    </div>
   )
 }

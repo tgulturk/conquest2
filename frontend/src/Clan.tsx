@@ -14,6 +14,7 @@ import {
   getClanRankings,
   getInvites,
   getMyClan,
+  getRankings,
   inviteToClan,
   kickMember,
   leaveClan,
@@ -25,6 +26,8 @@ import {
   transferClan,
   type ClanDetails,
 } from './api/client'
+import Avatar from './Avatar'
+import { confirm } from './confirm'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 import { useData } from './useData'
@@ -46,26 +49,60 @@ function Failure({ message }: { message: string }) {
   ) : null
 }
 
+/** The pictures of players by name: the ranking is the one list that carries them. */
+function useAvatars(loadedAt: number | undefined) {
+  const rankings = useData(getRankings, 'rankings', loadedAt)
+  return (name: string | null) => rankings.data?.find((row) => row.name === name)?.avatarVersion ?? null
+}
+
+function Banner({ name, tag, rank, points, members }: { name: string; tag: string; rank: number | string; points: number | string; members: number }) {
+  return (
+    <header className="clan-banner">
+      <span className="clan-crest" aria-hidden="true">
+        {tag}
+      </span>
+      <div>
+        <h2>
+          {name} [{tag}]
+        </h2>
+        <dl className="clan-stats">
+          <div>
+            <dt>{tr.rank}</dt>
+            <dd>{rank}</dd>
+          </div>
+          <div>
+            <dt>{tr.points}</dt>
+            <dd>{points}</dd>
+          </div>
+          <div>
+            <dt>{tr.members}</dt>
+            <dd>{members}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+  )
+}
+
 /** Another clan, as anyone sees it. */
 function Profile({ id, loadedAt }: { id: string; loadedAt: number | undefined }) {
   const clan = useData(() => getClan(id), `clan-${id}`, loadedAt)
   const profile = clan.data
+  const avatar = useAvatars(loadedAt)
   return (
     <section>
       <Failure message={clan.error} />
       {profile && (
         <article>
-          <h2>
-            {profile.name} [{profile.tag}]
-          </h2>
-          <p>
-            {tr.rank}: {profile.rank} · {tr.points}: {profile.points} · {tr.members}: {profile.members.length}
-          </p>
+          <Banner name={profile.name} tag={profile.tag} rank={profile.rank} points={profile.points} members={profile.members.length} />
           {profile.description && <p className="clan-about">{profile.description}</p>}
           <ul className="rows">
             {profile.members.map((member) => (
               <li key={member.userId}>
-                <Link to={`/oyuncu?ad=${encodeURIComponent(member.name)}`}>{member.name}</Link>
+                <Link className="player-link" to={`/oyuncu?ad=${encodeURIComponent(member.name)}`}>
+                  <Avatar name={member.name} version={avatar(member.name)} />
+                  {member.name}
+                </Link>
                 <span>
                   {roleName(member.role)} · {member.points}
                 </span>
@@ -144,9 +181,6 @@ function General({ clan, reload }: { clan: ClanDetails; reload: () => Promise<vo
   return (
     <>
       <Failure message={error} />
-      <p>
-        {tr.rank}: {clan.rank} · {tr.points}: {clan.points} · {tr.members}: {clan.members.length}
-      </p>
       {role >= ClanRole.Officer ? (
         <form
           onSubmit={(event) => {
@@ -170,31 +204,34 @@ function General({ clan, reload }: { clan: ClanDetails; reload: () => Promise<vo
       ) : (
         <p className="clan-about">{clan.description || tr.noClanAbout}</p>
       )}
-      <p>
+      <div className="clan-danger">
+        {leader && <p>{tr.leaderHint}</p>}
         {leader ? (
           <button
             type="button"
+            className="danger"
             disabled={busy}
-            onClick={() => window.confirm(tr.confirmDisband) && void run(() => disbandClan())}
+            onClick={() => void confirm(tr.confirmDisband).then((yes) => yes && run(() => disbandClan()))}
           >
             {tr.disband}
           </button>
         ) : (
           <button
             type="button"
+            className="danger"
             disabled={busy}
-            onClick={() => window.confirm(tr.confirmLeave) && void run(() => leaveClan())}
+            onClick={() => void confirm(tr.confirmLeave).then((yes) => yes && run(() => leaveClan()))}
           >
             {tr.leaveClan}
           </button>
         )}
-      </p>
-      {leader && <p>{tr.leaderHint}</p>}
+      </div>
     </>
   )
 }
 
-function Members({ clan, reload }: { clan: ClanDetails; reload: () => Promise<void> }) {
+function Members({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number | undefined; reload: () => Promise<void> }) {
+  const avatar = useAvatars(loadedAt)
   const { error, busy, run } = useAction(reload)
   const [player, setPlayer] = useState('')
   const me = Number(clan.role)
@@ -218,7 +255,10 @@ function Members({ clan, reload }: { clan: ClanDetails; reload: () => Promise<vo
               return (
                 <tr key={member.userId}>
                   <td>
-                    <Link to={`/oyuncu?ad=${encodeURIComponent(member.name)}`}>{member.name}</Link>
+                    <Link className="player-link" to={`/oyuncu?ad=${encodeURIComponent(member.name)}`}>
+                      <Avatar name={member.name} version={avatar(member.name)} />
+                      {member.name}
+                    </Link>
                   </td>
                   <td>{roleName(role)}</td>
                   <td>{member.points}</td>
@@ -237,7 +277,7 @@ function Members({ clan, reload }: { clan: ClanDetails; reload: () => Promise<vo
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => window.confirm(tr.confirmTransfer) && void run(() => transferClan(member.userId))}
+                          onClick={() => void confirm(tr.confirmTransfer).then((yes) => yes && run(() => transferClan(member.userId)))}
                         >
                           {tr.transfer}
                         </button>{' '}
@@ -370,6 +410,7 @@ function Chat({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number 
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const state = chat.data
+  const avatar = useAvatars(loadedAt)
   const count = state?.lines.length ?? 0
 
   useEffect(() => {
@@ -394,7 +435,8 @@ function Chat({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number 
         {state?.lines.map((line) => (
           <div key={line.id} className={line.mine ? 'chat-line mine' : 'chat-line'}>
             <small>
-              {line.author ?? '?'} · {new Date(line.at).toLocaleString()}
+              <Avatar name={line.author ?? '?'} version={avatar(line.author)} />
+              {line.author ?? '?'} · {new Date(line.at).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}
             </small>
             <span className="chat-text">{line.text}</span>
             {(line.mine || state.moderator) && (
@@ -452,10 +494,8 @@ export default function Clan({ loadedAt, reload }: Props) {
 
   return (
     <section>
-      <h2>
-        {clan.name} [{clan.tag}]
-      </h2>
-      <div className="toolbar">
+      <Banner name={clan.name} tag={clan.tag} rank={clan.rank} points={clan.points} members={clan.members.length} />
+      <div className="subtabs">
         {tabs.map(([value, label]) => (
           <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>
             {label}
@@ -464,7 +504,7 @@ export default function Clan({ loadedAt, reload }: Props) {
         ))}
       </div>
       {tab === 'general' && <General clan={clan} reload={reload} />}
-      {tab === 'members' && <Members clan={clan} reload={reload} />}
+      {tab === 'members' && <Members clan={clan} loadedAt={loadedAt} reload={reload} />}
       {tab === 'diplomacy' && <Relations clan={clan} loadedAt={loadedAt} reload={reload} />}
       {tab === 'chat' && <Chat clan={clan} loadedAt={loadedAt} reload={reload} />}
     </section>

@@ -40,18 +40,18 @@ async function signUp(page: Page, userName: string) {
   await page.getByLabel(tr.userNameOrEmail).fill(userName)
   await page.getByLabel(tr.password).fill(password)
   await page.getByRole('button', { name: tr.login }).click()
-  await expect(page.getByRole('button', { name: tr.menu, exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: tr.settings, exact: true })).toBeVisible()
 }
 
 /** Opens a building from the picture of the village. */
 const enter = (page: Page, building: number) =>
   page.getByRole('button', { name: new RegExp(`^${tr.buildingNames[building]} \\d+$`) }).click()
 
-/** Closes any window, opens the menu from the cog, and goes to one of its pages. */
+/** Closes any window and opens a page from its button on the village screen. */
 const openPage = async (page: Page, name: string) => {
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: tr.menu, exact: true }).click()
-  await page.getByRole('link', { name }).click()
+  // The button's name ends with the unread count, if there is one.
+  await page.getByRole('button', { name: new RegExp(`^${name}( \\(\\d+\\))?$`) }).click()
 }
 
 const villageOf = (userName: string) =>

@@ -2557,53 +2557,31 @@
     }
   }
 
-  /* The game menu: one wide button under the other. */
-  .game-menu {
+  .settings-logout {
     display: grid;
-    gap: 0.55rem;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-line);
   }
 
-  .game-menu a,
-  .pop-body .game-menu button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.9rem;
-    padding: 0.4rem 1rem;
-    font-family: var(--font-title);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+  .pop-body .settings-logout button {
+    justify-self: center;
+    min-width: 10rem;
     color: #f3ead2;
-    text-decoration: none;
-    background: linear-gradient(180deg, #5f4222, #3a2611);
-    border: 1px solid #c8a05a;
-    border-radius: 0.5rem;
-    box-shadow:
-      inset 0 1px 0 rgb(255 230 180 / 0.2),
-      0 2px 5px rgb(0 0 0 / 0.45);
-    transition:
-      color 0.15s,
-      background 0.15s;
+    background: linear-gradient(180deg, #8a3b26, #551d12);
+    border-color: #c8a05a;
   }
 
-  .game-menu a b {
-    margin-left: 0.35rem;
-    color: #f87171;
+  .pop-body .settings-logout button:hover {
+    background: linear-gradient(180deg, #a1472e, #672417);
   }
 
-  .game-menu a:hover,
-  .game-menu a:focus-visible {
-    color: #2a1b0e;
-    background: linear-gradient(180deg, #ecd397, #c8a05a);
-  }
 
-  .pop-body .game-menu .logout {
-    margin-top: 0.6rem;
-    color: #f0a898;
-    background: linear-gradient(180deg, #5a2318, #37130c);
-    border-color: rgb(231 154 138 / 0.55);
-  }
+
+
+
+
 
   /* On a phone the window is a sheet from the bottom edge, as wide as the screen. */
   @media (max-width: 640px) {

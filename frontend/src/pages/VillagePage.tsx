@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getNotices } from '../api/client'
 import { errorText } from '../errorText'
 import { tr } from '../i18n/tr'
@@ -22,7 +22,6 @@ const settingsTabs = ['profil', 'parola', 'eposta', 'girisler', 'hesap'] as cons
 const MapView = lazy(() => import('../MapView'))
 
 const titles: Record<string, string> = {
-  '/menu': tr.menu,
   '/harita': tr.map,
   '/genel-bakis': tr.overview,
   '/raporlar': tr.reports,
@@ -50,34 +49,9 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
   const village = villages?.find((v) => v.id === params.get('koy')) ?? villages?.[0]
   const player = page === '/oyuncu' ? params.get('ad') : null
   const title = player || titles[page]
-  // A profile is opened from a list or a clan, and leads back there; the other windows come from the menu.
-  const back = () => (player && location.key !== 'default' ? navigate(-1) : navigate(`/menu${query}`))
-  const badge = (count: number | string | undefined) => Number(count) > 0 && <b> ({count})</b>
+  // A profile is opened from a list or a clan, and leads back there.
+  const back = () => (location.key !== 'default' ? navigate(-1) : closePage())
   const closePage = () => navigate(village ? `/?koy=${village.id}` : '/')
-  const query = village ? `?koy=${village.id}` : ''
-
-  const menu = (
-    <nav className="game-menu" aria-label={tr.menu}>
-      <NavLink to={`/ayarlar${query}`}>{tr.settings}</NavLink>
-      <NavLink to={`/harita${query}`}>{tr.map}</NavLink>
-      <NavLink to={`/raporlar${query}`}>
-        {tr.reports}
-        {badge(notices?.reports)}
-      </NavLink>
-      <NavLink to={`/mesajlar${query}`}>
-        {tr.messages}
-        {badge(notices?.messages)}
-      </NavLink>
-      <NavLink to={`/siralama${query}`}>{tr.rankings}</NavLink>
-      <NavLink to={`/klan${query}`}>
-        {tr.clan}
-        {badge(notices?.clan)}
-      </NavLink>
-      <button type="button" className="logout" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
-        {tr.logout}
-      </button>
-    </nav>
-  )
 
   const settingsTab = settingsTabs.find((key) => key === params.get('sekme')) ?? settingsTabs[0]
   const openTab = (key: string) =>
@@ -126,19 +100,31 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
       {villages && title && page !== '/harita' && (
         <Popup
           title={title}
-          narrow={page === '/menu'}
           menu={tabs}
-          onBack={page === '/menu' || page === '/genel-bakis' ? undefined : back}
+          onBack={player ? back : undefined}
           onClose={closePage}
         >
-          {page === '/menu' && menu}
           {page === '/genel-bakis' && <Overview villages={villages} elapsed={elapsed} />}
           {page === '/raporlar' && <Reports loadedAt={loadedAt} reload={reload} />}
           {page === '/mesajlar' && <Messages loadedAt={loadedAt} reload={reload} />}
           {player && <Profile key={player} name={player} loadedAt={loadedAt} />}
           {page === '/siralama' && <Rankings loadedAt={loadedAt} />}
           {page === '/klan' && <Clan loadedAt={loadedAt} reload={reload} />}
-          {page === '/ayarlar' && <Settings tab={settingsTab} loadedAt={loadedAt} reload={reload} />}
+          {page === '/ayarlar' && (
+            <>
+              <Settings tab={settingsTab} loadedAt={loadedAt} reload={reload} />
+              <div className="settings-logout">
+                {logoutError && (
+                  <p className="error" role="alert">
+                    {logoutError}
+                  </p>
+                )}
+                <button type="button" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
+                  {tr.logout}
+                </button>
+              </div>
+            </>
+          )}
         </Popup>
       )}
     </main>

@@ -301,6 +301,7 @@ export const tr = {
   statusTab: 'Birlikler',
   playersTab: 'Oyuncular',
   clansTab: 'Klanlar',
+  levelBadge: 'Svy.',
   noClans: 'Henüz klan yok.',
   supportTab: 'Destek',
   nextLevelTitle: 'Sonraki seviye',

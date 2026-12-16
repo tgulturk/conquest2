@@ -2244,14 +2244,13 @@
 
   .pop-body .clan-danger button.danger:not(:disabled) {
     margin-left: auto;
-    color: #f3b4aa;
-    background: rgb(150 50 38 / 0.18);
-    border-color: rgb(196 87 74 / 0.6);
+    color: #f3ead2;
+    background: linear-gradient(180deg, #8a3b26, #551d12);
+    border-color: #c8a05a;
   }
 
   .pop-body .clan-danger button.danger:not(:disabled):hover {
-    color: #ffe3de;
-    background: rgb(150 50 38 / 0.38);
+    background: linear-gradient(180deg, #a1472e, #672417);
   }
 
   .pop-body .chat {
@@ -2503,6 +2502,15 @@
     padding: 0;
     background: none;
     accent-color: #c8a05a;
+  }
+
+
+
+  /* Centred on the capitals: the line box leaves more room under the letters than over them. */
+  .pop-body .upgrade button {
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+    padding-block: 0;
   }
 
   /* The game menu: one wide button under the other. */

@@ -75,7 +75,8 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
     const next = target.next
     if (!next) return <span className="note">{tr.topLevel}</span>
     const targetId = Number(target.id)
-    const verb = Number(target.level) === 0 ? tr.construct : tr.upgrade
+    // From the level on offer, not the built one: orders already in the queue count.
+    const verb = Number(next.level) === 1 ? tr.construct : tr.upgrade
     const blocked =
       target.missing.length > 0
         ? `${tr.requires}: ${target.missing.map((r) => `${tr.buildingNames[Number(r.buildingId)]} ${r.level}`).join(', ')}`
@@ -95,7 +96,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
           disabled={busy || blocked !== ''}
           onClick={() => run(() => build(village.id, targetId))}
         >
-          {verb}
+          {verb} ({tr.levelBadge} {next.level})
         </button>
       </span>
     )

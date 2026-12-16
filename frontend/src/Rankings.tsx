@@ -44,7 +44,6 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
           </ul>
         </article>
       )}
-      <h2>{tr.rankings}</h2>
       <div className="scroll">
         <table>
           <thead>

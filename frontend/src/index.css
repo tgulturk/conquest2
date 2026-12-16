@@ -879,7 +879,8 @@
     color: #f87171;
   }
 
-  /* A window in the middle of the screen over the village, in the style of the drawers. */
+  /* A window over the village: a wooden board in a gold frame, with a gold title band like the map tooltip's.
+     The page's slate tokens are re-pointed here, so everything inside turns warm on its own. */
   .pop-back {
     position: fixed;
     inset: 0;
@@ -887,26 +888,37 @@
     display: grid;
     place-items: center;
     padding: 1rem;
-    background: rgb(10 6 3 / 0.55);
+    background: radial-gradient(ellipse at center, rgb(10 6 3 / 0.5), rgb(10 6 3 / 0.78));
   }
 
   .pop {
+    --color-bg: #1d1209;
+    --color-surface: #2e1e11;
+    --color-raised: #4a321d;
+    --color-line: rgb(214 170 105 / 0.22);
+    --color-line-strong: rgb(214 170 105 / 0.45);
+    --color-ink: #f3ead2;
+    --color-muted: #bfa77d;
+    --color-gold: #e6c073;
+    --color-gold-strong: #c8a05a;
     position: relative;
     display: flex;
     flex-direction: column;
-    width: min(46rem, 100%);
+    width: min(48rem, 100%);
     max-height: calc(100dvh - 2rem);
-    color: #f3ead2;
+    overflow: hidden;
+    color: var(--color-ink);
     background:
-      linear-gradient(180deg, rgb(255 236 200 / 0.1), rgb(255 236 200 / 0) 18%),
-      linear-gradient(135deg, rgb(70 46 26 / 0.93), rgb(34 22 13 / 0.92));
-    backdrop-filter: blur(12px) saturate(1.3);
-    -webkit-backdrop-filter: blur(12px) saturate(1.3);
-    border: 1px solid rgb(214 170 105 / 0.55);
-    border-radius: 0.8rem;
+      radial-gradient(ellipse at 50% 0%, rgb(255 214 150 / 0.1), transparent 60%),
+      repeating-linear-gradient(92deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 9px, rgb(255 220 170 / 0.025) 9px 11px, transparent 11px 23px),
+      linear-gradient(160deg, #3d2817, #241608);
+    border: 2px solid #c8a05a;
+    border-radius: 0.75rem;
     box-shadow:
-      inset 0 1px 0 rgb(255 240 210 / 0.35),
-      0 1rem 3rem rgb(0 0 0 / 0.6);
+      0 0 0 3px #2a1b0e,
+      0 0 0 4px rgb(230 201 138 / 0.45),
+      inset 0 0 2.5rem rgb(0 0 0 / 0.55),
+      0 1.2rem 3.5rem rgb(0 0 0 / 0.7);
   }
 
   .pop.narrow {
@@ -922,40 +934,72 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 3rem;
-    padding: 0 3rem;
-    border-bottom: 1px solid rgb(214 170 105 / 0.35);
+    min-height: 3.1rem;
+    padding: 0.3rem 3.25rem;
+    background: linear-gradient(180deg, #ecd397, #c8a05a 70%, #a98142);
+    border-bottom: 1px solid #6b4d22;
+    box-shadow:
+      inset 0 1px 0 rgb(255 248 225 / 0.7),
+      0 2px 8px rgb(0 0 0 / 0.45);
   }
 
   .pop-title {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
     margin: 0;
     font-family: var(--font-title);
-    font-size: 1.3rem;
-    color: #f3ead2;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    color: #2a1b0e;
+    text-shadow: 0 1px 0 rgb(255 240 200 / 0.55);
+  }
+
+  .pop-title::before,
+  .pop-title::after {
+    content: '';
+    flex: none;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: #5a3d17;
+    rotate: 45deg;
   }
 
   .pop-close {
     position: absolute;
-    top: 0.5rem;
-    right: 0.6rem;
+    z-index: 1;
+    top: 0.4rem;
+    right: 0.5rem;
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2.3rem;
+    height: 2.3rem;
     min-height: 0;
     padding: 0;
-    font-size: 1.4rem;
+    font-size: 1.5rem;
     line-height: 1;
     color: #f3ead2;
-    background: linear-gradient(135deg, #8c6d3f, #5a4326);
-    border: 1px solid #c8a05a;
-    border-radius: 0.4rem;
+    background: radial-gradient(circle at 35% 30%, #6e4a26, #2a1b0e);
+    border: 1px solid #5a3d17;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 1px 0 rgb(255 230 180 / 0.3),
+      0 1px 3px rgb(0 0 0 / 0.5);
+    transition: color 0.15s;
+  }
+
+  .pop-close:hover {
+    color: #ecd397;
   }
 
   .pop-body {
     min-height: 0;
-    padding: 0.8rem 1rem 1rem;
+    padding: 1rem 1.1rem 1.25rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(200 160 90 / 0.55) transparent;
   }
 
   /* Pages that used to stand alone are bare inside the window. */
@@ -967,54 +1011,225 @@
     box-shadow: none;
   }
 
+  .pop-body > :first-child,
+  .pop-body .panel > :first-child {
+    margin-top: 0;
+  }
+
+  .pop-body h2 {
+    color: #ecd397;
+  }
+
+  .pop-body h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 1.4rem 0 0.6rem;
+    padding: 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    color: #ecd397;
+    border: 0;
+  }
+
+  .pop-body h3::before {
+    content: '';
+    flex: none;
+    width: 0.38rem;
+    height: 0.38rem;
+    background: #c8a05a;
+    rotate: 45deg;
+  }
+
+  .pop-body h3::after {
+    content: '';
+    flex: 1;
+    min-width: 1rem;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(200 160 90 / 0.6), transparent);
+  }
+
+  /* Each row of a list is its own plank. */
+  .pop-body .rows {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .pop-body .rows li,
+  .pop-body .rows li:last-child {
+    padding: 0.5rem 0.65rem;
+    background: rgb(0 0 0 / 0.26);
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    box-shadow: inset 0 1px 0 rgb(255 230 180 / 0.06);
+    transition: border-color 0.15s;
+  }
+
+  .pop-body .rows li:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .pop-body .thumb {
+    flex: none;
+    box-sizing: border-box;
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0.15rem;
+    object-fit: contain;
+    background: radial-gradient(circle at 50% 40%, rgb(230 192 115 / 0.18), rgb(0 0 0 / 0.3));
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.45rem;
+  }
+
+  .pop-body .rows.buildings li > span:not(.asset):not(.thumb):not(.upgrade):not(.note) {
+    min-width: 7rem;
+  }
+
+  .pop-body .level-badge {
+    display: inline-block;
+    margin-bottom: 0.3rem;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #2a1b0e;
+    background: linear-gradient(180deg, #ecd397, #c8a05a);
+    border-radius: 999px;
+  }
+
+  .pop-body table th {
+    color: var(--color-muted);
+  }
+
+  .pop-body tbody tr:hover {
+    background: rgb(230 192 115 / 0.07);
+  }
+
   /* Buttons and fields in the window wear the window's brown and gold, not the page's slate. */
   .pop-body button {
     color: #f3ead2;
-    background: linear-gradient(135deg, #8c6d3f, #5a4326);
+    background: linear-gradient(180deg, #77562c, #4d3519);
     border-color: #c8a05a;
+    box-shadow:
+      inset 0 1px 0 rgb(255 230 180 / 0.2),
+      0 1px 3px rgb(0 0 0 / 0.35);
+  }
+
+  .pop-body button.link {
+    color: var(--color-gold);
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
   }
 
   .pop-body button:disabled {
     color: #a99a78;
     background: rgb(0 0 0 / 0.25);
-    border-color: rgb(214 170 105 / 0.3);
+    border-color: rgb(214 170 105 / 0.25);
+    box-shadow: none;
   }
 
-  .pop-body button[type='submit'],
-  .pop-body button.primary,
+  .pop-body button[type='submit']:not(:disabled),
+  .pop-body button.primary:not(:disabled),
   .pop-body .toolbar button[aria-pressed='true'] {
     color: #2a1b0e;
-    background: linear-gradient(135deg, #e6c98a, #c8a05a);
-    border-color: #e6c98a;
+    background: linear-gradient(180deg, #ecd397, #c8a05a);
+    border-color: #f0dca6;
   }
 
   .pop-body input,
   .pop-body select,
   .pop-body textarea {
     color: #f3ead2;
-    background: rgb(0 0 0 / 0.3);
-    border-color: rgb(214 170 105 / 0.45);
+    background: rgb(0 0 0 / 0.38);
+    border-color: var(--color-line-strong);
+    box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.45);
+  }
+
+  .pop-body :is(input, select, textarea):focus-visible {
+    outline: 2px solid #e6c073;
+    outline-offset: 1px;
   }
 
   .pop-menu {
+    flex: none;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 0.9rem;
-    padding-bottom: 0.8rem;
-    border-bottom: 1px solid rgb(214 170 105 / 0.35);
+    gap: 0.3rem;
+    padding: 0.55rem 0.7rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: rgb(0 0 0 / 0.3);
+    border-bottom: 1px solid var(--color-line-strong);
   }
 
   .pop-menu a,
   .pop-menu button {
-    min-height: 0;
-    padding: 0.35rem 0.8rem;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.1rem;
+    padding: 0.3rem 0.75rem;
     font-size: 0.85rem;
-    color: #f3ead2;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-muted);
     text-decoration: none;
-    background: rgb(0 0 0 / 0.25);
-    border: 1px solid rgb(214 170 105 / 0.4);
-    border-radius: 0.4rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+  }
+
+  .pop-menu a:hover {
+    color: #f3ead2;
+    background: rgb(230 192 115 / 0.1);
+  }
+
+  .pop-menu a.active {
+    color: #2a1b0e;
+    background: linear-gradient(180deg, #ecd397, #c8a05a);
+    border-color: #f0dca6;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  }
+
+  .pop-menu .logout {
+    margin-left: auto;
+    color: #e79a8a;
+    border-color: rgb(231 154 138 / 0.35);
+  }
+
+  .pop-menu .logout:hover {
+    color: #ffd2c8;
+    background: rgb(180 60 40 / 0.25);
+  }
+
+  /* On a phone the window is a sheet from the bottom edge, as wide as the screen. */
+  @media (max-width: 640px) {
+    .pop-back {
+      place-items: end center;
+      padding: 2.5rem 0 0;
+    }
+
+    .pop,
+    .pop.narrow,
+    .pop.wide {
+      width: 100%;
+      max-height: calc(100dvh - 2.5rem);
+      border-width: 2px 0 0;
+      border-radius: 0.9rem 0.9rem 0 0;
+    }
+
+    .pop-close {
+      width: 2.75rem;
+      height: 2.75rem;
+      top: 0.2rem;
+      right: 0.3rem;
+    }
+
+    .pop-body {
+      padding: 0.9rem 0.75rem calc(1.25rem + env(safe-area-inset-bottom));
+    }
   }
 
   /* Beside the mouse over a village on the map. */
@@ -1170,12 +1385,6 @@
     letter-spacing: 0.05em;
   }
 
-  .pop-menu button.active,
-  .pop-menu a.active {
-    color: #2a1b0e;
-    background: linear-gradient(135deg, #e6c98a, #c8a05a);
-    border-color: #e6c98a;
-  }
 
   .scene-gear,
   .scene-zoom {

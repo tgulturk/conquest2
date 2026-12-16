@@ -108,6 +108,9 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
             <ul className="rows buildings">
               {village.buildings.map((other) => (
                 <li key={other.id}>
+                  <Asset picture={buildingPictures[Number(other.id)]} className="thumb">
+                    {buildingIcons[Number(other.id)]}
+                  </Asset>
                   <span>
                     <button type="button" className="link" onClick={() => show(Number(other.id))}>
                       {tr.buildingNames[Number(other.id)]}
@@ -178,9 +181,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
           {buildingIcons[id]}
         </Asset>
         <div>
-          <h2>
-            {tr.buildingNames[id]} <small>{built ? `${tr.level} ${level}` : tr.notBuilt}</small>
-          </h2>
+          <span className="level-badge">{built ? `${tr.level} ${level}` : tr.notBuilt}</span>
           <p>{tr.buildingAbout[id]}</p>
           {effect}
           {/* The headquarters lists every building below, itself included. */}

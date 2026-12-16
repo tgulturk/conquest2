@@ -67,7 +67,6 @@ export default function Messages({ loadedAt, reload }: Props) {
 
   return (
     <section>
-      <h2>{tr.messages}</h2>
       <div className="toolbar">
         {(['Inbox', 'Outbox', 'Trash'] as const).map((value) => (
           <button key={value} type="button" aria-pressed={!draft && box === value} onClick={() => open(value)}>

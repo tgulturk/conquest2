@@ -92,7 +92,6 @@ function Without({ loadedAt, reload }: Props) {
 
   return (
     <section>
-      <h2>{tr.clan}</h2>
       <p>{tr.noClan}</p>
       <Failure message={error || invites.error} />
       {invites.data && invites.data.length > 0 && (

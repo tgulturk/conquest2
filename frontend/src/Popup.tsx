@@ -7,12 +7,14 @@ interface Props {
   wide?: boolean
   /** A thin window, for a short list. */
   narrow?: boolean
+  /** Tabs under the title, which stay in place while the content scrolls. */
+  menu?: ReactNode
   onClose: () => void
   children: ReactNode
 }
 
 /** A window in the middle of the screen over the village, in the style of the drawers. */
-export default function Popup({ title, wide, narrow, onClose, children }: Props) {
+export default function Popup({ title, wide, narrow, menu, onClose, children }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -46,6 +48,7 @@ export default function Popup({ title, wide, narrow, onClose, children }: Props)
             ×
           </button>
         </header>
+        {menu}
         <div className="pop-body">{children}</div>
       </div>
     </div>

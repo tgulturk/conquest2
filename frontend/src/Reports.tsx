@@ -41,7 +41,6 @@ export default function Reports({ loadedAt, reload }: Props) {
 
   return (
     <section>
-      <h2>{tr.reports}</h2>
       <div className="toolbar">
         {(['attack', 'defence', 'trade'] as const).map((value) => (
           <button

@@ -6,7 +6,6 @@ import { tr } from './i18n/tr'
 export default function Overview({ villages, elapsed }: { villages: Village[]; elapsed: number }) {
   return (
     <section>
-      <h2>{tr.overview}</h2>
       <div className="scroll">
         <table>
           <thead>

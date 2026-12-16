@@ -250,7 +250,8 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
           ))}
         </div>
       )}
-      <div className="village-tab-body" role="tabpanel">
+      {/* The player's own village has no tabs, and an empty panel would draw as an empty box. */}
+      <div className="village-tab-body" role="tabpanel" hidden={tabs.length === 0}>
       {tab === 'attack' &&
         (current.units.some((unit) => Number(unit.home) > 0) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} />

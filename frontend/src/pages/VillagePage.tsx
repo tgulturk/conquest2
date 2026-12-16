@@ -27,6 +27,11 @@ const titles: Record<string, string> = {
   '/ayarlar': tr.settings,
 }
 
+function showActiveTab(menu: HTMLElement | null) {
+  const tab = menu?.querySelector<HTMLElement>('a.active')
+  if (menu && tab) menu.scrollLeft = tab.offsetLeft - menu.offsetLeft - (menu.clientWidth - tab.offsetWidth) / 2
+}
+
 export default function VillagePage({ onLogout }: { onLogout: () => Promise<void> }) {
   const { villages, loadedAt, elapsed, error, reload } = useVillages()
   const [logoutError, setLogoutError] = useState('')
@@ -42,8 +47,9 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
   const closePage = () => navigate(village ? `/?koy=${village.id}` : '/')
   const query = village ? `?koy=${village.id}` : ''
 
+  // On a phone the tabs scroll sideways, and the open one may start off the screen.
   const menu = (
-    <nav className="pop-menu" aria-label={tr.menu}>
+    <nav key={page} ref={showActiveTab} className="pop-menu" aria-label={tr.menu}>
       <NavLink to={`/harita${query}`}>{tr.map}</NavLink>
       <NavLink to={`/genel-bakis${query}`}>{tr.overview}</NavLink>
       <NavLink to={`/raporlar${query}`}>
@@ -60,7 +66,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
         {badge(notices?.clan)}
       </NavLink>
       <NavLink to={`/ayarlar${query}`}>{tr.settings}</NavLink>
-      <button type="button" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
+      <button type="button" className="logout" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
         {tr.logout}
       </button>
     </nav>
@@ -90,8 +96,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
         </Suspense>
       )}
       {villages && title && page !== '/harita' && (
-        <Popup title={title} onClose={closePage}>
-          {menu}
+        <Popup title={title} menu={menu} onClose={closePage}>
           {page === '/genel-bakis' && <Overview villages={villages} elapsed={elapsed} />}
           {page === '/raporlar' && <Reports loadedAt={loadedAt} reload={reload} />}
           {page === '/mesajlar' && <Messages loadedAt={loadedAt} reload={reload} />}

@@ -406,9 +406,13 @@ public class RaidTests
     [Theory]
     [InlineData(BuildingIds.Farm, 1)]
     [InlineData(BuildingIds.Warehouse, 1)]
+    [InlineData(BuildingIds.Timber, 0)]
+    [InlineData(BuildingIds.Clay, 0)]
+    [InlineData(BuildingIds.Iron, 0)]
+    [InlineData(BuildingIds.RallyPoint, 0)]
     [InlineData(BuildingIds.Smithy, 0)]
     [InlineData(BuildingIds.Wall, 0)]
-    public void Catapults_stop_at_the_level_a_building_is_founded_at(int aim, int left)
+    public void Catapults_raze_everything_but_the_farm_and_the_warehouse(int aim, int left)
     {
         Level(_target, aim, 10);
 
@@ -474,6 +478,26 @@ public class RaidTests
         Assert.True(report.AttackerSawDefenders);
         Assert.NotNull(report.SeenOutsideUnits);
         Assert.Equal(Army.Of((UnitIds.Spy, 10)), movement.Units);
+    }
+
+    [Fact]
+    public void Nobody_marches_from_a_village_whose_rally_point_is_razed()
+    {
+        Level(_home, BuildingIds.RallyPoint, 0);
+        _home.Units = Army.Of((UnitIds.Axeman, 1));
+
+        Assert.Equal(AttackError.NoRallyPoint, _home.Attack(_target, _home.Units, Now, 1).Error);
+        Assert.Equal(SupportError.NoRallyPoint, _home.Support(_target, _home.Units, Now, 1).Error);
+        Assert.Equal(Army.Of((UnitIds.Axeman, 1)), _home.Units);
+    }
+
+    [Fact]
+    public void A_razed_mine_yields_five_an_hour()
+    {
+        Level(_target, BuildingIds.Timber, 0);
+
+        Assert.Equal(5, _target.HourlyProduction(1).Wood);
+        Assert.Equal(10, _target.HourlyProduction(2).Wood);
     }
 
     [Fact]

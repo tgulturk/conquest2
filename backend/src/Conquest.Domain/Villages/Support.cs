@@ -25,6 +25,7 @@ public enum SupportError
     SameVillage,
     MissionarySent,
     NotFound,
+    NoRallyPoint,
 }
 
 public sealed partial class Village
@@ -39,6 +40,11 @@ public sealed partial class Village
         if (army.Length != UnitIds.Count || army.Any(count => count < 0))
         {
             return (null, SupportError.InvalidCount);
+        }
+
+        if (LevelOf(BuildingIds.RallyPoint) == 0)
+        {
+            return (null, SupportError.NoRallyPoint);
         }
 
         if (target.Id == Id)

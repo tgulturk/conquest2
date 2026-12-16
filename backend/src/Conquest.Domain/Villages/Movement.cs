@@ -34,6 +34,7 @@ public enum AttackError
     NoVillageThere,
     OwnVillage,
     InvalidTarget,
+    NoRallyPoint,
 }
 
 public enum RecallError
@@ -71,6 +72,11 @@ public sealed partial class Village
         if (army.Length != UnitIds.Count || army.Any(count => count < 0))
         {
             return (null, AttackError.InvalidCount);
+        }
+
+        if (LevelOf(BuildingIds.RallyPoint) == 0)
+        {
+            return (null, AttackError.NoRallyPoint);
         }
 
         var shooting = army[UnitIds.Catapult - 1] > 0;

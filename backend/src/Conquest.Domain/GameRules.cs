@@ -16,15 +16,20 @@ public static class GameRules
     public static int Points(int buildingId, int level) =>
         Data.BuildingPoints.Where(row => row.BID == buildingId && row.BLevel <= level).Sum(row => row.Point);
 
-    /// <summary>The level a building is founded at, which is also as far down as catapults can take it.</summary>
-    public static int StartingLevel(int buildingId) => Data.Buildings.Single(row => row.BID == buildingId).StartingLevel;
+    /// <summary>
+    /// As far down as catapults can take a building. A village cannot do without its main building, its farm
+    /// or its warehouse; the rest can be razed.
+    /// </summary>
+    public static int LowestLevel(int buildingId) =>
+        buildingId is BuildingIds.Main or BuildingIds.Farm or BuildingIds.Warehouse ? 1 : 0;
 
     public static int ResourceCapacity(int warehouseLevel) =>
         Data.ResourceCapacity.Single(row => row.BLevel == warehouseLevel).Capacity;
 
     /// <summary>Hourly output of a mine at normal world speed: the value the legacy screens showed.</summary>
     public static double HourlyProduction(int mineLevel) =>
-        mineLevel <= 0 ? 0 : Data.ResourceIncrement.Single(row => row.BLevel == mineLevel).Increment * 360;
+        // A razed mine still yields a trickle, or a village with all three razed could never rebuild one.
+        mineLevel <= 0 ? 5 : Data.ResourceIncrement.Single(row => row.BLevel == mineLevel).Increment * 360;
 
     public static int MaxLevel(int buildingId) =>
         Data.BuildingPrices.Where(row => row.BID == buildingId).Max(row => row.BLevel);

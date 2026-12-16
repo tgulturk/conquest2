@@ -8,6 +8,7 @@ public static class BuildingIds
     public const int Clay = 3;
     public const int Iron = 4;
     public const int Farm = 5;
+    public const int RallyPoint = 6;
     public const int Warehouse = 7;
     public const int Barracks = 8;
     public const int Stable = 9;

@@ -199,7 +199,7 @@ Eski veritabanında Şahmerdan'ın savaş etkisi yoktu. Kurallar, Klanlar'ın (t
 - Seviye `L`, `H(L)` birimle sıfırlanır. Kalan seviye: `yuvarla(L * (1 - N / S))`, `S = (2H - 1) * L / (2L - 1)`. Simülatörle sur için 130 noktada 2, bina için 187 noktada 0 fark verdi.
 - `H` sur (şahmerdan, seviye 1..20): 2, 4, 7, 10, 14, 19, 24, 30, 37, 45, 55, 65, 77, 91, 106, 124, 143, 166, 191, 219.
 - `H` bina (mancınık, seviye 1..30): 2, 6, 10, 15, 21, 28, 36, 45, 56, 68, 82, 98, 115, 136, 159, 185, 215, 248, 286, 328, 376, 430, 490, 558, 634, 720, 815, 922, 1041, 1175. Tablolar `game-data.json` içinde `SiegeRams` ve `SiegeCatapults`.
-- Mancınık hedef bir bina seçer (Ana Bina, Atölye ve Gizli Depo hariç; Sur seçilebilir) ve onu kuruluş seviyesinin (`StartingLevel`) altına indiremez: kaynak binaları, Çiftlik, Komuta Merkezi ve Depo 1'de durur, diğerleri ve Sur 0'a iner. Sura atılan mancınık, şahmerdanlardan kalan seviyeye vurur. Hedef, mancınık gönderilirse zorunludur.
+- Mancınık hedef bir bina seçer (Ana Bina, Atölye ve Gizli Depo hariç; Sur seçilebilir) ve Çiftlik ve Depo'yu 1'de bırakır, diğer binaları ve Sur'u 0'a indirir (Klanlar'daki en düşük seviyeler). Seviye 0 maden saatte 5 üretir. Komuta Merkezi 0 olan köyden saldırı ve destek gönderilemez. Sura atılan mancınık, şahmerdanlardan kalan seviyeye vurur. Hedef, mancınık gönderilirse zorunludur.
 - Kuşatma birimleri piyade olarak saldırır (şahmerdan 2, mancınık 100) ve evdeyken savunmaya katılır.
 - Hız: eski veride Şahmerdan 30 (casustan 2 kat hızlı); ikisi de 600 yapıldı: en yavaş birim, 10 alan 1000 saniye.
 - Atölye: Ana Bina 10 ve Demirci 10 ister. Mevcut köylere migration ile seviye 0 olarak eklenir.

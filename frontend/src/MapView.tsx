@@ -221,6 +221,8 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
   if (village.id !== current.id) tabs.push(['support', tr.support])
   if (village.id !== current.id) tabs.push(['trade', tr.sendResources])
   const [tab, setTab] = useState<Tab | undefined>(tabs[0]?.[0])
+  // Without a rally point the server sends no troops anywhere.
+  const rallyPoint = current.buildings.some((building) => Number(building.id) === 6 && Number(building.level) > 0)
 
   const facts: [string, string][] = [
     [tr.villageName, village.name],
@@ -252,13 +254,16 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
       )}
       {/* The player's own village has no tabs, and an empty panel would draw as an empty box. */}
       <div className="village-tab-body" role="tabpanel" hidden={tabs.length === 0}>
+      {(tab === 'attack' || tab === 'support') && !rallyPoint && <p>{tr.noRallyPoint}</p>}
       {tab === 'attack' &&
+        rallyPoint &&
         (current.units.some((unit) => Number(unit.home) > 0) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} />
         ) : (
           <p>{tr.noUnitsHome}</p>
         ))}
       {tab === 'support' &&
+        rallyPoint &&
         (current.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== 7) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} stand />
         ) : (

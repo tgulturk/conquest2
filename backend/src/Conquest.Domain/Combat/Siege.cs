@@ -31,7 +31,7 @@ public static class Siege
 
         var level = aimed == BuildingIds.Wall ? wallAfter : targetLevel;
         var drop = GameRules.BuildingDrop(level, attacker[UnitIds.Catapult - 1] * effect);
-        var after = level - Math.Min(drop, Math.Max(0, level - GameRules.StartingLevel(aimed)));
+        var after = level - Math.Min(drop, Math.Max(0, level - GameRules.LowestLevel(aimed)));
         return new SiegeResult(wallAfter, aimed == BuildingIds.Wall ? after : wallAfter, after);
     }
 }

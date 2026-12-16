@@ -43,6 +43,9 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                 name: "IX_Feedback_UserId",
                 table: "Feedback",
                 column: "UserId");
+
+            // Supabase exposes the public schema through its Data API; the app connects as the owner.
+            migrationBuilder.Sql("""ALTER TABLE "Feedback" ENABLE ROW LEVEL SECURITY;""");
         }
 
         /// <inheritdoc />

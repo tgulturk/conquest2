@@ -13,15 +13,15 @@ public sealed class AdminActionTests : ConstructionTest
     private async Task<HttpClient> Admin()
     {
         var client = _factory.CreateClient();
-        await Succeeds(Post(client, "/api/admin/login", new AdminLoginRequest(AdminUserName, AdminPassword)));
+        await Succeeds(Post(client, "/api/catalkopru/login", new AdminLoginRequest(AdminUserName, AdminPassword)));
         return client;
     }
 
     // The admin's CSRF token is its own; the shared Post asks for a player's.
     private static async Task<HttpResponseMessage> Act(HttpClient admin, string path, object? body = null)
     {
-        var csrf = await admin.GetFromJsonAsync<CsrfResponse>("/api/admin/csrf");
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/admin/{path}");
+        var csrf = await admin.GetFromJsonAsync<CsrfResponse>("/api/catalkopru/csrf");
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/catalkopru/{path}");
         request.Headers.Add("X-XSRF-TOKEN", csrf!.Token);
         if (body is not null)
         {
@@ -61,7 +61,7 @@ public sealed class AdminActionTests : ConstructionTest
     {
         var (deniz, _) = await Player("Deniz");
 
-        var response = await Post(deniz, $"/api/admin/{path}", new { });
+        var response = await Post(deniz, $"/api/catalkopru/{path}", new { });
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
@@ -365,7 +365,7 @@ public sealed class AdminActionTests : ConstructionTest
 
         await Succeeds(Act(admin, "world/speed", new SetSpeedRequest(2)));
 
-        Assert.Equal(2, (await admin.GetFromJsonAsync<AdminWorld>("/api/admin/world"))!.Speed);
+        Assert.Equal(2, (await admin.GetFromJsonAsync<AdminWorld>("/api/catalkopru/world"))!.Speed);
         Assert.Equal(3 * hourly, (await Stored(home.Id)).Wood, 3);
         Assert.Equal(3 * hourly, (await VillageOf(deniz)).Resources.Wood, 0.5);
 

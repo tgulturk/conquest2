@@ -269,7 +269,7 @@
         }
       }
     },
-    "/api/admin/login": {
+    "/api/catalkopru/login": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -2623,7 +2623,7 @@
         }
       }
     },
-    "/api/admin/csrf": {
+    "/api/catalkopru/csrf": {
       "get": {
         "tags": [
           "Conquest.Api"
@@ -2642,7 +2642,7 @@
         }
       }
     },
-    "/api/admin/logout": {
+    "/api/catalkopru/logout": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -2654,7 +2654,7 @@
         }
       }
     },
-    "/api/admin/players": {
+    "/api/catalkopru/players": {
       "get": {
         "tags": [
           "Conquest.Api"
@@ -2695,7 +2695,7 @@
         }
       }
     },
-    "/api/admin/players/{id}": {
+    "/api/catalkopru/players/{id}": {
       "get": {
         "tags": [
           "Conquest.Api"
@@ -2728,7 +2728,7 @@
         }
       }
     },
-    "/api/admin/villages/{id}": {
+    "/api/catalkopru/villages/{id}": {
       "get": {
         "tags": [
           "Conquest.Api"
@@ -2761,7 +2761,7 @@
         }
       }
     },
-    "/api/admin/movements": {
+    "/api/catalkopru/movements": {
       "get": {
         "tags": [
           "Conquest.Api"
@@ -2819,7 +2819,7 @@
         }
       }
     },
-    "/api/admin/villages/{id}/resources": {
+    "/api/catalkopru/villages/{id}/resources": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -2865,7 +2865,7 @@
         }
       }
     },
-    "/api/admin/villages/{id}/units": {
+    "/api/catalkopru/villages/{id}/units": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -2911,7 +2911,7 @@
         }
       }
     },
-    "/api/admin/villages/{id}/construction/{orderId}/finish": {
+    "/api/catalkopru/villages/{id}/construction/{orderId}/finish": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -2957,7 +2957,7 @@
         }
       }
     },
-    "/api/admin/villages/{id}/training/{orderId}/finish": {
+    "/api/catalkopru/villages/{id}/training/{orderId}/finish": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -3003,7 +3003,7 @@
         }
       }
     },
-    "/api/admin/villages/{id}/research/{orderId}/finish": {
+    "/api/catalkopru/villages/{id}/research/{orderId}/finish": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -3049,7 +3049,7 @@
         }
       }
     },
-    "/api/admin/movements/{id}/arrive": {
+    "/api/catalkopru/movements/{id}/arrive": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -3086,7 +3086,7 @@
         }
       }
     },
-    "/api/admin/world": {
+    "/api/catalkopru/world": {
       "get": {
         "tags": [
           "Conquest.Api"
@@ -3105,7 +3105,7 @@
         }
       }
     },
-    "/api/admin/world/speed": {
+    "/api/catalkopru/world/speed": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -3140,7 +3140,7 @@
         }
       }
     },
-    "/api/admin/players/{id}/ban": {
+    "/api/catalkopru/players/{id}/ban": {
       "post": {
         "tags": [
           "Conquest.Api"
@@ -3186,7 +3186,7 @@
         }
       }
     },
-    "/api/admin/players/{id}/unban": {
+    "/api/catalkopru/players/{id}/unban": {
       "post": {
         "tags": [
           "Conquest.Api"

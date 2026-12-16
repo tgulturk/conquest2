@@ -10,7 +10,7 @@ namespace Conquest.Api.IntegrationTests;
 
 public sealed class AdminTests : ApiTest
 {
-    private const string Players = "/api/admin/players";
+    private const string Players = "/api/catalkopru/players";
 
     [Fact]
     public async Task The_panel_needs_its_own_sign_in()
@@ -83,7 +83,7 @@ public sealed class AdminTests : ApiTest
         var client = _factory.CreateClient();
         await SignIn(client);
 
-        await Succeeds(AdminPost(client, "/api/admin/logout", new { }));
+        await Succeeds(AdminPost(client, "/api/catalkopru/logout", new { }));
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(Players)).StatusCode);
     }
 
@@ -218,13 +218,13 @@ public sealed class AdminTests : ApiTest
     }
 
     private static Task<HttpResponseMessage> AdminLogin(HttpClient client, string userName, string password) =>
-        Post(client, "/api/admin/login", new AdminLoginRequest(userName, password));
+        Post(client, "/api/catalkopru/login", new AdminLoginRequest(userName, password));
 
     private static Task SignIn(HttpClient client) => Succeeds(AdminLogin(client, AdminUserName, AdminPassword));
 
     private static async Task<HttpResponseMessage> AdminPost<T>(HttpClient client, string url, T body)
     {
-        var token = (await client.GetFromJsonAsync<CsrfResponse>("/api/admin/csrf"))!.Token;
+        var token = (await client.GetFromJsonAsync<CsrfResponse>("/api/catalkopru/csrf"))!.Token;
         return await Send(client, HttpMethod.Post, url, JsonContent.Create(body), token);
     }
 

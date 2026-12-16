@@ -203,6 +203,117 @@
     font-weight: 700;
   }
 
+  /* The admin panel. */
+  main.admin {
+    max-width: 88rem;
+    padding: 0.75rem 0.5rem 2rem;
+  }
+
+  .admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .admin-nav a {
+    padding: 0.45rem 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--color-muted);
+    border-radius: 0.3rem;
+  }
+
+  .admin-nav a.active {
+    color: var(--color-gold);
+    background: var(--color-raised);
+  }
+
+  .admin-nav button {
+    margin-left: auto;
+  }
+
+  .admin-scroll {
+    margin-top: 0.6rem;
+    overflow-x: auto;
+  }
+
+  .admin h4 {
+    margin: 0.9rem 0 0.3rem;
+    color: var(--color-muted);
+  }
+
+  form.admin-row,
+  .admin-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.4rem 0;
+  }
+
+  .admin td input {
+    width: 9rem;
+  }
+
+  .admin-ban {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .admin-pager {
+    justify-content: center;
+  }
+
+  .admin-logins,
+  .admin-list {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .admin-logins {
+    font-size: 0.8rem;
+  }
+
+  .admin-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.8rem;
+  }
+
+  .admin-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .admin-facts dt {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
+  .admin-facts dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .admin-facts input {
+    min-width: 0;
+  }
+
+  form.admin-narrow {
+    max-width: 20rem;
+  }
+
   main.shell {
     max-width: 88rem;
     padding: 0.5rem 0.5rem 5rem;

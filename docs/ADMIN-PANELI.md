@@ -1,6 +1,6 @@
 # Admin paneli planı
 
-Durum: aşama 1, 2 ve 3 bitti (giriş, ban, görüntüleme ve müdahale API'si). Sırada aşama 4 (arayüz).
+Durum: dört aşama da bitti (giriş, ban, görüntüleme ve müdahale API'si, arayüz).
 
 ## Ekranlar
 
@@ -25,18 +25,16 @@ Test aşamasında kullanıcı adı `sedivan`, şifre `gulcin`. Oyun yayına çı
 - Kullanıcı adı ve şifre `Admin:UserName` ve `Admin:Password` ayarlarından okunur (geliştirmede `appsettings.Development.json`, yayında `Admin__UserName` / `Admin__Password` ortam değişkenleri). Yayın değerleri repoya yazılmaz. Ayar boşsa panel kapalıdır.
 - Ayrı cookie şeması (`conquest_admin`, HttpOnly). Oyun oturumu admin yetkisi vermez.
 - Giriş endpoint'i mevcut `auth` hız sınırını kullanır, şifre sabit zamanlı karşılaştırılır.
-- Oyunun menüsünde panele link yoktur.
+- Oyunun menüsünde panele link yoktur. API yolu da tahmin edilir olmasın diye `/api/catalkopru`. Yol gizli sayılmaz (frontend paketinde yazar); koruma şifredir.
 
 ### Ban ne yapar
 
-**Öneri:** Oyuncu giremez, açık oturumları hemen düşer. Köyleri haritada kalır, üretmeye devam eder, saldırılabilir. Yoldaki askerleri normal işler. Ban kalkınca kaldığı yerden devam eder. Köy silme veya dondurma yok.
-
-**Karar:** bekliyor.
+**Karar:** Oyuncu giremez, açık oturumları hemen düşer. Köyleri haritada kalır, üretmeye devam eder, saldırılabilir. Yoldaki askerleri normal işler. Ban kalkınca kaldığı yerden devam eder. Köy silme veya dondurma yok.
 
 ## Teknik notlar
 
 - **Ban:** `LockoutEnd` uzak bir tarihe çekilir, ardından `UpdateSecurityStampAsync`. Cookie'yi düşüren stamp değişimidir (`ValidationInterval` zaten sıfır). `SignInOutcome.Banned` eklenir ki giriş ekranı sebebini söylesin. Açık SignalR bağlantıları `PlayerConnections` ile kesilir. Sebep `User.BanReason` kolonunda (`BanReason` migration'ı). Şifre sıfırlama ban'ı kaldırmamalı (testle sabitlenecek). Yeni e-postayla yeni hesap açmayı bu ban engellemez.
-- **Panel istemcisi:** Admin cookie'si `SameSite=Strict`. Girişten sonra CSRF token `/api/admin/csrf` adresinden alınır; `/api/auth/csrf` token'ı admin isteklerinde (ban, çıkış) geçmez.
+- **Panel istemcisi:** Admin cookie'si `SameSite=Strict`. Giriş isteği `/api/auth/csrf` token'ı ile yapılır. Girişten sonra CSRF token `/api/catalkopru/csrf` adresinden alınır; `/api/auth/csrf` token'ı admin isteklerinde (ban, çıkış) geçmez.
 - **Köyü görmek:** Veritabanındaki `Wood/Clay/Iron` bayattır, üretim tembel hesaplanıyor. Admin ekranları oyuncunun kullandığı hesaplama yolunu sahiplik kontrolü olmadan kullanır.
 - **Kaynak değiştirmek:** `VillageService`'teki yol: yükle, `Settle(now)`, değiştir, kaydet, eşzamanlılık çakışmasında tekrar dene, `VillageChangedAsync` gönder. Depo üstüne yazılan kaynak silinmez, sadece üretim o kaynağa eklenmez (`Village.Store`).
 - **Asker sayısını değiştirmek:** Kaynakla aynı yol. Yalnızca köydeki kendi askerleri (`Village.Units`) değişir; yoldaki, eğitimdeki ve destekteki askerlere dokunulmaz. Eksi sayı reddedilir. Nüfus sınırı admin için uygulanmaz; sınırın üstüne çıkan köy, nüfus açılana kadar yeni asker eğitemez.
@@ -51,24 +49,24 @@ Test aşamasında kullanıcı adı `sedivan`, şifre `gulcin`. Oyun yayına çı
 
 - **Aşama 4:** Dönen tüccarlar `kind=Trade`, `returning=true` olarak gelir. `kind=Return` filtresi yalnızca orduları kapsar.
 - **Aşama 4, müdahale uçları** (hepsi `POST`, admin CSRF token'ı ile; başarı 204, olmayan hedef 404, geçersiz girdi 400):
-  - `/api/admin/villages/{id}/resources` gövde `{ wood, clay, iron }` (`InvalidAmount`)
-  - `/api/admin/villages/{id}/units` gövde `{ units }`, her askerin sayısı sırayla (`InvalidCount`)
-  - `/api/admin/villages/{id}/construction|training|research/{orderId}/finish`, gövdesiz. İnşaatta öndeki işler de biter.
-  - `/api/admin/movements/{id}/arrive`, gövdesiz. Ordu ve tüccar.
-  - `/api/admin/world/speed` gövde `{ speed }`, 0'dan büyük, en çok 1000 (`InvalidSpeed`). Güncel hız: `GET /api/admin/world`.
+  - `/api/catalkopru/villages/{id}/resources` gövde `{ wood, clay, iron }` (`InvalidAmount`)
+  - `/api/catalkopru/villages/{id}/units` gövde `{ units }`, her askerin sayısı sırayla (`InvalidCount`)
+  - `/api/catalkopru/villages/{id}/construction|training|research/{orderId}/finish`, gövdesiz. İnşaatta öndeki işler de biter.
+  - `/api/catalkopru/movements/{id}/arrive`, gövdesiz. Ordu ve tüccar.
+  - `/api/catalkopru/world/speed` gövde `{ speed }`, 0'dan büyük, en çok 1000 (`InvalidSpeed`). Güncel hız: `GET /api/catalkopru/world`.
   - İnşaat, araştırma ve varış yalnızca `DueAt`'i öne çeker; sonucu olay işlenince (worker veya sonraki okuma) görünür. Eğitim partisi istek içinde biter.
 
 ## Aşamalar
 
 Dal: `feature/admin-panel`.
 
-1. **Giriş ve ban.** (bitti) Admin cookie şeması, giriş / çıkış, `/api/admin` grubu, oyuncu listesi, ban / ban kaldırma.
+1. **Giriş ve ban.** (bitti) Admin cookie şeması, giriş / çıkış, `/api/catalkopru` grubu, oyuncu listesi, ban / ban kaldırma.
    Testler: admin oturumu olmadan 401; oyun oturumu yetmez; yanlış şifre reddedilir; banlı giremez; açık oturum düşer; şifre sıfırlama ban'ı kaldırmaz; ban kalkınca girer.
-2. **Görüntüleme API'si.** (bitti) `GET /api/admin/players/{id}`, `GET /api/admin/villages/{id}`, `GET /api/admin/movements?kind=Attack|Support|Return|Trade&player=&page=`.
+2. **Görüntüleme API'si.** (bitti) `GET /api/catalkopru/players/{id}`, `GET /api/catalkopru/villages/{id}`, `GET /api/catalkopru/movements?kind=Attack|Support|Return|Trade&player=&page=`.
    Testler: kaynak değeri oyuncunun gördüğüyle aynı; asker dökümü beş yerde de doğru.
 3. **Müdahale API'si.** (bitti) Kaynak ve asker sayısı değiştirme, hemen bitir / hemen vardır, dünya hızı.
    Testler: asker sayısı değişir, eksi sayı reddedilir; kuyruk yeniden zincirlenir; eğitim partisi tam biter; hızlandırılan saldırı normal savaş raporu üretir; hız değişimi geçmiş üretimi değiştirmez.
-4. **Arayüz.** `/catalkopru` giriş ekranı ve sayfaları, `schema.d.ts` yeniden üretilir, metinler `i18n/tr.ts` içinde. Tarayıcıda uçtan uca denenir.
+4. **Arayüz.** (bitti) `/catalkopru` giriş ekranı ve sayfaları, kod `frontend/src/admin/` içinde, ayrı paket olarak yalnızca bu adreste yüklenir. Metinler `i18n/tr.ts` içinde.
 
 ## Kapsam dışı
 

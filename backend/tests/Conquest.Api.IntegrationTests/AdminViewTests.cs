@@ -11,7 +11,7 @@ public sealed class AdminViewTests : ConstructionTest
     private async Task<HttpClient> Admin()
     {
         var client = _factory.CreateClient();
-        await Succeeds(Post(client, "/api/admin/login", new AdminLoginRequest(AdminUserName, AdminPassword)));
+        await Succeeds(Post(client, "/api/catalkopru/login", new AdminLoginRequest(AdminUserName, AdminPassword)));
         return client;
     }
 
@@ -23,15 +23,15 @@ public sealed class AdminViewTests : ConstructionTest
     }
 
     private static async Task<AdminVillage> View(HttpClient admin, VillageResponse village) =>
-        (await admin.GetFromJsonAsync<AdminVillage>($"/api/admin/villages/{village.Id}"))!;
+        (await admin.GetFromJsonAsync<AdminVillage>($"/api/catalkopru/villages/{village.Id}"))!;
 
     private static async Task<AdminMovementPage> Movements(HttpClient admin, string query = "") =>
-        (await admin.GetFromJsonAsync<AdminMovementPage>($"/api/admin/movements{query}"))!;
+        (await admin.GetFromJsonAsync<AdminMovementPage>($"/api/catalkopru/movements{query}"))!;
 
     [Theory]
-    [InlineData("/api/admin/players/00000000-0000-0000-0000-000000000001")]
-    [InlineData("/api/admin/villages/00000000-0000-0000-0000-000000000001")]
-    [InlineData("/api/admin/movements")]
+    [InlineData("/api/catalkopru/players/00000000-0000-0000-0000-000000000001")]
+    [InlineData("/api/catalkopru/villages/00000000-0000-0000-0000-000000000001")]
+    [InlineData("/api/catalkopru/movements")]
     public async Task The_views_are_closed_to_players(string url)
     {
         var (deniz, _) = await Player("Deniz");
@@ -46,7 +46,7 @@ public sealed class AdminViewTests : ConstructionTest
     {
         var admin = await Admin();
 
-        var response = await admin.GetAsync($"/api/admin/{what}/{Guid.NewGuid()}");
+        var response = await admin.GetAsync($"/api/catalkopru/{what}/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -136,7 +136,7 @@ public sealed class AdminViewTests : ConstructionTest
         var admin = await Admin();
         var id = (await View(admin, home)).Village.OwnerId;
 
-        var detail = await admin.GetFromJsonAsync<AdminPlayerDetail>($"/api/admin/players/{id}");
+        var detail = await admin.GetFromJsonAsync<AdminPlayerDetail>($"/api/catalkopru/players/{id}");
 
         Assert.Equal("Deniz", detail!.Player.UserName);
         var village = Assert.Single(detail.Villages);
@@ -220,6 +220,6 @@ public sealed class AdminViewTests : ConstructionTest
     {
         var admin = await Admin();
 
-        await Fails(admin.GetAsync($"/api/admin/movements?kind={kind}"), HttpStatusCode.BadRequest, "InvalidKind");
+        await Fails(admin.GetAsync($"/api/catalkopru/movements?kind={kind}"), HttpStatusCode.BadRequest, "InvalidKind");
     }
 }

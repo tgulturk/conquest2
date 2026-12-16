@@ -398,7 +398,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/login": {
+    "/api/catalkopru/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -3362,7 +3362,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/csrf": {
+    "/api/catalkopru/csrf": {
         parameters: {
             query?: never;
             header?: never;
@@ -3397,7 +3397,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/logout": {
+    "/api/catalkopru/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -3430,7 +3430,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/players": {
+    "/api/catalkopru/players": {
         parameters: {
             query?: never;
             header?: never;
@@ -3468,7 +3468,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/players/{id}": {
+    "/api/catalkopru/players/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3512,7 +3512,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/villages/{id}": {
+    "/api/catalkopru/villages/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3556,7 +3556,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/movements": {
+    "/api/catalkopru/movements": {
         parameters: {
             query?: never;
             header?: never;
@@ -3604,7 +3604,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/villages/{id}/resources": {
+    "/api/catalkopru/villages/{id}/resources": {
         parameters: {
             query?: never;
             header?: never;
@@ -3659,7 +3659,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/villages/{id}/units": {
+    "/api/catalkopru/villages/{id}/units": {
         parameters: {
             query?: never;
             header?: never;
@@ -3714,7 +3714,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/villages/{id}/construction/{orderId}/finish": {
+    "/api/catalkopru/villages/{id}/construction/{orderId}/finish": {
         parameters: {
             query?: never;
             header?: never;
@@ -3766,7 +3766,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/villages/{id}/training/{orderId}/finish": {
+    "/api/catalkopru/villages/{id}/training/{orderId}/finish": {
         parameters: {
             query?: never;
             header?: never;
@@ -3818,7 +3818,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/villages/{id}/research/{orderId}/finish": {
+    "/api/catalkopru/villages/{id}/research/{orderId}/finish": {
         parameters: {
             query?: never;
             header?: never;
@@ -3870,7 +3870,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/movements/{id}/arrive": {
+    "/api/catalkopru/movements/{id}/arrive": {
         parameters: {
             query?: never;
             header?: never;
@@ -3921,7 +3921,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/world": {
+    "/api/catalkopru/world": {
         parameters: {
             query?: never;
             header?: never;
@@ -3956,7 +3956,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/world/speed": {
+    "/api/catalkopru/world/speed": {
         parameters: {
             query?: never;
             header?: never;
@@ -4009,7 +4009,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/players/{id}/ban": {
+    "/api/catalkopru/players/{id}/ban": {
         parameters: {
             query?: never;
             header?: never;
@@ -4064,7 +4064,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/players/{id}/unban": {
+    "/api/catalkopru/players/{id}/unban": {
         parameters: {
             query?: never;
             header?: never;

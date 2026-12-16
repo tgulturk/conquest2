@@ -15,7 +15,7 @@ public static class AdminEndpoints
 {
     public static IEndpointRouteBuilder MapAdmin(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/admin/login", async Task<Results<NoContent, JsonHttpResult<ErrorResponse>>> (
+        app.MapPost("/api/catalkopru/login", async Task<Results<NoContent, JsonHttpResult<ErrorResponse>>> (
             AdminLoginRequest request, HttpContext context, ILogger<AdminLog> logger) =>
         {
             var signedIn = await AdminSecurity.SignInAsync(context, request.UserName ?? "", request.Password ?? "");
@@ -27,7 +27,7 @@ public static class AdminEndpoints
                     new ErrorResponse(["InvalidCredentials"]), statusCode: StatusCodes.Status401Unauthorized);
         }).RequireRateLimiting(RateLimiting.AuthPolicy).Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
 
-        var admin = app.MapGroup("/api/admin").RequireAuthorization(AdminSecurity.Policy);
+        var admin = app.MapGroup("/api/catalkopru").RequireAuthorization(AdminSecurity.Policy);
 
         // A CSRF token belongs to who asked for it, so the panel cannot use the one from /api/auth/csrf.
         admin.MapGet("/csrf", (IAntiforgery antiforgery, HttpContext context) =>

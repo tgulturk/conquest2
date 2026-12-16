@@ -295,6 +295,7 @@ export const tr = {
   subject: 'Konu',
   messageBody: 'Mesajın',
   messageSent: 'Mesaj gönderildi.',
+  mailCancel: 'Vazgeç',
   noMessages: 'Burada mesaj yok.',
   restore: 'Geri yükle',
   reply: 'Yanıtla',

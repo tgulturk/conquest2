@@ -48,20 +48,32 @@ export default function Profile({ name, loadedAt }: { name: string; loadedAt: nu
         {tr.writeMessage}
       </Link>
       <h3>{tr.villages}</h3>
-      <ul className="rows">
-        {player.villages.map((village) => (
-          <li key={`${village.x}|${village.y}`}>
-            <span>
-              <Link to={`/harita?x=${village.x}&y=${village.y}`}>
-                {village.name} ({village.x}|{village.y})
-              </Link>
-            </span>
-            <b>
-              {Number(village.points).toLocaleString('tr-TR')} {tr.points.toLocaleLowerCase('tr-TR')}
-            </b>
-          </li>
-        ))}
-      </ul>
+      <div className="profile-villages">
+        <table>
+          <thead>
+            <tr>
+              <th>{tr.village}</th>
+              <th>{tr.coordinates}</th>
+              <th>{tr.points}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {player.villages.map((village) => (
+              <tr key={`${village.x}|${village.y}`}>
+                <td>
+                  <Link to={`/harita?x=${village.x}&y=${village.y}`}>{village.name}</Link>
+                </td>
+                <td>
+                  <span className="coords">
+                    {village.x} | {village.y}
+                  </span>
+                </td>
+                <td>{Number(village.points).toLocaleString('tr-TR')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </article>
   )
 }

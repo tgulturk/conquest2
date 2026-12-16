@@ -2606,23 +2606,37 @@
     }
   }
 
-  .settings-logout {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--color-line);
+  .pop-menu-row {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding-right: 0.7rem;
+    background: rgb(0 0 0 / 0.3);
+    border-bottom: 1px solid var(--color-line-strong);
   }
 
-  .pop-body .settings-logout button {
-    justify-self: center;
-    min-width: 10rem;
+  .pop-menu-row .pop-menu {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border-bottom: 0;
+  }
+
+  .settings-logout {
+    flex: none;
+    min-height: 2.1rem;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid;
+    border-radius: 0.45rem;
     color: #f3ead2;
     background: linear-gradient(180deg, #8a3b26, #551d12);
     border-color: #c8a05a;
   }
 
-  .pop-body .settings-logout button:hover {
+  .settings-logout:hover {
     background: linear-gradient(180deg, #a1472e, #672417);
   }
 

@@ -12,7 +12,7 @@ export const tr = {
 
   login: 'Giriş yap',
   register: 'Kayıt ol',
-  logout: 'Çıkış',
+  logout: 'Hesaptan çık',
   forgotPassword: 'Parolamı unuttum',
   resetPassword: 'Parolayı değiştir',
   sendLink: 'Bağlantı gönder',

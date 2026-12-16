@@ -64,13 +64,18 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
     )
   // On a phone the tabs scroll sideways, and the open one may start off the screen.
   const tabs = page === '/ayarlar' && (
-    <nav key={settingsTab} ref={showActiveTab} className="pop-menu" aria-label={tr.settings}>
-      {settingsTabs.map((key) => (
-        <button key={key} type="button" aria-current={key === settingsTab || undefined} onClick={() => openTab(key)}>
-          {tr.settingsTabs[key]}
-        </button>
-      ))}
-    </nav>
+    <div className="pop-menu-row">
+      <nav key={settingsTab} ref={showActiveTab} className="pop-menu" aria-label={tr.settings}>
+        {settingsTabs.map((key) => (
+          <button key={key} type="button" aria-current={key === settingsTab || undefined} onClick={() => openTab(key)}>
+            {tr.settingsTabs[key]}
+          </button>
+        ))}
+      </nav>
+      <button type="button" className="settings-logout" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
+        {tr.logout}
+      </button>
+    </div>
   )
 
   return (
@@ -112,17 +117,12 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           {page === '/klan' && <Clan loadedAt={loadedAt} reload={reload} />}
           {page === '/ayarlar' && (
             <>
+              {logoutError && (
+                <p className="error" role="alert">
+                  {logoutError}
+                </p>
+              )}
               <Settings tab={settingsTab} loadedAt={loadedAt} reload={reload} />
-              <div className="settings-logout">
-                {logoutError && (
-                  <p className="error" role="alert">
-                    {logoutError}
-                  </p>
-                )}
-                <button type="button" onClick={() => onLogout().catch((caught: unknown) => setLogoutError(errorText(caught)))}>
-                  {tr.logout}
-                </button>
-              </div>
             </>
           )}
         </Popup>

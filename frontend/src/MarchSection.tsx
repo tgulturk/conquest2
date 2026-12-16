@@ -39,7 +39,7 @@ export default function MarchSection({ village, elapsed, reload }: Props) {
                   <span className="march-name">
                     {march.villageName}
                     <small>
-                      ({march.x}|{march.y}){march.support && ` · ${kind}`}
+                      {march.x} | {march.y}{march.support && ` · ${kind}`}
                     </small>
                   </span>
                   {(march.units || loot) && (

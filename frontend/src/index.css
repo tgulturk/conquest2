@@ -603,6 +603,12 @@
     text-overflow: ellipsis;
   }
 
+  /* The village's name, as on the head of a guest army in the troops drawer. */
+  .drawer.moves .drawer-name > span {
+    font-family: var(--font-title);
+    color: #ecd397;
+  }
+
   .drawer.moves .drawer-list {
     max-height: max(3.5em, calc(var(--drawer-room) - 28em));
     overflow-y: auto;
@@ -1177,7 +1183,6 @@
     padding: 0.3em 0.5em;
   }
 
-  .drawer-row.alarm .drawer-name,
   .drawer-row.alarm .drawer-time {
     color: #f87171;
   }
@@ -4334,16 +4339,17 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 0.5rem;
+    font-family: var(--font-title);
     font-weight: 600;
-    color: #f3ead2;
+    color: #ecd397;
   }
 
   .march-name small {
+    font-family: var(--font-sans, sans-serif);
     font-weight: 400;
     color: #d8caa5;
   }
 
-  .marches li.alarm .march-name,
   .marches li.alarm time {
     color: #f87171;
   }

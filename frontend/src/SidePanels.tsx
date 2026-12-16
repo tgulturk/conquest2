@@ -150,7 +150,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
                 <div className="drawer-name">
                   <span>{march.villageName}</span>
                   <small>
-                    ({march.x}|{march.y}){march.support && ` · ${supportKinds[march.kind]}`}
+                    {march.x} | {march.y}{march.support && ` · ${supportKinds[march.kind]}`}
                   </small>
                 </div>
                 <span className="drawer-time">{duration(Math.max(0, Number(march.secondsLeft) - elapsed))}</span>

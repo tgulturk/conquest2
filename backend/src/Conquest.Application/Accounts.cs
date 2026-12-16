@@ -47,4 +47,5 @@ public enum SignInOutcome
     Success,
     InvalidCredentials,
     EmailNotConfirmed,
+    Banned,
 }

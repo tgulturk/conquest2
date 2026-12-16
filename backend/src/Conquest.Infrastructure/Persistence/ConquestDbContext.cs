@@ -42,6 +42,8 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
         // One account per e-mail address, enforced by the database too.
         builder.Entity<User>().HasIndex(u => u.NormalizedEmail).HasDatabaseName(EmailIndex).IsUnique();
 
+        builder.Entity<User>().Property(u => u.BanReason).HasMaxLength(User.MaxBanReasonLength);
+
         builder.Entity<UserProfile>(profile =>
         {
             profile.HasKey(p => p.UserId);

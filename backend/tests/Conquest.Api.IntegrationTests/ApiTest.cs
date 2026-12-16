@@ -19,6 +19,8 @@ namespace Conquest.Api.IntegrationTests;
 public abstract class ApiTest : IAsyncLifetime
 {
     protected const string Password = "correct horse battery";
+    protected const string AdminUserName = "keeper";
+    protected const string AdminPassword = "keeper of the keys";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
     protected WebApplicationFactory<Program> _factory = null!;
@@ -41,12 +43,15 @@ public abstract class ApiTest : IAsyncLifetime
         await _postgres.DisposeAsync();
     }
 
-    protected WebApplicationFactory<Program> CreateFactory(int authRequestsPerMinute) =>
+    protected WebApplicationFactory<Program> CreateFactory(
+        int authRequestsPerMinute, string adminPassword = AdminPassword) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:Conquest", _postgres.GetConnectionString());
             builder.UseSetting("Seq:Url", "");
             builder.UseSetting("Email:Enabled", "false");
+            builder.UseSetting("Admin:UserName", AdminUserName);
+            builder.UseSetting("Admin:Password", adminPassword);
             builder.UseSetting("RateLimiting:AuthRequestsPerMinute", authRequestsPerMinute.ToString());
             builder.ConfigureTestServices(services =>
             {

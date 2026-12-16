@@ -383,6 +383,7 @@ export const tr = {
     InvalidToken: 'Bağlantı geçersiz veya süresi dolmuş.',
     InvalidCredentials: 'Kullanıcı adı veya parola yanlış.',
     EmailNotConfirmed: 'Önce e-posta adresini doğrulamalısın.',
+    Banned: 'Bu hesap engellendi.',
     TooManyRequests: 'Çok fazla istek. Bir dakika sonra yeniden dene.',
     InvalidSimulation: 'Girdiğin sayılardan biri geçersiz. Seviyeleri ve asker sayılarını kontrol et.',
     InvalidUnit: 'Böyle bir asker yok.',

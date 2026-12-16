@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Security.Claims;
 using Conquest.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
@@ -6,12 +8,51 @@ namespace Conquest.Api;
 
 /// <summary>Server to client only: clients are told what to fetch again, and send nothing.</summary>
 [Authorize]
-public sealed class GameHub : Hub
+public sealed class GameHub(PlayerConnections connections) : Hub
 {
     public const string Path = "/hubs/game";
     public const string VillageChanged = "villageChanged";
     public const string MessageReceived = "messageReceived";
     public const string ClanChanged = "clanChanged";
+
+    public override Task OnConnectedAsync()
+    {
+        connections.Add(Context);
+        return base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        connections.Remove(Context);
+        return base.OnDisconnectedAsync(exception);
+    }
+}
+
+/// <summary>
+/// The open connections of each player. A connection is authenticated once, when it opens, so shutting
+/// a player out has to close them.
+/// </summary>
+public sealed class PlayerConnections
+{
+    private readonly ConcurrentDictionary<string, HubCallerContext> _open = new();
+
+    public void Add(HubCallerContext connection) => _open[connection.ConnectionId] = connection;
+
+    public void Remove(HubCallerContext connection) => _open.TryRemove(connection.ConnectionId, out _);
+
+    public bool IsConnected(Guid userId) =>
+        _open.Values.Any(c => c.User?.FindFirstValue(ClaimTypes.NameIdentifier) == userId.ToString());
+
+    public void Disconnect(Guid userId)
+    {
+        foreach (var connection in _open.Values)
+        {
+            if (connection.User?.FindFirstValue(ClaimTypes.NameIdentifier) == userId.ToString())
+            {
+                connection.Abort();
+            }
+        }
+    }
 }
 
 internal sealed class HubVillageNotifier(IHubContext<GameHub> hub) : IVillageNotifier
@@ -33,6 +74,7 @@ public static class Realtime
     public static IServiceCollection AddRealtime(this IServiceCollection services)
     {
         services.AddSignalR();
+        services.AddSingleton<PlayerConnections>();
         services.AddSingleton<IVillageNotifier, HubVillageNotifier>();
         return services;
     }

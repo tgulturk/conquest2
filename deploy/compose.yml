@@ -22,6 +22,9 @@ x-api: &api
     Email__UserName: ${SMTP_USERNAME:-}
     Email__Password: ${SMTP_PASSWORD:-}
     Email__From: ${EMAIL_FROM:?}
+    # Leave both empty to keep the admin panel closed.
+    Admin__UserName: ${ADMIN_USERNAME:-}
+    Admin__Password: ${ADMIN_PASSWORD:-}
     Seq__Url: http://seq
 
 services:

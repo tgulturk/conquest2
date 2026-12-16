@@ -4,7 +4,12 @@ namespace Conquest.Infrastructure.Persistence;
 
 public sealed class User : IdentityUser<Guid>
 {
+    public const int MaxBanReasonLength = 500;
+
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>Why the player was shut out, for the admin panel. The ban itself is the lockout.</summary>
+    public string? BanReason { get; set; }
 }
 
 /// <summary>

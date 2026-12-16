@@ -13,6 +13,7 @@ builder.AddObservability();
 builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCookieSecurity(builder.Environment);
+builder.Services.AddAdminSecurity(builder.Environment);
 builder.Services.AddRateLimits();
 builder.Services.AddRealtime();
 
@@ -58,6 +59,7 @@ app.MapAuth();
 app.MapVillages();
 app.MapPlayers();
 app.MapClans();
+app.MapAdmin();
 app.MapHub<GameHub>(GameHub.Path);
 
 if (servesFrontend)

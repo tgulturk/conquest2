@@ -495,6 +495,14 @@ internal sealed class AccountService(
             return SignInOutcome.Success;
         }
 
+        // Identity refuses a banned account before looking at the password, too.
+        if (result.IsLockedOut)
+        {
+            return await users.CheckPasswordAsync(user, password)
+                ? SignInOutcome.Banned
+                : SignInOutcome.InvalidCredentials;
+        }
+
         // Identity refuses unconfirmed accounts before looking at the password. Only someone who knows
         // the password is told that the account is waiting for confirmation.
         return result.IsNotAllowed && await users.CheckPasswordAsync(user, password)

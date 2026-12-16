@@ -36,6 +36,9 @@ public interface IVillageService
 {
     Task<IReadOnlyList<VillageState>> OwnedByAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>Any village, whoever holds it, as its owner sees it. For the admin panel; checks no ownership.</summary>
+    Task<VillageState?> StateOfAsync(Guid villageId, CancellationToken cancellationToken);
+
     /// <summary>The newest reports the player is entitled to see.</summary>
     Task<IReadOnlyList<BattleReport>> ReportsAsync(Guid userId, CancellationToken cancellationToken);
 

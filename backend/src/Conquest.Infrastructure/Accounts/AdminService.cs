@@ -1,11 +1,14 @@
 using Conquest.Application;
+using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Conquest.Infrastructure.Accounts;
 
-internal sealed class AdminService(ConquestDbContext db, UserManager<User> users, TimeProvider time) : IAdminService
+internal sealed class AdminService(
+    ConquestDbContext db, UserManager<User> users, TimeProvider time,
+    IVillageService villages, IEventProcessor events) : IAdminService
 {
     private const int PageSize = 50;
 
@@ -20,13 +23,22 @@ internal sealed class AdminService(ConquestDbContext db, UserManager<User> users
                 u.NormalizedUserName!.Contains(normalized) || u.NormalizedEmail!.Contains(normalized));
         }
 
-        var now = time.GetUtcNow();
         var total = await query.CountAsync(cancellationToken);
-        var players = await query
+        var players = await Described(query
             .OrderBy(u => u.NormalizedUserName)
-            .Skip((Math.Clamp(page, 1, 1_000_000) - 1) * PageSize)
-            .Take(PageSize)
-            .Select(u => new AdminPlayer(
+            .Skip(Skipped(page))
+            .Take(PageSize))
+            .ToListAsync(cancellationToken);
+
+        return new AdminPlayerPage(total, PageSize, players);
+    }
+
+    private static int Skipped(int page) => (Math.Clamp(page, 1, 1_000_000) - 1) * PageSize;
+
+    private IQueryable<AdminPlayer> Described(IQueryable<User> query)
+    {
+        var now = time.GetUtcNow();
+        return query.Select(u => new AdminPlayer(
                 u.Id,
                 u.UserName!,
                 u.Email!,
@@ -40,11 +52,160 @@ internal sealed class AdminService(ConquestDbContext db, UserManager<User> users
                     .OrderByDescending(r => r.At).ThenByDescending(r => r.Id)
                     .Take(5)
                     .Select(r => new LoginEntry(r.At, r.IpAddress, r.Succeeded))
-                    .ToList()))
-            .ToListAsync(cancellationToken);
-
-        return new AdminPlayerPage(total, PageSize, players);
+                    .ToList()));
     }
+
+    public async Task<AdminPlayerDetail?> PlayerAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        // First the villages: reading them applies what has fallen due, which can change who holds what.
+        var states = await villages.OwnedByAsync(userId, cancellationToken);
+        var player = await Described(db.Users.AsNoTracking().Where(u => u.Id == userId))
+            .SingleOrDefaultAsync(cancellationToken);
+        if (player is null)
+        {
+            return null;
+        }
+
+        return new AdminPlayerDetail(player, states
+            .Select(state => new AdminVillageSummary(
+                state.Village.Id,
+                state.Village.Name,
+                state.Village.X,
+                state.Village.Y,
+                state.Village.Points,
+                new AdminResources(state.Village.Wood, state.Village.Clay, state.Village.Iron),
+                Sum(Marching(state)
+                    .Concat(state.Abroad.Select(s => s.Units))
+                    .Prepend(state.Village.Units))))
+            .ToList());
+    }
+
+    public async Task<AdminVillage?> VillageAsync(Guid villageId, CancellationToken cancellationToken)
+    {
+        if (await villages.StateOfAsync(villageId, cancellationToken) is not { } state)
+        {
+            return null;
+        }
+
+        var village = state.Village;
+        var refs = await RefsAsync([village.Id, .. state.Others.Keys], cancellationToken);
+        var inTraining = Army.None();
+        foreach (var order in state.Training)
+        {
+            inTraining[order.UnitId - 1] += order.Remaining;
+        }
+
+        var production = village.HourlyProduction(state.Speed);
+        return new AdminVillage(
+            refs[village.Id],
+            village.LoyaltyAt(state.Now, state.Speed),
+            village.Points,
+            new AdminResources(village.Wood, village.Clay, village.Iron),
+            new AdminResources(production.Wood, production.Clay, production.Iron),
+            village.Capacity,
+            Village.PopulationUsed(village.Owned(state.Movements, state.Training, state.Abroad)),
+            village.PopulationCapacity,
+            village.Buildings.Select(b => new AdminBuilding(b.BuildingId, b.Level)).ToList(),
+            village.Units,
+            inTraining,
+            Sum(Marching(state)),
+            state.Abroad.Select(s => new AdminStationed(s.Id, refs[s.HostVillageId], s.Units)).ToList(),
+            state.Hosting.Select(s => new AdminStationed(s.Id, refs[s.HomeVillageId], s.Units)).ToList(),
+            state.Movements
+                .Where(m => m.VillageId != village.Id)
+                .Select(m => new AdminIncoming(
+                    m.Id,
+                    (m.Support ? AdminMovementKind.Support : AdminMovementKind.Attack).ToString(),
+                    refs[m.VillageId], m.Units, m.DueAt))
+                .ToList(),
+            state.Queue.Select(o => new AdminConstruction(o.Id, o.BuildingId, o.TargetLevel, o.DueAt)).ToList(),
+            state.Training.Select(o => new AdminTraining(o.Id, o.UnitId, o.Remaining, o.DueAt, o.EndsAt)).ToList(),
+            state.Research.Select(o => new AdminResearch(o.Id, o.UnitId, o.DueAt)).ToList());
+    }
+
+    public async Task<AdminMovementPage> MovementsAsync(
+        AdminMovementKind? kind, string? player, int page, CancellationToken cancellationToken)
+    {
+        await events.ProcessDueAsync(cancellationToken);
+
+        var armies = db.Movements.AsNoTracking();
+        armies = kind switch
+        {
+            null => armies,
+            AdminMovementKind.Attack => armies.Where(m => !m.Returning && !m.Support),
+            AdminMovementKind.Support => armies.Where(m => !m.Returning && m.Support),
+            AdminMovementKind.Return => armies.Where(m => m.Returning),
+            _ => armies.Where(m => false),
+        };
+        var trips = db.Trades.AsNoTracking();
+        if (kind is not (null or AdminMovementKind.Trade))
+        {
+            trips = trips.Where(t => false);
+        }
+
+        if (player?.Trim() is { Length: > 0 } text)
+        {
+            var normalized = users.NormalizeName(text);
+            var theirs = db.Villages
+                .Where(v => db.Users.Any(u => u.Id == v.OwnerId && u.NormalizedUserName!.Contains(normalized)))
+                .Select(v => v.Id);
+            armies = armies.Where(m => theirs.Contains(m.VillageId) || theirs.Contains(m.TargetVillageId));
+            trips = trips.Where(t => theirs.Contains(t.VillageId) || theirs.Contains(t.TargetVillageId));
+        }
+
+        var total = await armies.CountAsync(cancellationToken) + await trips.CountAsync(cancellationToken);
+
+        // Two kinds of row in one list: the page is within the first so-many of each.
+        var skipped = Skipped(page);
+        var marching = await armies
+            .OrderBy(m => m.DueAt).ThenBy(m => m.Id).Take(skipped + PageSize)
+            .ToListAsync(cancellationToken);
+        var trading = await trips
+            .OrderBy(t => t.DueAt).ThenBy(t => t.Id).Take(skipped + PageSize)
+            .ToListAsync(cancellationToken);
+        var shown = marching.Cast<GameEvent>().Concat(trading)
+            .OrderBy(e => e.DueAt).ThenBy(e => e.Id)
+            .Skip(skipped).Take(PageSize)
+            .ToList();
+
+        var refs = await RefsAsync(
+            [.. shown.Select(e => e.VillageId),
+             .. shown.Select(e => e is ArmyMovement m ? m.TargetVillageId : ((MerchantTrip)e).TargetVillageId)],
+            cancellationToken);
+
+        return new AdminMovementPage(total, PageSize, shown
+            .Select(e => e switch
+            {
+                ArmyMovement m => new AdminMovement(
+                    m.Id,
+                    (m.Returning ? AdminMovementKind.Return
+                        : m.Support ? AdminMovementKind.Support
+                        : AdminMovementKind.Attack).ToString(),
+                    m.Returning, refs[m.VillageId], refs[m.TargetVillageId], m.Units,
+                    new AdminResources(m.Wood, m.Clay, m.Iron), m.SentAt, m.DueAt),
+                _ => Trip((MerchantTrip)e),
+            })
+            .ToList());
+
+        AdminMovement Trip(MerchantTrip t) => new(
+            t.Id, nameof(AdminMovementKind.Trade), t.Returning, refs[t.VillageId], refs[t.TargetVillageId], null,
+            new AdminResources(t.Wood, t.Clay, t.Iron), t.SentAt, t.DueAt);
+    }
+
+    private static IEnumerable<int[]> Marching(VillageState state) =>
+        state.Movements.Where(m => m.VillageId == state.Village.Id).Select(m => m.Units);
+
+    private static int[] Sum(IEnumerable<int[]> armies) => armies.Aggregate(Army.None(), Army.Add);
+
+    private async Task<Dictionary<Guid, AdminVillageRef>> RefsAsync(
+        Guid[] villageIds, CancellationToken cancellationToken) =>
+        await db.Villages
+            .AsNoTracking()
+            .Where(v => villageIds.Contains(v.Id))
+            .Select(v => new AdminVillageRef(
+                v.Id, v.Name, v.X, v.Y, v.OwnerId,
+                db.Users.Where(u => u.Id == v.OwnerId).Select(u => u.UserName).FirstOrDefault()))
+            .ToDictionaryAsync(v => v.Id, cancellationToken);
 
     public async Task<AccountResult> BanAsync(Guid userId, string? reason)
     {

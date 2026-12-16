@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Conquest.Application;
 using Conquest.Domain;
 using Conquest.Domain.Combat;
@@ -17,7 +18,14 @@ internal sealed class VillageService(
     private const int Attempts = 3;
     private const int ReportCount = 50;
 
-    public async Task<IReadOnlyList<VillageState>> OwnedByAsync(Guid userId, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<VillageState>> OwnedByAsync(Guid userId, CancellationToken cancellationToken) =>
+        StatesAsync(v => v.OwnerId == userId, cancellationToken);
+
+    public async Task<VillageState?> StateOfAsync(Guid villageId, CancellationToken cancellationToken) =>
+        (await StatesAsync(v => v.Id == villageId, cancellationToken)).SingleOrDefault();
+
+    private async Task<IReadOnlyList<VillageState>> StatesAsync(
+        Expression<Func<Village, bool>> which, CancellationToken cancellationToken)
     {
         await events.ProcessDueAsync(cancellationToken);
         db.ChangeTracker.Clear();
@@ -25,7 +33,7 @@ internal sealed class VillageService(
         var villages = await db.Villages
             .AsNoTracking()
             .Include(v => v.Buildings.OrderBy(b => b.BuildingId))
-            .Where(v => v.OwnerId == userId)
+            .Where(which)
             .OrderBy(v => v.CreatedAt)
             .ToListAsync(cancellationToken);
 

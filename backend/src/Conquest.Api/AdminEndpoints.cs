@@ -39,6 +39,32 @@ public static class AdminEndpoints
         admin.MapGet("/players", async (IAdminService players, CancellationToken ct, string? search, int page = 1) =>
             TypedResults.Ok(await players.PlayersAsync(search, page, ct)));
 
+        admin.MapGet("/players/{id:guid}", async Task<Results<Ok<AdminPlayerDetail>, NotFound>> (
+            Guid id, IAdminService players, CancellationToken ct) =>
+            await players.PlayerAsync(id, ct) is { } player ? TypedResults.Ok(player) : TypedResults.NotFound());
+
+        admin.MapGet("/villages/{id:guid}", async Task<Results<Ok<AdminVillage>, NotFound>> (
+            Guid id, IAdminService villages, CancellationToken ct) =>
+            await villages.VillageAsync(id, ct) is { } village ? TypedResults.Ok(village) : TypedResults.NotFound());
+
+        admin.MapGet("/movements", async Task<Results<Ok<AdminMovementPage>, BadRequest<ErrorResponse>>> (
+            IAdminService movements, CancellationToken ct, string? kind, string? player, int page = 1) =>
+        {
+            AdminMovementKind? wanted = null;
+            if (!string.IsNullOrEmpty(kind))
+            {
+                // By name only: TryParse would also take any number.
+                if (!Enum.GetNames<AdminMovementKind>().Contains(kind))
+                {
+                    return TypedResults.BadRequest(new ErrorResponse(["InvalidKind"]));
+                }
+
+                wanted = Enum.Parse<AdminMovementKind>(kind);
+            }
+
+            return TypedResults.Ok(await movements.MovementsAsync(wanted, player, page, ct));
+        });
+
         admin.MapPost("/players/{id:guid}/ban", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
             Guid id, BanRequest request, IAdminService players, PlayerConnections connections,
             HttpContext context, ILogger<AdminLog> logger) =>

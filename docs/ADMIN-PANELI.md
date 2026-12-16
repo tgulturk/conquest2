@@ -1,6 +1,6 @@
 # Admin paneli planı
 
-Durum: aşama 1 bitti (giriş, oyuncu listesi, ban API'si). Sırada aşama 2. Arayüz aşama 4'e kadar yok.
+Durum: aşama 1 ve 2 bitti (giriş, ban, görüntüleme API'si). Sırada aşama 3. Arayüz aşama 4'e kadar yok.
 
 ## Ekranlar
 
@@ -47,13 +47,19 @@ Test aşamasında kullanıcı adı `sedivan`, şifre `gulcin`. Oyun yayına çı
 - **Dünya hızı:** Kuyruktaki işler eski süreleriyle biter. Hız değiştirilmeden önce köyler o ana kadar eski hızla hesaplanmalı, yoksa yeni hız geçmiş üretime de uygulanır.
 - **Kayıt:** Her admin işlemi Serilog'a yazılır: IP, ne, hedef, eski ve yeni değer.
 
+## Sonraki aşamalar için notlar
+
+- **Aşama 3:** Köyü sahiplik kontrolü olmadan okumak için `IVillageService.StateOfAsync` var. Yazmak için `VillageService.ChangeAsync`'in `v.OwnerId == userId` koşulu olmayan bir hali gerekiyor.
+- **Aşama 3, dünya hızı:** Hız yalnızca üretimi değil sadakati de geriye dönük etkiler: `LoyaltyAt`, `LoyaltyChangedAt`'ten beri geçen saati hızla çarpar. Kaynaklarla birlikte sadakat de eski hızla o ana kadar hesaplanıp `LoyaltyChangedAt` ileri alınmalı.
+- **Aşama 4:** Dönen tüccarlar `kind=Trade`, `returning=true` olarak gelir. `kind=Return` filtresi yalnızca orduları kapsar.
+
 ## Aşamalar
 
 Dal: `feature/admin-panel`.
 
 1. **Giriş ve ban.** (bitti) Admin cookie şeması, giriş / çıkış, `/api/admin` grubu, oyuncu listesi, ban / ban kaldırma.
    Testler: admin oturumu olmadan 401; oyun oturumu yetmez; yanlış şifre reddedilir; banlı giremez; açık oturum düşer; şifre sıfırlama ban'ı kaldırmaz; ban kalkınca girer.
-2. **Görüntüleme API'si.** Oyuncu detayı, köy detayı, hareketler.
+2. **Görüntüleme API'si.** (bitti) `GET /api/admin/players/{id}`, `GET /api/admin/villages/{id}`, `GET /api/admin/movements?kind=Attack|Support|Return|Trade&player=&page=`.
    Testler: kaynak değeri oyuncunun gördüğüyle aynı; asker dökümü beş yerde de doğru.
 3. **Müdahale API'si.** Kaynak ve asker sayısı değiştirme, hemen bitir / hemen vardır, dünya hızı.
    Testler: asker sayısı değişir, eksi sayı reddedilir; kuyruk yeniden zincirlenir; eğitim partisi tam biter; hızlandırılan saldırı normal savaş raporu üretir; hız değişimi geçmiş üretimi değiştirmez.

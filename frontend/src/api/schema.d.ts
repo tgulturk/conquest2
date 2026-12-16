@@ -3468,6 +3468,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/players/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPlayerDetail"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/villages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminVillage"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    kind?: string;
+                    player?: string;
+                    page?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminMovementPage"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/players/{id}/ban": {
         parameters: {
             query?: never;
@@ -3586,9 +3722,55 @@ export interface components {
             email: string;
             logins: components["schemas"]["LoginEntry"][];
         };
+        AdminBuilding: {
+            /** Format: int32 */
+            id: number | string;
+            /** Format: int32 */
+            level: number | string;
+        };
+        AdminConstruction: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: int32 */
+            buildingId: number | string;
+            /** Format: int32 */
+            level: number | string;
+            /** Format: date-time */
+            dueAt: string;
+        };
+        AdminIncoming: {
+            /** Format: int64 */
+            id: number | string;
+            kind: string;
+            village: components["schemas"]["AdminVillageRef"];
+            units: (number | string)[];
+            /** Format: date-time */
+            arrivesAt: string;
+        };
         AdminLoginRequest: {
             userName: string;
             password: string;
+        };
+        AdminMovement: {
+            /** Format: int64 */
+            id: number | string;
+            kind: string;
+            returning: boolean;
+            home: components["schemas"]["AdminVillageRef"];
+            target: components["schemas"]["AdminVillageRef"];
+            units: null | (number | string)[];
+            resources: components["schemas"]["AdminResources"];
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            arrivesAt: string;
+        };
+        AdminMovementPage: {
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            movements: components["schemas"]["AdminMovement"][];
         };
         AdminPlayer: {
             /** Format: uuid */
@@ -3604,12 +3786,100 @@ export interface components {
             banReason: null | string;
             logins: components["schemas"]["LoginEntry"][];
         };
+        AdminPlayerDetail: {
+            player: components["schemas"]["AdminPlayer"];
+            villages: components["schemas"]["AdminVillageSummary"][];
+        };
         AdminPlayerPage: {
             /** Format: int32 */
             total: number | string;
             /** Format: int32 */
             pageSize: number | string;
             players: components["schemas"]["AdminPlayer"][];
+        };
+        AdminResearch: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: int32 */
+            unitId: number | string;
+            /** Format: date-time */
+            dueAt: string;
+        };
+        AdminResources: {
+            /** Format: double */
+            wood: number | string;
+            /** Format: double */
+            clay: number | string;
+            /** Format: double */
+            iron: number | string;
+        };
+        AdminStationed: {
+            /** Format: int64 */
+            id: number | string;
+            village: components["schemas"]["AdminVillageRef"];
+            units: (number | string)[];
+        };
+        AdminTraining: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: int32 */
+            unitId: number | string;
+            /** Format: int32 */
+            remaining: number | string;
+            /** Format: date-time */
+            nextAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        AdminVillage: {
+            village: components["schemas"]["AdminVillageRef"];
+            /** Format: int32 */
+            loyalty: number | string;
+            /** Format: int32 */
+            points: number | string;
+            resources: components["schemas"]["AdminResources"];
+            hourlyProduction: components["schemas"]["AdminResources"];
+            /** Format: int32 */
+            capacity: number | string;
+            /** Format: int64 */
+            population: number | string;
+            /** Format: int32 */
+            populationCapacity: number | string;
+            buildings: components["schemas"]["AdminBuilding"][];
+            home: (number | string)[];
+            inTraining: (number | string)[];
+            marching: (number | string)[];
+            abroad: components["schemas"]["AdminStationed"][];
+            hosting: components["schemas"]["AdminStationed"][];
+            incoming: components["schemas"]["AdminIncoming"][];
+            construction: components["schemas"]["AdminConstruction"][];
+            training: components["schemas"]["AdminTraining"][];
+            research: components["schemas"]["AdminResearch"][];
+        };
+        AdminVillageRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            x: number | string;
+            /** Format: int32 */
+            y: number | string;
+            /** Format: uuid */
+            ownerId: null | string;
+            owner: null | string;
+        };
+        AdminVillageSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            x: number | string;
+            /** Format: int32 */
+            y: number | string;
+            /** Format: int32 */
+            points: number | string;
+            resources: components["schemas"]["AdminResources"];
+            units: (number | string)[];
         };
         AttackRequest: {
             /** Format: int32 */

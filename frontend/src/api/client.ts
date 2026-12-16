@@ -70,6 +70,12 @@ export const confirmEmail = (request: Schemas['ConfirmEmailRequest']) => post('/
 export const resendConfirmation = (email: string) => post('/api/auth/resend-confirmation', { email })
 export const login = (request: Schemas['LoginRequest']) => post('/api/auth/login', request)
 export const logout = () => post('/api/auth/logout')
+export const getPushKey = async () =>
+  (await read<Schemas['PushKeyResponse']>(await fetch('/api/push/key'))).publicKey
+/** Returns the kinds of notification this browser has switched off. */
+export const savePushSubscription = async (request: Schemas['PushSubscribeRequest']) =>
+  (await send<Schemas['PushSubscriptionResponse']>('PUT', '/api/push/subscription', request)).muted
+export const deletePushSubscription = (endpoint: string) => send('DELETE', '/api/push/subscription', { endpoint })
 export const forgotPassword = (email: string) => post('/api/auth/forgot-password', { email })
 export const resetPassword = (request: Schemas['ResetPasswordRequest']) => post('/api/auth/reset-password', request)
 

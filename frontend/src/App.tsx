@@ -9,6 +9,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import ResetPassword from './pages/ResetPassword'
 import VillagePage from './pages/VillagePage'
+import { claimPush, disablePush } from './push'
 import Splash from './Splash'
 
 export default function App() {
@@ -25,6 +26,10 @@ export default function App() {
     )
   }, [])
 
+  useEffect(() => {
+    if (signedIn) claimPush().catch(() => {})
+  }, [signedIn])
+
   if (unreachable) return <Splash message={tr.serverDown} retry />
   if (signedIn === undefined) return <Splash message={tr.loading} />
 
@@ -38,6 +43,8 @@ export default function App() {
             signedIn ? (
               <VillagePage
                 onLogout={async () => {
+                  // Whoever uses this browser next must not get this player's notifications.
+                  await disablePush().catch(() => {})
                   await logout()
                   setSignedIn(false)
                 }}

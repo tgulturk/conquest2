@@ -34,6 +34,10 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<Feedback> Feedback => Set<Feedback>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<OutboxPush> OutboxPushes => Set<OutboxPush>();
+    public DbSet<WarehouseNotice> WarehouseNotices => Set<WarehouseNotice>();
+    public DbSet<PushKey> PushKeys => Set<PushKey>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
@@ -178,6 +182,21 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             feedback.HasIndex(f => f.UserId);
             feedback.HasOne<User>().WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.SetNull);
         });
+
+        builder.Entity<PushSubscription>(subscription =>
+        {
+            subscription.HasIndex(s => s.Endpoint).IsUnique();
+            subscription.HasIndex(s => s.UserId);
+            subscription.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+        builder.Entity<OutboxPush>()
+            .HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<WarehouseNotice>(notice =>
+        {
+            notice.HasKey(n => n.VillageId);
+            notice.HasOne<Village>().WithOne().HasForeignKey<WarehouseNotice>(n => n.VillageId).OnDelete(DeleteBehavior.Cascade);
+        });
+        builder.Entity<PushKey>().Property(k => k.Id).ValueGeneratedNever();
 
         builder.Entity<Message>(message =>
         {

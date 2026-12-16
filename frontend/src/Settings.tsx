@@ -3,6 +3,7 @@ import { changeEmail, changePassword, deleteAccount, getAccount, getRankings } f
 import { confirm } from './confirm'
 import { tr } from './i18n/tr'
 import ProfileForm from './ProfileForm'
+import PushSettings from './PushSettings'
 import { chooseQuality, detectedQuality, qualityChoice } from './quality'
 import { useAction } from './useAction'
 import { useData } from './useData'
@@ -85,6 +86,8 @@ export default function Settings({ tab, loadedAt, reload }: Props) {
           </fieldset>
         </>
       )}
+
+      {tab === 'bildirim' && <PushSettings reload={reload} />}
 
       {tab === 'hesap' && (
       <Form

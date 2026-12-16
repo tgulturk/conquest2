@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace Conquest.Infrastructure.Villages;
 
 internal sealed class VillageService(
-    ConquestDbContext db, TimeProvider time, IEventProcessor events, IVillageNotifier notifier,
+    ConquestDbContext db, TimeProvider time, IEventProcessor events, IVillageNotifier notifier, Push.PushQueue push,
     ILogger<VillageService> logger)
     : IVillageService
 {
@@ -320,6 +320,10 @@ internal sealed class VillageService(
             if (movement is not null)
             {
                 db.Movements.Add(movement);
+                if (target.OwnerId is { } attacked && attacked != userId)
+                {
+                    push.AttackComing(attacked, target);
+                }
                 (targetOwner, targetId) = (target.OwnerId, target.Id);
             }
 
@@ -605,6 +609,11 @@ internal sealed class VillageService(
             {
                 db.Trades.AddRange(trips);
                 db.TradeOffers.Remove(offer);
+                if (offer.OwnerId != userId)
+                {
+                    push.OfferAccepted(offer.OwnerId, maker);
+                }
+
                 (makerOwner, makerId) = (offer.OwnerId, maker.Id);
             }
 

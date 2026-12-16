@@ -59,6 +59,10 @@ public abstract class ApiTest : IAsyncLifetime
                 services.AddSingleton<IVillageNotifier>(Notifier);
                 ConfigureServices(services);
 
+                // Tests send queued notifications themselves.
+                services.Remove(services.Single(s =>
+                    s.ServiceType == typeof(IHostedService) && s.ImplementationType?.Name == "PushWorker"));
+
                 if (!RunEventWorker)
                 {
                     services.Remove(services.Single(s =>

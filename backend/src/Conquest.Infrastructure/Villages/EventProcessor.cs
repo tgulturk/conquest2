@@ -16,6 +16,7 @@ internal sealed class EventProcessor(
     ConquestDbContext db,
     TimeProvider time,
     IVillageNotifier notifier,
+    Push.PushQueue push,
     ILogger<EventProcessor> logger) : IEventProcessor
 {
     public Task ProcessDueAsync(CancellationToken cancellationToken) =>
@@ -149,6 +150,11 @@ internal sealed class EventProcessor(
             standing.Units = Army.Add(standing.Units, movement.Units);
         }
 
+        if (host.OwnerId is { } owner && owner != home.OwnerId)
+        {
+            push.SupportArrived(owner, host);
+        }
+
         db.Remove(movement);
         return [Changed(home), Changed(host)];
     }
@@ -272,7 +278,12 @@ internal sealed class EventProcessor(
             .Where(o => o.VillageId == villageId)
             .ToListAsync(cancellationToken);
 
-        db.ConstructionOrders.RemoveRange(village.Settle(queue, until, speed));
+        var completed = village.Settle(queue, until, speed);
+        db.ConstructionOrders.RemoveRange(completed);
+        if (completed.Count > 0 && village.OwnerId is { } owner)
+        {
+            push.ConstructionDone(owner, village);
+        }
 
         // The concurrency check only runs when the village row itself is written.
         db.Entry(village).Property(v => v.ResourcesUpdatedAt).IsModified = true;

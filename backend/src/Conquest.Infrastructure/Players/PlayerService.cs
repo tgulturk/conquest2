@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Conquest.Infrastructure.Players;
 
 internal sealed class PlayerService(
-    ConquestDbContext db, TimeProvider time, ILookupNormalizer names, IVillageNotifier notifier) : IPlayerService
+    ConquestDbContext db, TimeProvider time, ILookupNormalizer names, IVillageNotifier notifier, Push.PushQueue push) : IPlayerService
 {
     private const int MailCount = 100;
 
@@ -229,6 +229,11 @@ internal sealed class PlayerService(
             Body = body,
             SentAt = time.GetUtcNow(),
         });
+        if (recipient != userId)
+        {
+            push.MessageReceived(recipient, subject);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         await notifier.MessageReceivedAsync(recipient, cancellationToken);
 

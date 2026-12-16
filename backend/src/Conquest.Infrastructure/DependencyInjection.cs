@@ -4,6 +4,7 @@ using Conquest.Infrastructure.Clans;
 using Conquest.Infrastructure.Email;
 using Conquest.Infrastructure.Persistence;
 using Conquest.Infrastructure.Players;
+using Conquest.Infrastructure.Push;
 using Conquest.Infrastructure.Villages;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -55,6 +56,10 @@ public static class DependencyInjection
         services.AddScoped<IEventProcessor, EventProcessor>();
         services.AddScoped<IPlayerService, PlayerService>();
         services.AddScoped<IClanService, ClanService>();
+        services.AddScoped<PushQueue>();
+        services.AddScoped<IPushService, PushService>();
+        services.AddScoped<IPushDispatcher, PushDispatcher>();
+        services.AddSingleton<IPushTransport, WebPushTransport>();
 
         return services;
     }

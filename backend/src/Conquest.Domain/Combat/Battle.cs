@@ -8,24 +8,30 @@ public sealed record BattleOutcome(
     int[] AttackerLosses, int[] DefenderLosses, double AttackerLossPercent, double DefenderLossPercent = 0);
 
 /// <summary>
-/// The legacy formula of the BinaKontrol procedure, with the spy rules that replaced the old ones.
+/// The battle rules measured on the Klanlar (world 106) simulator, with our own spy rules.
 /// </summary>
 public static class Battle
 {
     public const int MaxLuck = 25;
 
+    /// <summary>Every village defends itself a little, and more behind a wall, whoever is at home.</summary>
+    private const int BaseDefense = 20;
+    private const int BaseDefensePerWallLevel = 50;
+
+    private const double LossExponent = 1.5;
+
     /// <param name="attacker">The army that arrives.</param>
-    /// <param name="defender">Units at home in the attacked village.</param>
-    /// <param name="wallPercent">Defense the wall adds.</param>
+    /// <param name="defender">Units defending the attacked village.</param>
+    /// <param name="wallLevel">The wall as it stands when the army arrives; the rams work on it first.</param>
     /// <param name="luck">-25 to +25; positive favours the attacker by lowering the defense.</param>
-    public static BattleOutcome Fight(int[] attacker, int[] defender, int wallPercent, int luck)
+    public static BattleOutcome Fight(int[] attacker, int[] defender, int wallLevel, int luck)
     {
-        // Spies and missionaries add no attack; every unit at home defends.
+        // Spies and missionaries add no attack; rams and catapults fight as infantry. Every unit at home defends.
         double infantry = 0, cavalry = 0, againstInfantry = 0, againstCavalry = 0;
         foreach (var unit in GameRules.Units)
         {
             var i = unit.Id - 1;
-            if (unit.Id <= UnitIds.Axeman)
+            if (unit.Id is <= UnitIds.Axeman or UnitIds.Ram or UnitIds.Catapult)
             {
                 infantry += (double)attacker[i] * unit.Attack;
             }
@@ -38,19 +44,9 @@ public static class Battle
             againstCavalry += (double)defender[i] * unit.CavalryDefense;
         }
 
-        var strength = (wallPercent + 100 - luck) / 100.0;
-        againstInfantry *= strength;
-        againstCavalry *= strength;
-
-        var (attackerPercent, defenderPercent) = LossPercents(infantry, cavalry, againstInfantry, againstCavalry);
-
-        // With no attack at all the old formula killed nobody, so a missionary sent alone walked past
-        // any defense. Whoever cannot fight falls to the defenders; rams and catapults do not fight either.
-        var bystanders = attacker[UnitIds.Missionary - 1] + attacker[UnitIds.Ram - 1] + attacker[UnitIds.Catapult - 1];
-        if (infantry + cavalry == 0 && bystanders > 0 && againstInfantry + againstCavalry > 0)
-        {
-            (attackerPercent, defenderPercent) = (100, 0);
-        }
+        var wall = GameRules.WallInBattle(wallLevel, attacker[UnitIds.Ram - 1]);
+        var (attackerPercent, defenderPercent) =
+            LossPercents(attacker, infantry, cavalry, againstInfantry, againstCavalry, wall, luck);
 
         var attackerLosses = attacker.Select(count => Share(count, attackerPercent)).ToArray();
         var defenderLosses = defender.Select(count => Share(count, defenderPercent)).ToArray();
@@ -74,36 +70,25 @@ public static class Battle
     }
 
     private static (double Attacker, double Defender) LossPercents(
-        double infantry, double cavalry, double againstInfantry, double againstCavalry)
+        int[] army, double infantry, double cavalry, double againstInfantry, double againstCavalry, int wall, int luck)
     {
-        var cavalryRatio = againstCavalry == 0 ? 0 : cavalry * 100 / againstCavalry;
-        var infantryRatio = againstInfantry == 0 ? 0 : infantry * 100 / againstInfantry;
-        var cavalryDefenseRatio = cavalry == 0 ? 0 : againstCavalry * 100 / cavalry;
-        var infantryDefenseRatio = infantry == 0 ? 0 : againstInfantry * 100 / infantry;
-
-        if (cavalryRatio == 0 && infantryRatio == 0 && cavalryDefenseRatio == 0 && infantryDefenseRatio == 0)
+        var attack = infantry + cavalry;
+        if (attack == 0)
         {
-            return (0, 0);
+            // A missionary sent alone does not walk past defenders, but nobody is there to stop one at an
+            // empty village. Spies have their own rule.
+            return army[UnitIds.Missionary - 1] > 0 && againstInfantry + againstCavalry > 0 ? (100, 0) : (0, 0);
         }
 
-        double attacker, defender;
-        var cavalryShare = Math.Min(100, cavalryRatio);
-        if (cavalryShare >= 100)
-        {
-            (attacker, defender) = (cavalryDefenseRatio / 2, 100);
-        }
-        else
-        {
-            // The infantry only meets the defenders the cavalry left standing.
-            var remaining = againstInfantry * (100 - cavalryShare) / 100;
-            var ratio = remaining == 0 ? 0 : infantry * 100 / remaining;
-            (attacker, defender) = ratio > 100
-                ? (infantryDefenseRatio / 2, 100d)
-                : (100d, (ratio + cavalryRatio) / 2);
-        }
+        // The defenders answer each kind of attack in proportion to how much of the attack it is.
+        var units = (againstInfantry * infantry + againstCavalry * cavalry) / attack;
+        var defense = (units * (100 + GameRules.WallDefense(wall)) / 100 + BaseDefense + BaseDefensePerWallLevel * wall)
+            * (100 - luck) / 100;
 
-        // The old formula can pass 100%, which would leave negative troops.
-        return (Math.Clamp(attacker, 0, 100), Math.Clamp(defender, 0, 100));
+        // The weaker side falls to the last; the stronger loses the ratio of the two, to the power of 1.5.
+        return attack > defense
+            ? (100 * Math.Pow(defense / attack, LossExponent), 100)
+            : (100, 100 * Math.Pow(attack / defense, LossExponent));
     }
 
     /// <summary>The units of one group that fall when the defenders lose <paramref name="percent"/>.</summary>

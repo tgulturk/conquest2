@@ -10213,7 +10213,7 @@
    "uPopulation": 1,
    "uAttack": 25,
    "uGDefense": 50,
-   "uCDefense": 15,
+   "uCDefense": 25,
    "uSpeed": 430,
    "uCarry": 15,
    "uTime": 50,

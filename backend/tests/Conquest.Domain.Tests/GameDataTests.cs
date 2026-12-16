@@ -23,7 +23,10 @@ public class GameDataTests
 
         var expected = Rows(Legacy, table)
             .Where(row => !(table == "Units" && int.Parse(row.GetProperty("uID").GetString()!, CultureInfo.InvariantCulture) >= FirstSiegeUnitId))
-            .Select(row => Describe(row, columns)).Order().ToList();
+            .Select(row => Describe(row, columns))
+            .Select(row => table == "Units" ? WithKlanlarSwordsman(row) : row)
+            .Order()
+            .ToList();
         var actual = Rows(Current, table)
             .Where(row => !(row.TryGetProperty("bID", out var id) && id.GetInt32() == HiddenStoreBuildingId))
             .Where(row => !(table == "Units" && row.GetProperty("uID").GetInt32() >= FirstSiegeUnitId))
@@ -33,6 +36,11 @@ public class GameDataTests
 
         Assert.Equal(expected, actual);
     }
+
+    // The one legacy unit number that was changed on purpose: the swordsman's defense against cavalry, 15 to 25,
+    // to match the battles measured in Klanlar.
+    private static string WithKlanlarSwordsman(string row) =>
+        row.Contains("uID=2 |") ? row.Replace("uCDefense=15", "uCDefense=25") : row;
 
     [Fact]
     public void Hidden_store_is_the_only_building_added_to_the_legacy_game()

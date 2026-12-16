@@ -33,7 +33,7 @@ Canlı veritabanında zaten çözülmüş olduğu için listeden çıkanlar: B1 
 | No | Canlı oyundaki davranış | Karar |
 | --- | --- | --- |
 | C1 | Şans savunmayı yalnızca düşürüyor (%0 ile %50 arası) (`db:503`) | -%25 ile +%25 arası |
-| C2 | Savaş formülünde güç oranı %100 civarında sıçrama (`db:545-553`) | Eski formül aynen kalacak |
+| C2 | Savaş formülünde güç oranı %100 civarında sıçrama (`db:545-553`) | Eski formül bırakıldı; Klanlar simülatöründe ölçülen formül kullanılır (bölüm "Savaş formülü") |
 | C3 | Yağmada boş kalan taşıma kapasitesi diğer kaynaklardan dolduruluyor (`db:606-627`) | Aynı (eski davranışla uyumlu) |
 | C4 | Sadakat 0'ın altına inince köy alınıyor, sadakat 20 oluyor (`db:644-646`) | 0 veya altında alınır, 20 olur |
 | C5 | İnşaat ve asker iptalinde **%75** iade, sıra öne çekiliyor (trigger'lar, `db:1192-1279`) | İnşaat ve asker iptalinde %75 iade (eski oyunla aynı); saldırı ve pazar ilk 10 dakikada iptal |
@@ -104,7 +104,6 @@ Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
 
 **Eski davranıştan sapmalar**
 
-- Savaş formülü %100'den fazla kayıp üretebiliyor (süvari ağırlıklı orduda, savunma güçlüyse); kayıplar %100 ile sınırlandı.
 - Asker iptalinde %75 iade yalnızca henüz yetişmemiş askerler için yapılır (eski trigger partinin tamamını iade ediyordu) ve depo kapasitesini aşmaz.
 - Yağma, sağ kalanların taşıyabileceğinden fazla olamaz.
 - Kendi köyüne saldırı yasağı (C9) oyuncunun bütün köylerini kapsar.
@@ -112,12 +111,17 @@ Veritabanında ve kodda bunları artıran bir şey yok; kurallar şöyle:
 - Saldıranın kazanması için en az bir askerin sağ kalması da gerekir (eskide yalnızca kayıp oranı %100'ün altında mı diye bakılıyordu).
 - Haydut köylerine saldırılabilir; savunana rapor üretilmez.
 
-**Formülden aynen korunanlar**
+**Savaş formülü**
 
-- Saldırı gücüne yalnızca piyade (1–3) ve atlılar (5–6) katılır; casus ve misyoner katılmaz. Köydeki her birim savunur.
-- Sur ve şans savunmayı `(sur + 100 - şans) / 100` ile çarpar; artı şans saldıranın lehinedir, -25 ile +25 arası tam sayıdır.
-- Kayıplar en yakın tam sayıya yuvarlanır, yarımlar yukarı.
+Klanlar (106. dünya) simülatöründe ölçülerek çıkarıldı; ölçümler `BattleTests.cs` içinde `KlanlarMeasurementTests`.
+
+- Saldırı gücüne piyade (1–3), şahmerdan ve mancınık (piyade olarak) ile atlılar (5–6) katılır; casus ve misyoner katılmaz. Köydeki her birim savunur.
+- Birim savunması, piyade ve atlı savunmasının saldırıdaki piyade ve atlı paylarıyla ağırlıklı ortalamasıdır. Sur yüzdesiyle çarpılır, üstüne `20 + 50 × sur seviyesi` taban savunma eklenir, toplam `(100 - şans) / 100` ile çarpılır.
+- Zayıf taraf tamamen ölür; güçlü taraf `(zayıf / güçlü)^1.5` oranında kaybeder.
+- Gelen şahmerdanlar suru savaş için düşürür: `yuvarla(L - şahmerdan / (4 × 1.09^L))`, en az `yuvarla(L / 2)`.
+- Kayıplar en yakın tam sayıya yuvarlanır, yarımlar yukarı. Şans -25 ile +25 arası tam sayıdır.
 - Yağma: her kaynaktan kapasitenin üçte biri, kalan yer sırayla kil, odun, demirden doldurulur.
+- Bilinen farklar: surlu savaşlarda kayıplar Klanlar'dan %1-5 düşük çıkar (taban savunma büyük olasılıkla `20 + 50 × seviye` değil). Kılıç ustasının atlı savunması Klanlar'a göre 15'ten 25'e çıkarıldı (eski veriden bilerek sapma). Şans ve misyonerin saldırı gücü ölçülmedi.
 
 **Varsayımlar**
 
@@ -190,13 +194,13 @@ Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranı
 
 Eski veritabanında Şahmerdan'ın savaş etkisi yoktu. Kurallar, Klanlar'ın (tr106) içtima meydanı simülatöründe şans 0 ile denenerek çıkarıldı: saldıran çok güçlü, savunan 10 mızrakçı, sonuç "Sur X seviyesinden Y seviyesine indi" ve "Bina zarar gördü ve X seviyesinden Y seviyesine indi" satırlarından okundu (sur için yaklaşık 250, bina için yaklaşık 190 nokta).
 
-- **Etki yalnızca saldıran kazanırsa** ve **hayatta kalan** birimlerle olur. Yenilen saldırıda kuşatma birimleri ölür, zarar yok.
-- Savaş, sur eski seviyesiyle savunurken yapılır; düşüş savaştan sonra uygulanır.
+- **Etki, gönderilen birimlerle ve savaş kaybedilse de olur.** Etkili birim sayısı: kazanınca `gönderilen × (1 - saldıranın kayıp oranı / 2)`, kaybedince `gönderilen × savunanın kayıp oranı / 2`.
+- Kalıcı düşüş, surun savaş öncesindeki seviyesinden hesaplanır.
 - Seviye `L`, `H(L)` birimle sıfırlanır. Kalan seviye: `yuvarla(L * (1 - N / S))`, `S = (2H - 1) * L / (2L - 1)`. Simülatörle sur için 130 noktada 2, bina için 187 noktada 0 fark verdi.
 - `H` sur (şahmerdan, seviye 1..20): 2, 4, 7, 10, 14, 19, 24, 30, 37, 45, 55, 65, 77, 91, 106, 124, 143, 166, 191, 219.
 - `H` bina (mancınık, seviye 1..30): 2, 6, 10, 15, 21, 28, 36, 45, 56, 68, 82, 98, 115, 136, 159, 185, 215, 248, 286, 328, 376, 430, 490, 558, 634, 720, 815, 922, 1041, 1175. Tablolar `game-data.json` içinde `SiegeRams` ve `SiegeCatapults`.
-- Mancınık hedef bir bina seçer (Ana Bina, Atölye ve Gizli Depo hariç; Sur seçilebilir) ve onu seviye 1'in altına indiremez. Hedef, mancınık gönderilirse zorunludur.
-- Kuşatma birimleri saldırıya güç katmaz; evdeyken savunmaya katılır. Yalnızca kuşatma birimleriyle yapılan saldırıyı savunucular yener.
+- Mancınık hedef bir bina seçer (Ana Bina, Atölye ve Gizli Depo hariç; Sur seçilebilir) ve onu kuruluş seviyesinin (`StartingLevel`) altına indiremez: kaynak binaları, Çiftlik, Komuta Merkezi ve Depo 1'de durur, diğerleri ve Sur 0'a iner. Sura atılan mancınık, şahmerdanlardan kalan seviyeye vurur. Hedef, mancınık gönderilirse zorunludur.
+- Kuşatma birimleri piyade olarak saldırır (şahmerdan 2, mancınık 100) ve evdeyken savunmaya katılır.
 - Hız: eski veride Şahmerdan 30 (casustan 2 kat hızlı); ikisi de 600 yapıldı: en yavaş birim, 10 alan 1000 saniye.
 - Atölye: Ana Bina 10 ve Demirci 10 ister. Mevcut köylere migration ile seviye 0 olarak eklenir.
 - Bilinen kenar: yükseltmesi sırada bekleyen bir bina mancınıkla indirilirse yükseltme bitince sıradaki hedef seviyesine çıkar.

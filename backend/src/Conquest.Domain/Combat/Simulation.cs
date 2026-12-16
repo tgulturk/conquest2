@@ -17,26 +17,10 @@ public static class Simulation
     public static SimulationResult Run(
         int[] attacker, int[] defender, int wallLevel, int luck, int? targetBuildingId, int? targetLevel)
     {
-        var outcome = Battle.Fight(attacker, defender, GameRules.WallDefense(wallLevel), luck);
+        var outcome = Battle.Fight(attacker, defender, wallLevel, luck);
         var survivors = Army.Subtract(attacker, outcome.AttackerLosses);
         var won = outcome.AttackerLossPercent < 100 && survivors.Any(count => count > 0);
-
-        var wallAfter = wallLevel;
-        var targetAfter = targetLevel;
-        if (won)
-        {
-            wallAfter -= GameRules.WallDrop(wallLevel, survivors[UnitIds.Ram - 1]);
-            var atWall = targetBuildingId == BuildingIds.Wall;
-            if ((atWall ? wallAfter : targetLevel) is { } level)
-            {
-                var drop = GameRules.BuildingDrop(level, survivors[UnitIds.Catapult - 1]);
-                targetAfter = level - Math.Min(drop, Math.Max(0, level - 1));
-                if (atWall)
-                {
-                    wallAfter = targetAfter.Value;
-                }
-            }
-        }
+        var (_, wallAfter, targetAfter) = Siege.Resolve(attacker, outcome, wallLevel, targetBuildingId, targetLevel ?? 0);
 
         return new SimulationResult(
             won, outcome.AttackerLosses, outcome.DefenderLosses, Loot.Capacity(attacker, outcome), wallAfter, targetAfter);

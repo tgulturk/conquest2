@@ -3,7 +3,7 @@ using Conquest.Domain.Villages;
 
 namespace Conquest.Domain.Tests;
 
-// Expected numbers are worked out by hand from the BinaKontrol procedure and the spy rules.
+// Expected numbers are worked out by hand from the battle formula and the spy rules.
 public class BattleTests
 {
     private const int Spear = UnitIds.Spearman, Sword = UnitIds.Swordsman, Axe = UnitIds.Axeman;
@@ -20,68 +20,68 @@ public class BattleTests
         Losses(Battle.Fight(Army.Of((Axe, 100)), Army.None(), 0, 0), Army.None(), Army.None());
 
     [Fact]
-    public void Infantry_that_is_too_weak_dies_and_takes_half_its_ratio_with_it()
+    public void An_attack_that_is_too_weak_dies_and_takes_its_ratio_to_the_power_of_one_and_a_half_with_it()
     {
-        // 100*40 against 1000*15 is 26.67%: the defender loses 13.33%.
+        // 100*40 against 1000*15 and the village's own 20: (4000/15020)^1.5 = 13.7%.
         var outcome = Battle.Fight(Army.Of((Axe, 100)), Army.Of((Spear, 1000)), 0, 0);
 
-        Losses(outcome, Army.Of((Axe, 100)), Army.Of((Spear, 133)));
+        Losses(outcome, Army.Of((Axe, 100)), Army.Of((Spear, 137)));
     }
 
     [Theory]
-    [InlineData(44, 0, 93)]   // PS = 15000 * 1.44
-    [InlineData(0, 25, 178)]  // PS = 15000 * 0.75: a lucky attacker meets less defense
-    [InlineData(0, -25, 107)] // PS = 15000 * 1.25
-    public void Wall_and_luck_scale_the_defense(int wall, int luck, int defenderLosses)
+    [InlineData(10, 0, 77)]  // 15000 * 1.44 + 520
+    [InlineData(0, 25, 212)] // 15020 * 0.75: a lucky attacker meets less defense
+    [InlineData(0, -25, 98)] // 15020 * 1.25
+    public void Wall_and_luck_scale_the_defense(int wallLevel, int luck, int defenderLosses)
     {
-        var outcome = Battle.Fight(Army.Of((Axe, 100)), Army.Of((Spear, 1000)), wall, luck);
+        var outcome = Battle.Fight(Army.Of((Axe, 100)), Army.Of((Spear, 1000)), wallLevel, luck);
 
         Assert.Equal(Army.Of((Spear, defenderLosses)), outcome.DefenderLosses);
     }
 
     [Fact]
-    public void Stronger_infantry_wipes_out_the_defense_and_halves_round_up()
+    public void A_stronger_attack_wipes_out_the_defense_and_loses_the_inverse_ratio()
     {
-        // 20 swordsmen defend with 1000 against 4000: the attacker loses 12.5% of 100 = 12.5 -> 13.
+        // (20*50 + 20) / 4000, to the power of 1.5, is 12.9%.
         var outcome = Battle.Fight(Army.Of((Axe, 100)), Army.Of((Sword, 20)), 0, 0);
 
         Losses(outcome, Army.Of((Axe, 13)), Army.Of((Sword, 20)));
     }
 
     [Fact]
-    public void Cavalry_that_covers_the_defense_alone_loses_half_the_inverse_ratio()
+    public void Cavalry_meets_the_cavalry_defense()
     {
-        // 4500 / 13000 / 2 = 17.3%.
+        // (100*45 + 20) / 13000, to the power of 1.5, is 20.5%.
         var outcome = Battle.Fight(Army.Of((Light, 100)), Army.Of((Spear, 100)), 0, 0);
 
-        Losses(outcome, Army.Of((Light, 17)), Army.Of((Spear, 100)));
+        Losses(outcome, Army.Of((Light, 21)), Army.Of((Spear, 100)));
     }
 
     [Fact]
-    public void Infantry_only_meets_what_the_cavalry_left_standing()
+    public void A_mixed_army_meets_a_mixed_defense_and_loses_one_share_of_every_kind()
     {
-        // Cavalry 1300/4500 = 28.9%, so the axes face 1500 * 71.1% and win; losses 1500/4000/2 = 18.75%.
+        // 4000 of the 5300 attack is infantry, so the spearmen defend with 2236; with the 20, 27.8% falls.
         var outcome = Battle.Fight(Army.Of((Light, 10), (Axe, 100)), Army.Of((Spear, 100)), 0, 0);
 
-        Losses(outcome, Army.Of((Light, 2), (Axe, 19)), Army.Of((Spear, 100)));
+        Losses(outcome, Army.Of((Light, 3), (Axe, 28)), Army.Of((Spear, 100)));
     }
 
     [Fact]
-    public void When_both_arms_fail_the_defender_loses_the_mean_of_the_two_ratios()
+    public void A_mixed_army_that_is_too_weak_falls_together()
     {
-        // Infantry 400/1066.7 = 37.5%, cavalry 28.9%: the mean is 33.2%.
+        // 1700 against 3814: the defender loses 29.8%.
         var outcome = Battle.Fight(Army.Of((Light, 10), (Axe, 10)), Army.Of((Spear, 100)), 0, 0);
 
-        Losses(outcome, Army.Of((Light, 10), (Axe, 10)), Army.Of((Spear, 33)));
+        Losses(outcome, Army.Of((Light, 10), (Axe, 10)), Army.Of((Spear, 30)));
     }
 
     [Fact]
-    public void Losses_never_pass_the_whole_army()
+    public void An_even_fight_costs_both_sides_nearly_everything()
     {
-        // The old formula asks for 1875% here.
+        // 4460 against 4493.
         var outcome = Battle.Fight(Army.Of((Light, 34), (Axe, 1)), Army.Of((Spear, 100)), 0, 0);
 
-        Losses(outcome, Army.Of((Light, 34), (Axe, 1)), Army.Of((Spear, 100)));
+        Losses(outcome, Army.Of((Light, 34), (Axe, 1)), Army.Of((Spear, 99)));
     }
 
     [Fact]
@@ -123,6 +123,92 @@ public class BattleTests
         Assert.Equal(new ResourceAmounts(100, 490, 10), Loot.Split(new ResourceAmounts(100, 1000, 10), 600));
         Assert.Equal(new ResourceAmounts(33, 34, 33), Loot.Split(new ResourceAmounts(500, 500, 500), 100));
         Assert.Equal(new ResourceAmounts(1, 1, 0), Loot.Split(new ResourceAmounts(500, 500, 500), 2));
+    }
+}
+
+/// <summary>
+/// Battles run in the Klanlar (world 106) simulator on 2026-12-16, luck 0, morale 100, no night bonus.
+/// Left out, because they do not fit: small attacks on an empty walled village (the base defense behind a wall
+/// looks higher than ours).
+/// </summary>
+public class KlanlarMeasurementTests
+{
+    [Theory]
+    // axemen, light cavalry, rams, catapults, spearmen, swordsmen, wall; axemen lost, light lost, spearmen lost
+    [InlineData(100, 0, 0, 0, 100, 0, 0, 23, 0, 100)]
+    [InlineData(500, 0, 0, 0, 0, 200, 0, 177, 0, 0)]
+    [InlineData(0, 200, 0, 0, 300, 0, 0, 0, 75, 300)]
+    [InlineData(100, 0, 0, 0, 1000, 0, 0, 100, 0, 137)]
+    [InlineData(10000, 0, 0, 0, 10000, 0, 0, 2297, 0, 10000)]
+    [InlineData(5000, 2000, 0, 0, 10000, 0, 0, 2895, 1158, 10000)]
+    [InlineData(10000, 0, 0, 0, 10000, 0, 5, 3026, 0, 10000)]
+    [InlineData(10000, 0, 0, 0, 10000, 0, 10, 3978, 0, 10000)]
+    [InlineData(10000, 0, 0, 0, 10000, 0, 20, 6864, 0, 10000)]
+    [InlineData(1000, 0, 0, 0, 300, 0, 10, 75, 0, 300)]
+    [InlineData(2000, 0, 0, 0, 300, 0, 10, 53, 0, 300)]
+    [InlineData(2000, 0, 40, 0, 300, 0, 10, 42, 0, 300)]
+    [InlineData(600, 0, 100, 0, 2000, 0, 10, 600, 0, 1085)]
+    [InlineData(200, 0, 0, 100, 2000, 0, 0, 200, 0, 929)]
+    public void Losses_are_within_three_percent_of_Klanlar(
+        int axemen, int light, int rams, int catapults, int spearmen, int swordsmen, int wall,
+        int axemenLost, int lightLost, int spearmenLost)
+    {
+        var attacker = Army.Of(
+            (UnitIds.Axeman, axemen), (UnitIds.LightCavalry, light), (UnitIds.Ram, rams), (UnitIds.Catapult, catapults));
+        var defender = Army.Of((UnitIds.Spearman, spearmen), (UnitIds.Swordsman, swordsmen));
+
+        var outcome = Battle.Fight(attacker, defender, wall, 0);
+
+        Near(axemenLost, outcome.AttackerLosses[UnitIds.Axeman - 1]);
+        Near(lightLost, outcome.AttackerLosses[UnitIds.LightCavalry - 1]);
+        Near(spearmenLost, outcome.DefenderLosses[UnitIds.Spearman - 1]);
+
+        static void Near(int expected, int actual) =>
+            Assert.InRange(actual, expected - Math.Max(2, expected * 0.03), expected + Math.Max(2, expected * 0.03));
+    }
+
+    [Theory]
+    [InlineData(5000, 2000, 3000, 2000, 1000, 0, 2631, 1052)]
+    [InlineData(500, 200, 300, 200, 100, 5, 351, 141)]
+    public void A_mixed_battle_is_within_three_percent_of_Klanlar(
+        int axemen, int light, int spearmen, int swordsmen, int heavy, int wall, int axemenLost, int lightLost)
+    {
+        var defender = Army.Of((UnitIds.Spearman, spearmen), (UnitIds.Swordsman, swordsmen), (UnitIds.HeavyCavalry, heavy));
+
+        var outcome = Battle.Fight(Army.Of((UnitIds.Axeman, axemen), (UnitIds.LightCavalry, light)), defender, wall, 0);
+
+        Assert.InRange(outcome.AttackerLosses[UnitIds.Axeman - 1], axemenLost * 0.97, axemenLost * 1.03);
+        Assert.InRange(outcome.AttackerLosses[UnitIds.LightCavalry - 1], lightLost * 0.97, lightLost * 1.03);
+        Assert.Equal(defender, outcome.DefenderLosses);
+    }
+
+    [Theory]
+    // axemen, rams, catapults, spearmen, wall, target building, its level; wall after, target after
+    [InlineData(2000, 40, 0, 300, 10, null, 0, 2, null)]
+    [InlineData(2000, 100, 0, 0, 20, null, 0, 11, null)]
+    [InlineData(1000, 20, 0, 0, 5, null, 0, 0, null)]
+    [InlineData(500, 10, 0, 0, 1, null, 0, 0, null)]
+    [InlineData(1000, 250, 0, 0, 20, null, 0, 0, null)]
+    [InlineData(600, 100, 0, 2000, 10, null, 0, 4, null)]
+    [InlineData(1000, 0, 50, 0, 0, BuildingIds.Farm, 20, 0, 17)]
+    [InlineData(1000, 0, 30, 0, 0, BuildingIds.Farm, 10, 0, 6)]
+    [InlineData(200, 0, 100, 2000, 0, BuildingIds.Farm, 20, 0, 19)]
+    [InlineData(1000, 0, 200, 0, 0, BuildingIds.Smithy, 15, 0, 0)]
+    [InlineData(1000, 0, 200, 0, 0, BuildingIds.Farm, 15, 0, 1)]
+    [InlineData(1000, 0, 100, 0, 10, BuildingIds.Wall, 10, 0, 0)]
+    [InlineData(1000, 30, 100, 0, 15, BuildingIds.Wall, 15, 0, 0)]
+    public void Walls_and_buildings_come_down_as_far_as_in_Klanlar(
+        int axemen, int rams, int catapults, int spearmen, int wall, int? aim, int level, int wallAfter, int? targetAfter)
+    {
+        var attacker = Army.Of((UnitIds.Axeman, axemen), (UnitIds.Ram, rams), (UnitIds.Catapult, catapults));
+
+        var result = Simulation.Run(attacker, Army.Of((UnitIds.Spearman, spearmen)), wall, 0, aim, level);
+
+        Assert.Equal(wallAfter, result.WallAfter);
+        if (aim is not null)
+        {
+            Assert.Equal(targetAfter, result.TargetAfter);
+        }
     }
 }
 
@@ -201,7 +287,7 @@ public class RaidTests
         var (movement, report) = Attack(Army.Of((UnitIds.Axeman, 1000)));
 
         Assert.True(report.AttackerWon);
-        Assert.Equal(Army.Of((UnitIds.Axeman, 981)), movement.Units);
+        Assert.Equal(Army.Of((UnitIds.Axeman, 993)), movement.Units);
         Assert.Equal((600, 600, 600), (movement.Wood, movement.Clay, movement.Iron));
         Assert.Equal((150, 150, 150), (_target.Wood, _target.Clay, _target.Iron));
         Assert.Equal(Army.None(), _target.Units);
@@ -236,24 +322,23 @@ public class RaidTests
     }
 
     [Fact]
-    public void A_beaten_army_leaves_the_wall_and_the_building_alone()
+    public void A_beaten_army_still_brings_the_wall_down_by_what_it_killed()
     {
         Level(_target, BuildingIds.Wall, 10);
-        _target.Units = Army.Of((UnitIds.Spearman, 3000));
+        _target.Units = Army.Of((UnitIds.Spearman, 2000));
 
-        var (movement, report) = Attack(Army.Of((UnitIds.Axeman, 50), (UnitIds.Ram, 100), (UnitIds.Catapult, 100)), BuildingIds.Smithy);
+        var (movement, report) = Attack(Army.Of((UnitIds.Axeman, 600), (UnitIds.Ram, 100)));
 
         Assert.False(report.AttackerWon);
-        Assert.Equal(10, _target.LevelOf(BuildingIds.Wall));
-        Assert.Null(report.WallAfter);
-        Assert.Null(report.TargetBuildingId);
+        Assert.Equal(4, _target.LevelOf(BuildingIds.Wall));
+        Assert.Equal((10, 4), (report.WallBefore, report.WallAfter));
         Assert.Equal(Army.None(), movement.Units);
     }
 
     [Theory]
     [InlineData(10, 20, 7)]
-    [InlineData(10, 68, 1)]
-    [InlineData(10, 2000, 1)] // never below level 1
+    [InlineData(10, 68, 0)]
+    [InlineData(10, 2000, 0)] // the smithy is founded at 0
     [InlineData(3, 2, 2)]
     public void Surviving_catapults_take_levels_off_the_building_they_aimed_at(int level, int catapults, int left)
     {
@@ -294,15 +379,56 @@ public class RaidTests
     }
 
     [Fact]
-    public void Siege_units_alone_fall_to_the_defenders_and_bring_nothing_down()
+    public void At_the_wall_the_report_tells_the_rams_and_the_catapults_apart()
+    {
+        Level(_target, BuildingIds.Wall, 15);
+
+        var (_, report) = Attack(Army.Of((UnitIds.Axeman, 1000), (UnitIds.Ram, 30), (UnitIds.Catapult, 100)), BuildingIds.Wall);
+
+        Assert.Equal((15, 11), (report.WallBefore, report.WallAfter));
+        Assert.Equal((11, 0), (report.TargetBefore, report.TargetAfter));
+        Assert.Equal(0, _target.LevelOf(BuildingIds.Wall));
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(3, true)]
+    [InlineData(100, false)]
+    public void A_spy_mission_is_won_as_long_as_a_spy_comes_through(int defendingSpies, bool won)
+    {
+        _target.Units = Army.Of((UnitIds.Spy, defendingSpies), (UnitIds.Spearman, 500));
+
+        var (_, report) = Attack(Army.Of((UnitIds.Spy, 10)));
+
+        Assert.Equal(won, report.AttackerWon);
+    }
+
+    [Theory]
+    [InlineData(BuildingIds.Farm, 1)]
+    [InlineData(BuildingIds.Warehouse, 1)]
+    [InlineData(BuildingIds.Smithy, 0)]
+    [InlineData(BuildingIds.Wall, 0)]
+    public void Catapults_stop_at_the_level_a_building_is_founded_at(int aim, int left)
+    {
+        Level(_target, aim, 10);
+
+        Attack(Army.Of((UnitIds.Axeman, 40000), (UnitIds.Catapult, 2000)), aim);
+
+        Assert.Equal(left, _target.LevelOf(aim));
+    }
+
+    [Fact]
+    public void A_few_siege_units_against_a_strong_defense_bring_nothing_down()
     {
         Level(_target, BuildingIds.Wall, 10);
-        _target.Units = Army.Of((UnitIds.Spearman, 1));
+        _target.Units = Army.Of((UnitIds.Spearman, 1000));
 
-        var (movement, report) = Attack(Army.Of((UnitIds.Ram, 50), (UnitIds.Catapult, 50)), BuildingIds.Smithy);
+        var (movement, report) = Attack(Army.Of((UnitIds.Ram, 5), (UnitIds.Catapult, 1)), BuildingIds.Smithy);
 
         Assert.False(report.AttackerWon);
         Assert.Equal(10, _target.LevelOf(BuildingIds.Wall));
+        Assert.Null(report.WallAfter);
+        Assert.Null(report.TargetAfter);
         Assert.Equal(Army.None(), movement.Units);
     }
 

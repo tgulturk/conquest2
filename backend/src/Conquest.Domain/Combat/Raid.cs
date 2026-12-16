@@ -133,8 +133,7 @@ public static class Raid
         var sent = movement.Units;
         var atHome = target.Units;
         var defenders = garrisons.Aggregate(atHome, (sum, g) => Army.Add(sum, g.Row.Units));
-        var wall = GameRules.WallDefense(target.LevelOf(BuildingIds.Wall));
-        var outcome = Battle.Fight(sent, defenders, wall, luck);
+        var outcome = Battle.Fight(sent, defenders, target.LevelOf(BuildingIds.Wall), luck);
         var survivors = Army.Subtract(sent, outcome.AttackerLosses);
         var loot = Loot.Split(Loot.Exposed(target), Loot.Capacity(sent, outcome));
 
@@ -200,10 +199,8 @@ public static class Raid
             report.SeenOutsideUnits = targetOutside.ToArray();
         }
 
-        if (report.AttackerWon)
-        {
-            Demolish(report, movement, target, survivors);
-        }
+        // A lost battle still costs walls and buildings, by how many defenders it took.
+        Demolish(report, movement, target, outcome);
 
         // A missionary who lives means the defenders are gone or there were none.
         var missionary = UnitIds.Missionary - 1;
@@ -228,32 +225,36 @@ public static class Raid
         return new RaidResult(report, supporters);
     }
 
-    /// <summary>
-    /// What the siege units that lived through a won battle bring down. The battle itself was fought
-    /// against the wall as it stood. A catapult never takes a building below level 1.
-    /// </summary>
-    private static void Demolish(BattleReport report, ArmyMovement movement, Village target, int[] survivors)
+    /// <summary>What the siege units of the attack bring down, won or lost.</summary>
+    private static void Demolish(BattleReport report, ArmyMovement movement, Village target, BattleOutcome outcome)
     {
+        int? aimed = movement.TargetBuildingId is { } id && Village.CanBeShot(id) && movement.Units[UnitIds.Catapult - 1] > 0
+            ? id
+            : null;
         var wall = target.LevelOf(BuildingIds.Wall);
-        var wallDrop = GameRules.WallDrop(wall, survivors[UnitIds.Ram - 1]);
-        if (wallDrop > 0)
+        var level = aimed is { } building ? target.LevelOf(building) : 0;
+        var result = Siege.Resolve(movement.Units, outcome, wall, aimed, level);
+
+        // The report's wall line is the rams'; catapults aimed at the wall get the target line.
+        if (result.WallAfterRams < wall)
         {
-            target.Buildings.Single(b => b.BuildingId == BuildingIds.Wall).Level = wall - wallDrop;
-            (report.WallBefore, report.WallAfter) = (wall, wall - wallDrop);
+            target.Buildings.Single(b => b.BuildingId == BuildingIds.Wall).Level = result.WallAfterRams;
+            (report.WallBefore, report.WallAfter) = (wall, result.WallAfterRams);
         }
 
-        if (movement.TargetBuildingId is not { } aimed || !Village.CanBeShot(aimed))
+        if (aimed is not { } shot || result.TargetAfter is not { } after)
         {
             return;
         }
 
-        var level = target.LevelOf(aimed);
-        var drop = Math.Min(GameRules.BuildingDrop(level, survivors[UnitIds.Catapult - 1]), Math.Max(0, level - 1));
-        report.TargetBuildingId = aimed;
-        if (drop > 0)
+        report.TargetBuildingId = shot;
+        // At the wall the rams have been first.
+        var before = shot == BuildingIds.Wall ? result.WallAfterRams : level;
+
+        if (after < before)
         {
-            target.Buildings.Single(b => b.BuildingId == aimed).Level = level - drop;
-            (report.TargetBefore, report.TargetAfter) = (level, level - drop);
+            target.Buildings.Single(b => b.BuildingId == shot).Level = after;
+            (report.TargetBefore, report.TargetAfter) = (before, after);
         }
     }
 }

@@ -16,6 +16,9 @@ public static class GameRules
     public static int Points(int buildingId, int level) =>
         Data.BuildingPoints.Where(row => row.BID == buildingId && row.BLevel <= level).Sum(row => row.Point);
 
+    /// <summary>The level a building is founded at, which is also as far down as catapults can take it.</summary>
+    public static int StartingLevel(int buildingId) => Data.Buildings.Single(row => row.BID == buildingId).StartingLevel;
+
     public static int ResourceCapacity(int warehouseLevel) =>
         Data.ResourceCapacity.Single(row => row.BLevel == warehouseLevel).Capacity;
 
@@ -77,19 +80,34 @@ public static class GameRules
     public static int WallDefense(int wallLevel) =>
         Data.WallDefense.SingleOrDefault(row => row.BLevel == wallLevel)?.WDefense ?? 0;
 
-    /// <summary>Levels the wall loses to this many surviving rams.</summary>
-    public static int WallDrop(int wallLevel, int rams) =>
+    /// <summary>
+    /// The level the wall fights at: the rams that arrive knock it down before the battle, by half of it at
+    /// most. This is for the battle only; what the wall loses for good is <see cref="WallDrop"/>.
+    /// </summary>
+    public static int WallInBattle(int wallLevel, int rams)
+    {
+        if (wallLevel <= 0 || rams <= 0)
+        {
+            return wallLevel;
+        }
+
+        var knocked = (int)Math.Round(wallLevel - rams / (4 * Math.Pow(1.09, wallLevel)), MidpointRounding.AwayFromZero);
+        return Math.Max(knocked, (int)Math.Round(wallLevel / 2.0, MidpointRounding.AwayFromZero));
+    }
+
+    /// <summary>Levels the wall loses to this many effective rams.</summary>
+    public static int WallDrop(int wallLevel, double rams) =>
         SiegeDrop(wallLevel, rams, Data.SiegeRams.Select(row => row.Rams).ToList());
 
-    /// <summary>Levels a building loses to this many surviving catapults.</summary>
-    public static int BuildingDrop(int level, int catapults) =>
+    /// <summary>Levels a building loses to this many effective catapults.</summary>
+    public static int BuildingDrop(int level, double catapults) =>
         SiegeDrop(level, catapults, Data.SiegeCatapults.Select(row => row.Catapults).ToList());
 
     // The table holds how many siege units take level L down to nothing. What is left falls evenly with
     // the units and is rounded to a whole level, which is how the original game's simulator behaves. A
     // level only reads 0 once rounding says so, so the count that "just" clears it sits half a level
     // short of the straight line; the line is stretched to put the table's number exactly there.
-    private static int SiegeDrop(int level, int units, List<int> table)
+    private static int SiegeDrop(int level, double units, List<int> table)
     {
         if (level <= 0 || units <= 0)
         {

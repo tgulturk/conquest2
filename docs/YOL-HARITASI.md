@@ -48,7 +48,7 @@ E-posta göndermek için bir SMTP servisi seçilmelidir; yerelde sahte bir posta
 - [x] Kışla, ahır, saray; asker yetiştirme ve nüfus.
 - [x] Casus mekaniğinin yeniden tasarımı: [Casus mekaniği](ESKI-KURAL-DUZELTMELERI.md#casus-mekaniği).
 - [x] Saldırı gönderme, yürüme süresi, iptal (ilk 10 dakika).
-- [x] Savaş (eski formül, şans -%25 ile +%25), sur, casusluk, yağma, gizli depo.
+- [x] Savaş (formül Klanlar simülatöründen, şans -%25 ile +%25), sur, casusluk, yağma, gizli depo.
 - [x] Raporlar.
 
 **Bitti:** iki oyuncu birbirine saldırıp rapor alır; savaş formülleri birim testlidir.

@@ -1,42 +1,33 @@
 import { useState, type FormEvent } from 'react'
 import { changeEmail, changePassword, deleteAccount, getAccount, getRankings } from './api/client'
 import { tr } from './i18n/tr'
+import ProfileForm from './ProfileForm'
 import { useAction } from './useAction'
 import { useData } from './useData'
 
 interface Props {
+  tab: keyof typeof tr.settingsTabs
   loadedAt: number | undefined
   reload: () => Promise<void>
 }
 
-export default function Settings({ loadedAt, reload }: Props) {
+export default function Settings({ tab, loadedAt, reload }: Props) {
   const account = useData(getAccount, 'account', loadedAt)
   const rankings = useData(getRankings, 'rankings', loadedAt)
   const own = rankings.data?.find((row) => row.name === account.data?.userName)
 
   return (
     <section>
-      <h2>{tr.profile}</h2>
       {account.error && (
         <p className="error" role="alert">
           {account.error}
         </p>
       )}
-      {account.data && (
-        <p>
-          {tr.userName}: {account.data.userName}
-          <br />
-          {tr.email}: {account.data.email}
-          {own && (
-            <>
-              <br />
-              {tr.rank}: {own.rank} · {tr.points}: {own.points} · {tr.villageCount}: {own.villages}
-            </>
-          )}
-        </p>
-      )}
+      {tab === 'profil' && account.data && <ProfileForm account={account.data} ranking={own} />}
 
+      {tab === 'parola' && (
       <Form
+        key="parola"
         title={tr.changePassword}
         fields={[
           ['currentPassword', tr.currentPassword, 'password', 'current-password'],
@@ -48,7 +39,10 @@ export default function Settings({ loadedAt, reload }: Props) {
         done={tr.passwordSaved}
         reload={reload}
       />
+      )}
+      {tab === 'eposta' && (
       <Form
+        key="eposta"
         title={tr.changeEmail}
         fields={[
           ['email', tr.newEmail, 'email', 'email'],
@@ -58,8 +52,9 @@ export default function Settings({ loadedAt, reload }: Props) {
         done={tr.emailLinkSent}
         reload={reload}
       />
+      )}
 
-      <h3>{tr.logins}</h3>
+      {tab === 'girisler' && (
       <ul className="rows">
         {account.data?.logins.map((login) => (
           <li key={`${login.at}${login.ipAddress}`}>
@@ -71,8 +66,11 @@ export default function Settings({ loadedAt, reload }: Props) {
           </li>
         ))}
       </ul>
+      )}
 
+      {tab === 'hesap' && (
       <Form
+        key="hesap"
         title={tr.deleteAccount}
         hint={tr.deleteAccountHint}
         fields={[['password', tr.password, 'password', 'current-password']]}
@@ -82,6 +80,7 @@ export default function Settings({ loadedAt, reload }: Props) {
         done=""
         reload={reload}
       />
+      )}
     </section>
   )
 }

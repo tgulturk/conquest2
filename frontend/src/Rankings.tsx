@@ -1,15 +1,13 @@
-import { Link, useSearchParams } from 'react-router'
-import { getClanRankings, getPlayer, getRankings } from './api/client'
+import { Link } from 'react-router'
+import { getClanRankings, getRankings } from './api/client'
+import Avatar from './Avatar'
 import { tr } from './i18n/tr'
 import { useData } from './useData'
 
 export default function Rankings({ loadedAt }: { loadedAt: number | undefined }) {
-  const name = useSearchParams()[0].get('oyuncu')
   const rankings = useData(getRankings, 'rankings', loadedAt)
   const clans = useData(getClanRankings, 'clan-rankings', loadedAt)
-  const profile = useData(() => (name ? getPlayer(name) : Promise.resolve(null)), name ?? '', loadedAt)
-  const message = rankings.error || profile.error || clans.error
-  const player = profile.data
+  const message = rankings.error || clans.error
 
   return (
     <section>
@@ -17,32 +15,6 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
         <p className="error" role="alert">
           {message}
         </p>
-      )}
-      {player && (
-        <article>
-          <h2>{player.name}</h2>
-          <p>
-            {tr.rank}: {player.rank} · {tr.points}: {player.points} · {tr.villageCount}: {player.villages.length}
-          </p>
-          {player.clanId && (
-            <p>
-              {tr.clan}: <Link to={`/klan?klan=${player.clanId}`}>{player.clanName} [{player.clanTag}]</Link>
-            </p>
-          )}
-          <p>
-            <Link to={`/mesajlar?kime=${encodeURIComponent(player.name)}`}>{tr.writeMessage}</Link>
-          </p>
-          <ul className="rows">
-            {player.villages.map((village) => (
-              <li key={`${village.x}|${village.y}`}>
-                <Link to={`/harita?x=${village.x}&y=${village.y}`}>
-                  {village.name} ({village.x}|{village.y})
-                </Link>
-                <span>{village.points}</span>
-              </li>
-            ))}
-          </ul>
-        </article>
       )}
       <div className="scroll">
         <table>
@@ -57,10 +29,13 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
           </thead>
           <tbody>
             {rankings.data?.map((row) => (
-              <tr key={row.name} className={row.name === name ? 'selected' : ''}>
+              <tr key={row.name}>
                 <td>{row.rank}</td>
                 <td>
-                  <Link to={`/siralama?oyuncu=${encodeURIComponent(row.name)}`}>{row.name}</Link>
+                  <Link className="player-link" to={`/oyuncu?ad=${encodeURIComponent(row.name)}`}>
+                    <Avatar name={row.name} version={row.avatarVersion} />
+                    {row.name}
+                  </Link>
                   {row.clan && <small> [{row.clan}]</small>}
                 </td>
                 <td>{row.points}</td>

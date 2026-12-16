@@ -6,6 +6,8 @@ namespace Conquest.Api;
 
 public sealed record IdsRequest(long[] Ids);
 public sealed record MessageRequest(string To, string Subject, string Body);
+public sealed record AboutRequest(string About);
+public sealed record AvatarRequest(byte[] Image);
 
 public static class PlayerEndpoints
 {
@@ -22,6 +24,43 @@ public static class PlayerEndpoints
         api.MapGet("/players/{name}", async Task<Results<Ok<PlayerProfile>, NotFound>> (
             string name, IPlayerService players, CancellationToken ct) =>
             await players.ProfileAsync(name, ct) is { } profile ? TypedResults.Ok(profile) : TypedResults.NotFound());
+
+        api.MapGet("/players/{name}/avatar", async Task<Results<FileContentHttpResult, NotFound>> (
+            string name, HttpContext context, IPlayerService players, CancellationToken ct) =>
+        {
+            if (await players.AvatarAsync(name, ct) is not { } avatar)
+            {
+                return TypedResults.NotFound();
+            }
+
+            // The client puts the picture's version in the address, so a new upload is a new address.
+            context.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
+            context.Response.Headers.XContentTypeOptions = "nosniff";
+            return TypedResults.File(avatar.Data, avatar.ContentType);
+        });
+
+        api.MapGet("/profile", async (ClaimsPrincipal user, IPlayerService players, CancellationToken ct) =>
+            TypedResults.Ok(await players.OwnProfileAsync(VillageEndpoints.UserId(user), ct)));
+
+        api.MapPut("/profile/about", async Task<Results<NoContent, BadRequest<ErrorResponse>>> (
+            AboutRequest request, ClaimsPrincipal user, IPlayerService players, CancellationToken ct) =>
+        {
+            var error = await players.SetAboutAsync(VillageEndpoints.UserId(user), request.About ?? "", ct);
+            return error is null ? TypedResults.NoContent() : TypedResults.BadRequest(new ErrorResponse([error]));
+        });
+
+        api.MapPut("/profile/avatar", async Task<Results<NoContent, BadRequest<ErrorResponse>>> (
+            AvatarRequest request, ClaimsPrincipal user, IPlayerService players, CancellationToken ct) =>
+        {
+            var error = await players.SetAvatarAsync(VillageEndpoints.UserId(user), request.Image ?? [], ct);
+            return error is null ? TypedResults.NoContent() : TypedResults.BadRequest(new ErrorResponse([error]));
+        });
+
+        api.MapDelete("/profile/avatar", async (ClaimsPrincipal user, IPlayerService players, CancellationToken ct) =>
+        {
+            await players.SetAvatarAsync(VillageEndpoints.UserId(user), null, ct);
+            return TypedResults.NoContent();
+        });
 
         api.MapGet("/notices", async (ClaimsPrincipal user, IPlayerService players, CancellationToken ct) =>
             TypedResults.Ok(await players.NoticesAsync(VillageEndpoints.UserId(user), ct)));

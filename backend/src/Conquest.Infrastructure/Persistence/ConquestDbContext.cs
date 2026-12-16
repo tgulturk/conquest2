@@ -32,6 +32,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<NewsItem> News => Set<NewsItem>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
+    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -40,6 +41,14 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
 
         // One account per e-mail address, enforced by the database too.
         builder.Entity<User>().HasIndex(u => u.NormalizedEmail).HasDatabaseName(EmailIndex).IsUnique();
+
+        builder.Entity<UserProfile>(profile =>
+        {
+            profile.HasKey(p => p.UserId);
+            profile.Property(p => p.About).HasMaxLength(UserProfile.MaxAboutLength);
+            profile.Property(p => p.AvatarType).HasMaxLength(20);
+            profile.HasOne<User>().WithOne().HasForeignKey<UserProfile>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         builder.Entity<World>(world =>
         {

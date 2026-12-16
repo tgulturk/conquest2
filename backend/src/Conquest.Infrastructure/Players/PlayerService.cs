@@ -32,6 +32,10 @@ internal sealed class PlayerService(
         var tags = await db.ClanMembers.AsNoTracking()
             .Join(db.Clans, m => m.ClanId, c => c.Id, (m, c) => new { m.UserId, c.Tag })
             .ToDictionaryAsync(x => x.UserId, x => x.Tag, cancellationToken);
+        var avatars = await db.UserProfiles
+            .Where(p => p.AvatarVersion != null)
+            .Select(p => new { p.UserId, p.AvatarVersion })
+            .ToDictionaryAsync(p => p.UserId, p => p.AvatarVersion, cancellationToken);
 
         return villages
             .GroupBy(v => v.OwnerId!.Value)
@@ -40,7 +44,7 @@ internal sealed class PlayerService(
             .OrderByDescending(player => player.Points).ThenBy(player => player.Name, StringComparer.OrdinalIgnoreCase)
             .Select((player, index) => new Ranking(
                 index + 1, player.Name, player.Villages, player.Points, player.Points / player.Villages,
-                tags.GetValueOrDefault(player.Id)))
+                tags.GetValueOrDefault(player.Id), avatars.GetValueOrDefault(player.Id)))
             .ToList();
     }
 
@@ -67,6 +71,8 @@ internal sealed class PlayerService(
             .Join(db.Clans, m => m.ClanId, c => c.Id, (m, c) => c)
             .SingleOrDefaultAsync(cancellationToken);
 
+        var own = await OwnProfileAsync(userId.Value, cancellationToken);
+
         return ranking is null
             ? null
             : new PlayerProfile(
@@ -74,8 +80,82 @@ internal sealed class PlayerService(
                 ranking.Rank,
                 ranking.Points,
                 villages.Select(v => new PlayerVillage(v.Name, v.X, v.Y, v.Points)).ToList(),
-                clan?.Id, clan?.Name, clan?.Tag);
+                clan?.Id, clan?.Name, clan?.Tag, own.About, own.AvatarVersion);
     }
+
+    public async Task<OwnProfile> OwnProfileAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.UserProfiles
+            .Where(p => p.UserId == userId)
+            .Select(p => new OwnProfile(p.About, p.AvatarVersion))
+            .SingleOrDefaultAsync(cancellationToken)
+        ?? new OwnProfile("", null);
+
+    public async Task<string?> SetAboutAsync(Guid userId, string about, CancellationToken cancellationToken)
+    {
+        about = about.ReplaceLineEndings("\n").Trim();
+        if (about.Length > UserProfile.MaxAboutLength || about.Contains('\0'))
+        {
+            return "AboutTooLong";
+        }
+
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO "UserProfiles" ("UserId", "About") VALUES ({userId}, {about})
+            ON CONFLICT ("UserId") DO UPDATE SET "About" = EXCLUDED."About"
+            """,
+            cancellationToken);
+        return null;
+    }
+
+    public async Task<string?> SetAvatarAsync(Guid userId, byte[]? image, CancellationToken cancellationToken)
+    {
+        if (image is null)
+        {
+            await db.UserProfiles.Where(p => p.UserId == userId).ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(p => p.Avatar, (byte[]?)null)
+                    .SetProperty(p => p.AvatarType, (string?)null)
+                    .SetProperty(p => p.AvatarVersion, (long?)null),
+                cancellationToken);
+            return null;
+        }
+
+        if (image.Length > UserProfile.MaxAvatarBytes || ImageType(image) is not { } type)
+        {
+            return "InvalidAvatar";
+        }
+
+        var version = time.GetUtcNow().ToUnixTimeMilliseconds();
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO "UserProfiles" ("UserId", "About", "Avatar", "AvatarType", "AvatarVersion")
+            VALUES ({userId}, '', {image}, {type}, {version})
+            ON CONFLICT ("UserId") DO UPDATE SET
+                "Avatar" = EXCLUDED."Avatar", "AvatarType" = EXCLUDED."AvatarType", "AvatarVersion" = EXCLUDED."AvatarVersion"
+            """,
+            cancellationToken);
+        return null;
+    }
+
+    public async Task<AvatarImage?> AvatarAsync(string name, CancellationToken cancellationToken)
+    {
+        if (await FindAsync(name, cancellationToken) is not { } userId)
+        {
+            return null;
+        }
+
+        return await db.UserProfiles
+            .Where(p => p.UserId == userId && p.Avatar != null)
+            .Select(p => new AvatarImage(p.Avatar!, p.AvatarType!))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>By the file's first bytes, whatever the client called it. Null for anything else, SVG included.</summary>
+    private static string? ImageType(ReadOnlySpan<byte> image) =>
+        image.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]) ? "image/jpeg"
+        : image.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) ? "image/png"
+        : image.Length > 12 && image.StartsWith("RIFF"u8) && image[8..].StartsWith("WEBP"u8) ? "image/webp"
+        : null;
 
     public async Task<Notices> NoticesAsync(Guid userId, CancellationToken cancellationToken)
     {

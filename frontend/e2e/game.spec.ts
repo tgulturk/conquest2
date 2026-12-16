@@ -40,7 +40,7 @@ async function signUp(page: Page, userName: string) {
   await page.getByLabel(tr.userNameOrEmail).fill(userName)
   await page.getByLabel(tr.password).fill(password)
   await page.getByRole('button', { name: tr.login }).click()
-  await expect(page.getByRole('button', { name: tr.settings })).toBeVisible()
+  await expect(page.getByRole('button', { name: tr.menu, exact: true })).toBeVisible()
 }
 
 /** Opens a building from the picture of the village. */
@@ -50,7 +50,7 @@ const enter = (page: Page, building: number) =>
 /** Closes any window, opens the menu from the cog, and goes to one of its pages. */
 const openPage = async (page: Page, name: string) => {
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: tr.settings }).click()
+  await page.getByRole('button', { name: tr.menu, exact: true }).click()
   await page.getByRole('link', { name }).click()
 }
 

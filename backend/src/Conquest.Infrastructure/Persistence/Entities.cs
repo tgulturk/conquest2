@@ -7,6 +7,23 @@ public sealed class User : IdentityUser<Guid>
     public DateTimeOffset CreatedAt { get; set; }
 }
 
+/// <summary>
+/// The public text and picture of a player. Apart from <see cref="User"/>, which is loaded on every
+/// check of the sign-in cookie and should not carry a picture.
+/// </summary>
+public sealed class UserProfile
+{
+    public const int MaxAboutLength = 500;
+    public const int MaxAvatarBytes = 100 * 1024;
+
+    public Guid UserId { get; set; }
+    public string About { get; set; } = "";
+    public byte[]? Avatar { get; set; }
+    public string? AvatarType { get; set; }
+    /// <summary>Changes with every upload, so that the picture's address does too.</summary>
+    public long? AvatarVersion { get; set; }
+}
+
 public sealed class LoginRecord
 {
     public long Id { get; set; }

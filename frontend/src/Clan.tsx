@@ -65,7 +65,7 @@ function Profile({ id, loadedAt }: { id: string; loadedAt: number | undefined })
           <ul className="rows">
             {profile.members.map((member) => (
               <li key={member.userId}>
-                <Link to={`/siralama?oyuncu=${encodeURIComponent(member.name)}`}>{member.name}</Link>
+                <Link to={`/oyuncu?ad=${encodeURIComponent(member.name)}`}>{member.name}</Link>
                 <span>
                   {roleName(member.role)} · {member.points}
                 </span>
@@ -218,7 +218,7 @@ function Members({ clan, reload }: { clan: ClanDetails; reload: () => Promise<vo
               return (
                 <tr key={member.userId}>
                   <td>
-                    <Link to={`/siralama?oyuncu=${encodeURIComponent(member.name)}`}>{member.name}</Link>
+                    <Link to={`/oyuncu?ad=${encodeURIComponent(member.name)}`}>{member.name}</Link>
                   </td>
                   <td>{roleName(role)}</td>
                   <td>{member.points}</td>

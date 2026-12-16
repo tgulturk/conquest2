@@ -20,6 +20,44 @@ public sealed class PlayerTests : ConstructionTest
         Post(client, url, new IdsRequest(ids));
 
     [Fact]
+    public async Task A_player_describes_themselves_and_others_see_the_text_and_the_picture()
+    {
+        var (deniz, _) = await Player("Deniz");
+        var (other, _) = await Player("Other");
+        byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
+
+        var bare = (await other.GetFromJsonAsync<PlayerProfile>("/api/players/Deniz"))!;
+        Assert.Equal(("", (long?)null), (bare.About, bare.AvatarVersion));
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync("/api/players/Deniz/avatar")).StatusCode);
+
+        await Succeeds(Send(deniz, HttpMethod.Put, "/api/profile/avatar", JsonContent.Create(new AvatarRequest(jpeg))));
+        await Succeeds(Send(deniz, HttpMethod.Put, "/api/profile/about", JsonContent.Create(new AboutRequest("  Kuzeyin beyi  "))));
+
+        var profile = (await other.GetFromJsonAsync<PlayerProfile>("/api/players/Deniz"))!;
+        Assert.Equal("Kuzeyin beyi", profile.About);
+        Assert.NotNull(profile.AvatarVersion);
+        var picture = await other.GetAsync("/api/players/deniz/avatar");
+        Assert.Equal("image/jpeg", picture.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(jpeg, await picture.Content.ReadAsByteArrayAsync());
+
+        await Fails(
+            Send(deniz, HttpMethod.Put, "/api/profile/avatar", JsonContent.Create(new AvatarRequest("<svg></svg>"u8.ToArray()))),
+            HttpStatusCode.BadRequest, "InvalidAvatar");
+        var huge = new byte[100 * 1024 + 1];
+        jpeg.CopyTo(huge, 0);
+        await Fails(
+            Send(deniz, HttpMethod.Put, "/api/profile/avatar", JsonContent.Create(new AvatarRequest(huge))),
+            HttpStatusCode.BadRequest, "InvalidAvatar");
+        await Fails(
+            Send(deniz, HttpMethod.Put, "/api/profile/about", JsonContent.Create(new AboutRequest(new string('a', 501)))),
+            HttpStatusCode.BadRequest, "AboutTooLong");
+
+        await Succeeds(Send(deniz, HttpMethod.Delete, "/api/profile/avatar"));
+        var after = (await deniz.GetFromJsonAsync<OwnProfile>("/api/profile"))!;
+        Assert.Equal(new OwnProfile("Kuzeyin beyi", null), after);
+    }
+
+    [Fact]
     public async Task A_message_moves_through_the_boxes_and_only_its_owners_can_touch_it()
     {
         var (deniz, _) = await Player("Deniz");

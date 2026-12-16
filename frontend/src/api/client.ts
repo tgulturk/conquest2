@@ -8,6 +8,7 @@ export type MapState = Schemas['MapState']
 export type MapVillage = Schemas['MapVillage']
 export type Ranking = Schemas['Ranking']
 export type PlayerProfile = Schemas['PlayerProfile']
+export type OwnProfile = Schemas['OwnProfile']
 export type Notices = Schemas['Notices']
 export type MailItem = Schemas['MailItem']
 export type Account = Schemas['AccountDetails']
@@ -120,6 +121,13 @@ export const deleteMessages = (box: Mailbox, ids: number[]) => post(`/api/messag
 export const readReports = (kind: ReportKind, ids: number[]) => post(`/api/${kind}/read`, { ids })
 export const deleteReports = (kind: ReportKind, ids: number[]) => post(`/api/${kind}/delete`, { ids })
 
+export const getOwnProfile = () => get<OwnProfile>('/api/profile')
+export const setAbout = (about: string) => send('PUT', '/api/profile/about', { about })
+/** `image` is the picture's bytes in base64. */
+export const setAvatar = (image: string) => send('PUT', '/api/profile/avatar', { image })
+export const deleteAvatar = () => send('DELETE', '/api/profile/avatar')
+export const avatarUrl = (name: string, version: number | string) =>
+  `/api/players/${encodeURIComponent(name)}/avatar?v=${version}`
 export const getAccount = () => get<Account>('/api/account')
 export const changePassword = (request: Schemas['ChangePasswordRequest']) => post('/api/account/password', request)
 export const changeEmail = (request: Schemas['ChangeEmailRequest']) => post('/api/account/email', request)

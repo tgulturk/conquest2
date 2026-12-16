@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import type { Village } from './api/client'
 import { tr } from './i18n/tr'
 
@@ -15,6 +15,7 @@ const number = (value: number | string) => Number(value).toLocaleString('tr-TR')
 export default function VillagePicker({ village, villages }: Props) {
   const [open, setOpen] = useState(false)
   const [, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -40,6 +41,23 @@ export default function VillagePicker({ village, villages }: Props) {
 
   return (
     <div className="picker" ref={root}>
+      <button
+        type="button"
+        className="picker-overview"
+        aria-label={tr.overview}
+        title={tr.overview}
+        onClick={() => {
+          setOpen(false)
+          navigate(`/genel-bakis?koy=${village.id}`)
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      </button>
       <button type="button" className="picker-head" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="picker-name">
           <span className="picker-title">{village.name}</span>

@@ -9,12 +9,14 @@ interface Props {
   narrow?: boolean
   /** Tabs under the title, which stay in place while the content scrolls. */
   menu?: ReactNode
+  /** Shows a button that leads back to where the window was opened from. */
+  onBack?: () => void
   onClose: () => void
   children: ReactNode
 }
 
 /** A window in the middle of the screen over the village, in the style of the drawers. */
-export default function Popup({ title, wide, narrow, menu, onClose, children }: Props) {
+export default function Popup({ title, wide, narrow, menu, onBack, onClose, children }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -43,6 +45,11 @@ export default function Popup({ title, wide, narrow, menu, onClose, children }: 
         onClick={(event) => event.stopPropagation()}
       >
         <header className="pop-head">
+          {onBack && (
+            <button type="button" className="pop-back-button" aria-label={tr.back} onClick={onBack}>
+              ‹
+            </button>
+          )}
           {title && <h2 className="pop-title">{title}</h2>}
           <button type="button" className="pop-close" aria-label={tr.close} onClick={onClose}>
             ×

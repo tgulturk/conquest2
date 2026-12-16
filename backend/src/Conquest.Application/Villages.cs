@@ -39,6 +39,26 @@ public interface IVillageService
     /// <summary>Any village, whoever holds it, as its owner sees it. For the admin panel; checks no ownership.</summary>
     Task<VillageState?> StateOfAsync(Guid villageId, CancellationToken cancellationToken);
 
+    // What the admin panel does to a village, whoever holds it. Null on success, otherwise an error code.
+
+    Task<(string? Error, AdminResources? Old)> SetResourcesAsync(
+        Guid villageId, AdminResources resources, CancellationToken cancellationToken);
+
+    /// <summary>Sets the village's own troops standing in it. Those elsewhere or in training stay as they are.</summary>
+    Task<(string? Error, int[]? Old)> SetUnitsAsync(
+        Guid villageId, int[] units, CancellationToken cancellationToken);
+
+    /// <summary>Due now, together with the orders ahead of it. Old is when it would have been done.</summary>
+    Task<(string? Error, AdminConstruction? Old)> FinishConstructionAsync(
+        Guid villageId, long orderId, CancellationToken cancellationToken);
+
+    /// <summary>The whole batch joins the village at once.</summary>
+    Task<(string? Error, AdminTraining? Old)> FinishTrainingAsync(
+        Guid villageId, long orderId, CancellationToken cancellationToken);
+
+    Task<(string? Error, AdminResearch? Old)> FinishResearchAsync(
+        Guid villageId, long orderId, CancellationToken cancellationToken);
+
     /// <summary>The newest reports the player is entitled to see.</summary>
     Task<IReadOnlyList<BattleReport>> ReportsAsync(Guid userId, CancellationToken cancellationToken);
 

@@ -22,7 +22,25 @@ public interface IAdminService
     /// </summary>
     Task<AdminMovementPage> MovementsAsync(
         AdminMovementKind? kind, string? player, int page, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Makes an army or merchants due now; the event processor does the rest. Only the leg under way
+    /// ends: the way back is another event. Fails with NotFound or TryAgain.
+    /// </summary>
+    Task<(string? Error, AdminArrival? Old)> ArriveNowAsync(long movementId, CancellationToken cancellationToken);
+
+    Task<AdminWorld> WorldAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// What the villages produced and recovered until now is counted at the old speed. What is already
+    /// queued or on the road keeps its times. Fails with InvalidSpeed or TryAgain.
+    /// </summary>
+    Task<(string? Error, AdminWorld? Old)> SetSpeedAsync(double speed, CancellationToken cancellationToken);
 }
+
+public sealed record AdminWorld(double Speed);
+
+public sealed record AdminArrival(Guid VillageId, Guid TargetVillageId, DateTimeOffset DueAt);
 
 public sealed record AdminResources(double Wood, double Clay, double Iron);
 

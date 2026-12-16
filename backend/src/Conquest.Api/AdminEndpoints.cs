@@ -7,6 +7,9 @@ namespace Conquest.Api;
 
 public sealed record AdminLoginRequest(string UserName, string Password);
 public sealed record BanRequest(string? Reason);
+public sealed record SetResourcesRequest(double Wood, double Clay, double Iron);
+public sealed record SetUnitsRequest(int[] Units);
+public sealed record SetSpeedRequest(double Speed);
 
 public static class AdminEndpoints
 {
@@ -65,6 +68,125 @@ public static class AdminEndpoints
             return TypedResults.Ok(await movements.MovementsAsync(wanted, player, page, ct));
         });
 
+        admin.MapPost("/villages/{id:guid}/resources", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            Guid id, SetResourcesRequest request, IVillageService villages,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var wanted = new AdminResources(request.Wood, request.Clay, request.Iron);
+            var (error, old) = await villages.SetResourcesAsync(id, wanted, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} set resources of village {VillageId} from {@Old} to {@New}",
+                Address(context), id, old, wanted);
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/villages/{id:guid}/units", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            Guid id, SetUnitsRequest request, IVillageService villages,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var (error, old) = await villages.SetUnitsAsync(id, request.Units, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} set troops at home in village {VillageId} from {Old} to {New}",
+                Address(context), id, old, request.Units);
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/villages/{id:guid}/construction/{orderId:long}/finish",
+            async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            Guid id, long orderId, IVillageService villages, TimeProvider time,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var (error, old) = await villages.FinishConstructionAsync(id, orderId, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} finished construction {@Old} in village {VillageId}, due now: {New}",
+                Address(context), old, id, time.GetUtcNow());
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/villages/{id:guid}/training/{orderId:long}/finish",
+            async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            Guid id, long orderId, IVillageService villages,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var (error, old) = await villages.FinishTrainingAsync(id, orderId, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} finished training {@Old} in village {VillageId}, units left: 0",
+                Address(context), old, id);
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/villages/{id:guid}/research/{orderId:long}/finish",
+            async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            Guid id, long orderId, IVillageService villages, TimeProvider time,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var (error, old) = await villages.FinishResearchAsync(id, orderId, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} finished research {@Old} in village {VillageId}, due now: {New}",
+                Address(context), old, id, time.GetUtcNow());
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/movements/{id:long}/arrive", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            long id, IAdminService movements, TimeProvider time,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var (error, old) = await movements.ArriveNowAsync(id, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} hurried movement {MovementId}, was {@Old}, due now: {New}",
+                Address(context), id, old, time.GetUtcNow());
+            return TypedResults.NoContent();
+        });
+
+        admin.MapGet("/world", async (IAdminService world, CancellationToken ct) =>
+            TypedResults.Ok(await world.WorldAsync(ct)));
+
+        admin.MapPost("/world/speed", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            SetSpeedRequest request, IAdminService world,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var (error, old) = await world.SetSpeedAsync(request.Speed, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} set the world speed from {Old} to {New}",
+                Address(context), old!.Speed, request.Speed);
+            return TypedResults.NoContent();
+        });
+
         admin.MapPost("/players/{id:guid}/ban", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
             Guid id, BanRequest request, IAdminService players, PlayerConnections connections,
             HttpContext context, ILogger<AdminLog> logger) =>
@@ -96,6 +218,9 @@ public static class AdminEndpoints
 
         return app;
     }
+
+    private static Results<NoContent, NotFound, BadRequest<ErrorResponse>> Refused(string error) =>
+        error == "NotFound" ? TypedResults.NotFound() : TypedResults.BadRequest(new ErrorResponse([error]));
 
     private static Results<NoContent, NotFound, BadRequest<ErrorResponse>> Refused(AccountResult result) =>
         result.Errors.Contains("NotFound")

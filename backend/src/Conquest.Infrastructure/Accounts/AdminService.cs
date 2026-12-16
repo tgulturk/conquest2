@@ -1,4 +1,5 @@
 using Conquest.Application;
+using Conquest.Domain;
 using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -8,9 +9,122 @@ namespace Conquest.Infrastructure.Accounts;
 
 internal sealed class AdminService(
     ConquestDbContext db, UserManager<User> users, TimeProvider time,
-    IVillageService villages, IEventProcessor events) : IAdminService
+    IVillageService villages, IEventProcessor events, IVillageNotifier notifier) : IAdminService
 {
     private const int PageSize = 50;
+    private const int Attempts = 3;
+    private const double MaxSpeed = 1000;
+
+    public async Task<(string? Error, AdminArrival? Old)> ArriveNowAsync(
+        long movementId, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var now = time.GetUtcNow();
+            await events.ProcessDueAsync(now, cancellationToken);
+            db.ChangeTracker.Clear();
+
+            var due = await db.Events.SingleOrDefaultAsync(
+                e => e.Id == movementId && (e is ArmyMovement || e is MerchantTrip), cancellationToken);
+            if (due is null)
+            {
+                return ("NotFound", null);
+            }
+
+            var target = due is ArmyMovement army ? army.TargetVillageId : ((MerchantTrip)due).TargetVillageId;
+            var old = new AdminArrival(due.VillageId, target, due.DueAt);
+            due.DueAt = now;
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (attempt < Attempts)
+                {
+                    continue;
+                }
+
+                return ("TryAgain", null);
+            }
+
+            // Both ends count down to it.
+            var ends = await db.Villages.AsNoTracking()
+                .Where(v => (v.Id == old.VillageId || v.Id == target) && v.OwnerId != null)
+                .Select(v => new { v.Id, Owner = v.OwnerId!.Value })
+                .ToListAsync(cancellationToken);
+            foreach (var end in ends)
+            {
+                await notifier.VillageChangedAsync(end.Owner, end.Id, cancellationToken);
+            }
+
+            return (null, old);
+        }
+    }
+
+    public async Task<AdminWorld> WorldAsync(CancellationToken cancellationToken) =>
+        new(await db.Worlds.Where(w => w.Id == World.DefaultId).Select(w => w.Speed).SingleAsync(cancellationToken));
+
+    public async Task<(string? Error, AdminWorld? Old)> SetSpeedAsync(
+        double speed, CancellationToken cancellationToken)
+    {
+        if (!(speed > 0 && speed <= MaxSpeed))
+        {
+            return ("InvalidSpeed", null);
+        }
+
+        for (var attempt = 1; ; attempt++)
+        {
+            var now = time.GetUtcNow();
+            await events.ProcessDueAsync(now, cancellationToken);
+            db.ChangeTracker.Clear();
+
+            var world = await db.Worlds.SingleAsync(w => w.Id == World.DefaultId, cancellationToken);
+            var old = new AdminWorld(world.Speed);
+            var all = await db.Villages
+                .Include(v => v.Buildings)
+                .Where(v => v.WorldId == world.Id)
+                .ToListAsync(cancellationToken);
+            var queues = (await db.ConstructionOrders
+                    .Where(o => o.DueAt <= now)
+                    .ToListAsync(cancellationToken))
+                .ToLookup(o => o.VillageId);
+            foreach (var village in all)
+            {
+                db.ConstructionOrders.RemoveRange(village.Settle(queues[village.Id], now, world.Speed));
+                village.RebaseLoyalty(now, world.Speed, speed);
+
+                // The concurrency check only runs when the village row itself is written.
+                db.Entry(village).Property(v => v.ResourcesUpdatedAt).IsModified = true;
+            }
+
+            world.Speed = speed;
+            try
+            {
+                // One transaction: either every village is counted up and the speed changes, or nothing.
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (attempt < Attempts)
+                {
+                    continue;
+                }
+
+                return ("TryAgain", null);
+            }
+
+            foreach (var village in all)
+            {
+                if (village.OwnerId is { } owner)
+                {
+                    await notifier.VillageChangedAsync(owner, village.Id, cancellationToken);
+                }
+            }
+
+            return (null, old);
+        }
+    }
 
     public async Task<AdminPlayerPage> PlayersAsync(string? search, int page, CancellationToken cancellationToken)
     {

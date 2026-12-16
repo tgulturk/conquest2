@@ -99,6 +99,101 @@ internal sealed class VillageService(
         return states;
     }
 
+    public async Task<(string? Error, AdminResources? Old)> SetResourcesAsync(
+        Guid villageId, AdminResources resources, CancellationToken cancellationToken)
+    {
+        double[] wanted = [resources.Wood, resources.Clay, resources.Iron];
+        if (!wanted.All(amount => amount is >= 0 and <= 1e12))
+        {
+            return ("InvalidAmount", null);
+        }
+
+        AdminResources? old = null;
+        var error = await ChangeAsync(null, villageId, context =>
+        {
+            var village = context.Village;
+            old = new AdminResources(village.Wood, village.Clay, village.Iron);
+            (village.Wood, village.Clay, village.Iron) = (resources.Wood, resources.Clay, resources.Iron);
+            return null;
+        }, cancellationToken);
+        return (error, old);
+    }
+
+    public async Task<(string? Error, int[]? Old)> SetUnitsAsync(
+        Guid villageId, int[] units, CancellationToken cancellationToken)
+    {
+        if (units is not { Length: UnitIds.Count } || !units.All(count => count is >= 0 and <= 10_000_000))
+        {
+            return ("InvalidCount", null);
+        }
+
+        int[]? old = null;
+        var error = await ChangeAsync(null, villageId, context =>
+        {
+            old = context.Village.Units;
+            context.Village.Units = units.ToArray();
+            return null;
+        }, cancellationToken);
+        return (error, old);
+    }
+
+    public async Task<(string? Error, AdminConstruction? Old)> FinishConstructionAsync(
+        Guid villageId, long orderId, CancellationToken cancellationToken)
+    {
+        AdminConstruction? old = null;
+        var error = await ChangeAsync(null, villageId, context =>
+        {
+            if (context.Construction.SingleOrDefault(o => o.Id == orderId) is { } order)
+            {
+                old = new AdminConstruction(order.Id, order.BuildingId, order.TargetLevel, order.DueAt);
+            }
+
+            return context.Village.Finish(orderId, context.Construction, context.Now)?.ToString();
+        }, cancellationToken);
+        return (error, old);
+    }
+
+    public async Task<(string? Error, AdminTraining? Old)> FinishTrainingAsync(
+        Guid villageId, long orderId, CancellationToken cancellationToken)
+    {
+        AdminTraining? old = null;
+        var error = await ChangeAsync(null, villageId, context =>
+        {
+            var order = context.Training.SingleOrDefault(o => o.Id == orderId);
+            if (order is not null)
+            {
+                old = new AdminTraining(order.Id, order.UnitId, order.Remaining, order.DueAt, order.EndsAt);
+            }
+
+            var refused = context.Village.FinishTraining(orderId, context.Training, context.Now);
+            if (refused is null)
+            {
+                db.TrainingOrders.Remove(order!);
+            }
+
+            return refused?.ToString();
+        }, cancellationToken);
+        return (error, old);
+    }
+
+    public async Task<(string? Error, AdminResearch? Old)> FinishResearchAsync(
+        Guid villageId, long orderId, CancellationToken cancellationToken)
+    {
+        AdminResearch? old = null;
+        var error = await ChangeAsync(null, villageId, context =>
+        {
+            if (context.Research.SingleOrDefault(o => o.Id == orderId) is not { } order)
+            {
+                return NotFound;
+            }
+
+            old = new AdminResearch(order.Id, order.UnitId, order.DueAt);
+            order.DueAt = context.Now;
+            return null;
+        }, cancellationToken);
+        return (error, old);
+    }
+
     public async Task<IReadOnlyList<BattleReport>> ReportsAsync(Guid userId, CancellationToken cancellationToken)
     {
         await events.ProcessDueAsync(cancellationToken);
@@ -544,10 +639,10 @@ internal sealed class VillageService(
 
     /// <summary>
     /// Applies what has fallen due, then the command, and saves it. If someone else changed the village
-    /// meanwhile, starts again from what is now stored.
+    /// meanwhile, starts again from what is now stored. A null user is the admin, who may change any village.
     /// </summary>
     private async Task<string?> ChangeAsync(
-        Guid userId,
+        Guid? userId,
         Guid villageId,
         Func<CommandContext, string?> command,
         CancellationToken cancellationToken)
@@ -562,7 +657,7 @@ internal sealed class VillageService(
 
             var village = await db.Villages
                 .Include(v => v.Buildings)
-                .SingleOrDefaultAsync(v => v.Id == villageId && v.OwnerId == userId, cancellationToken);
+                .SingleOrDefaultAsync(v => v.Id == villageId && (userId == null || v.OwnerId == userId), cancellationToken);
             if (village is null)
             {
                 return NotFound;
@@ -613,7 +708,11 @@ internal sealed class VillageService(
                 return "TryAgain";
             }
 
-            await notifier.VillageChangedAsync(userId, villageId, cancellationToken);
+            if (village.OwnerId is { } owner)
+            {
+                await notifier.VillageChangedAsync(owner, villageId, cancellationToken);
+            }
+
             return error;
         }
     }

@@ -169,14 +169,40 @@ public sealed partial class Village
         Clay = Store(Clay, cancelled.Clay * CancelRefund);
         Iron = Store(Iron, cancelled.Iron * CancelRefund);
 
-        var startsAt = index == 0 ? now : ordered[index - 1].DueAt;
-        foreach (var order in ordered.Skip(index + 1))
+        Rechain(ordered.Skip(index + 1), index == 0 ? now : ordered[index - 1].DueAt);
+        return null;
+    }
+
+    /// <summary>
+    /// Makes the order due now, and every order ahead of it: a level cannot arrive before the ones below
+    /// it. The orders behind start from now.
+    /// </summary>
+    public CancelError? Finish(long orderId, IReadOnlyCollection<ConstructionOrder> queue, DateTimeOffset now)
+    {
+        var ordered = queue.OrderBy(o => o.DueAt).ThenBy(o => o.Id).ToList();
+        var index = ordered.FindIndex(order => order.Id == orderId);
+        if (index < 0)
+        {
+            return CancelError.NotFound;
+        }
+
+        foreach (var order in ordered.Take(index + 1))
+        {
+            order.StartsAt = order.StartsAt < now ? order.StartsAt : now;
+            order.DueAt = now;
+        }
+
+        Rechain(ordered.Skip(index + 1), now);
+        return null;
+    }
+
+    private static void Rechain(IEnumerable<ConstructionOrder> orders, DateTimeOffset startsAt)
+    {
+        foreach (var order in orders)
         {
             order.StartsAt = startsAt;
             order.DueAt = startsAt = startsAt.AddSeconds(order.DurationSeconds);
         }
-
-        return null;
     }
 
     public static Village Found(int worldId, Guid ownerId, string name, int x, int y, DateTimeOffset now)
@@ -209,6 +235,17 @@ public sealed partial class Village
     {
         var recovered = Math.Floor(Math.Max(0, (time - LoyaltyChangedAt).TotalHours) * speed);
         return (int)Math.Min(MaxLoyalty, Loyalty + recovered);
+    }
+
+    /// <summary>
+    /// Counts the loyalty recovered until <paramref name="at"/> at the old world speed, so that a new speed
+    /// only applies from there on. The part of a point already recovered is kept.
+    /// </summary>
+    public void RebaseLoyalty(DateTimeOffset at, double oldSpeed, double newSpeed)
+    {
+        var points = Math.Max(0, (at - LoyaltyChangedAt).TotalHours) * oldSpeed;
+        Loyalty = LoyaltyAt(at, oldSpeed);
+        LoyaltyChangedAt = Loyalty < MaxLoyalty ? at.AddHours((Math.Floor(points) - points) / newSpeed) : at;
     }
 
     /// <summary>

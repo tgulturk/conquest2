@@ -146,6 +146,38 @@ public sealed partial class Village
     }
 
     /// <summary>
+    /// Takes in every unit the batch still owes and moves the later batches of the same building forward.
+    /// The caller removes the order.
+    /// </summary>
+    public CancelError? FinishTraining(long orderId, IReadOnlyCollection<TrainingOrder> training, DateTimeOffset now)
+    {
+        if (training.SingleOrDefault(o => o.Id == orderId) is not { } finished)
+        {
+            return CancelError.NotFound;
+        }
+
+        CloseGap(finished, training, now);
+
+        var units = Units.ToArray();
+        units[finished.UnitId - 1] += finished.Remaining;
+        Units = units;
+        return null;
+    }
+
+    private static void CloseGap(TrainingOrder leaving, IReadOnlyCollection<TrainingOrder> training, DateTimeOffset now)
+    {
+        var queue = training.Where(o => o.BuildingId == leaving.BuildingId)
+            .OrderBy(o => o.DueAt).ThenBy(o => o.Id).ToList();
+        var index = queue.IndexOf(leaving);
+        var start = index == 0 ? now : queue[index - 1].EndsAt;
+        foreach (var order in queue.Skip(index + 1))
+        {
+            order.DueAt = start.AddSeconds(order.UnitSeconds);
+            start = order.EndsAt;
+        }
+    }
+
+    /// <summary>
     /// Refunds 75% of the untrained units and moves the later batches of the same building forward.
     /// The caller removes the order.
     /// </summary>
@@ -156,15 +188,7 @@ public sealed partial class Village
             return CancelError.NotFound;
         }
 
-        var queue = training.Where(o => o.BuildingId == cancelled.BuildingId)
-            .OrderBy(o => o.DueAt).ThenBy(o => o.Id).ToList();
-        var index = queue.IndexOf(cancelled);
-        var start = index == 0 ? now : queue[index - 1].EndsAt;
-        foreach (var order in queue.Skip(index + 1))
-        {
-            order.DueAt = start.AddSeconds(order.UnitSeconds);
-            start = order.EndsAt;
-        }
+        CloseGap(cancelled, training, now);
 
         var cost = GameRules.Unit(cancelled.UnitId).Cost;
         var share = cancelled.Remaining * CancelRefund;

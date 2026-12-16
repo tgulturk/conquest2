@@ -18,6 +18,9 @@ public sealed class MerchantTrip : GameEvent
     public double Wood { get; set; }
     public double Clay { get; set; }
     public double Iron { get; set; }
+
+    /// <summary>One side of an accepted offer. The other side is already under way, so it cannot be recalled.</summary>
+    public bool Bound { get; set; }
 }
 
 /// <summary>Told to the sender and the receiver once the goods arrive.</summary>
@@ -59,6 +62,8 @@ public enum TradeError
     SameVillage,
     NotEnoughResources,
     NotEnoughMerchants,
+    SameResource,
+    OwnOffer,
 }
 
 public sealed partial class Village
@@ -71,8 +76,13 @@ public sealed partial class Village
     public int Merchants => GameRules.Merchants(LevelOf(BuildingIds.Market));
 
     /// <param name="trips">This village's own trips.</param>
-    public int FreeMerchants(IEnumerable<MerchantTrip> trips) =>
-        Math.Max(0, Merchants - trips.Where(t => t.VillageId == Id).Sum(t => t.Merchants));
+    /// <param name="offers">This village's open offers, which keep their merchants waiting at home.</param>
+    public int FreeMerchants(IEnumerable<MerchantTrip> trips, IEnumerable<TradeOffer> offers) =>
+        Math.Max(0, Merchants
+            - trips.Where(t => t.VillageId == Id).Sum(t => t.Merchants)
+            - offers.Where(o => o.VillageId == Id).Sum(o => o.Merchants));
+
+    private static int MerchantsFor(long amount) => (int)((amount + MerchantCapacity - 1) / MerchantCapacity);
 
     public static int TradeSeconds(Village from, Village to, double speed)
     {
@@ -83,7 +93,8 @@ public sealed partial class Village
     /// <summary>Loads merchants with whole amounts of each resource and sends them off.</summary>
     public (MerchantTrip? Trip, TradeError? Error) Send(
         Village target, int wood, int clay, int iron,
-        IReadOnlyCollection<MerchantTrip> trips, DateTimeOffset now, double speed)
+        IReadOnlyCollection<MerchantTrip> trips, IReadOnlyCollection<TradeOffer> offers,
+        DateTimeOffset now, double speed)
     {
         if (wood < 0 || clay < 0 || iron < 0)
         {
@@ -106,8 +117,7 @@ public sealed partial class Village
             return (null, TradeError.NotEnoughResources);
         }
 
-        var needed = (total + MerchantCapacity - 1) / MerchantCapacity;
-        if (needed > FreeMerchants(trips))
+        if ((total + MerchantCapacity - 1) / MerchantCapacity > FreeMerchants(trips, offers))
         {
             return (null, TradeError.NotEnoughMerchants);
         }
@@ -116,25 +126,117 @@ public sealed partial class Village
         Clay -= clay;
         Iron -= iron;
 
+        return (Depart(target, wood, clay, iron, now, speed), null);
+    }
+
+    /// <summary>Merchants of this village leaving with goods that have already been taken out of the store.</summary>
+    private MerchantTrip Depart(Village target, int wood, int clay, int iron, DateTimeOffset now, double speed)
+    {
         var seconds = TradeSeconds(this, target, speed);
-        return (new MerchantTrip
+        return new MerchantTrip
         {
             VillageId = Id,
             TargetVillageId = target.Id,
-            Merchants = (int)needed,
+            Merchants = MerchantsFor((long)wood + clay + iron),
             SentAt = now,
             TravelSeconds = seconds,
             DueAt = now.AddSeconds(seconds),
             Wood = wood,
             Clay = clay,
             Iron = iron,
+        };
+    }
+
+    /// <summary>Puts goods and the merchants to carry them aside, until someone accepts or the offer is withdrawn.</summary>
+    public (TradeOffer? Offer, TradeError? Error) Offer(
+        ResourceKind give, int giveAmount, ResourceKind want, int wantAmount,
+        IReadOnlyCollection<MerchantTrip> trips, IReadOnlyCollection<TradeOffer> offers, DateTimeOffset now)
+    {
+        if (!Enum.IsDefined(give) || !Enum.IsDefined(want)
+            || giveAmount <= 0 || wantAmount <= 0 || wantAmount > TradeOffer.MaxWantAmount)
+        {
+            return (null, TradeError.InvalidAmount);
+        }
+
+        if (give == want)
+        {
+            return (null, TradeError.SameResource);
+        }
+
+        if (giveAmount > AmountOf(give))
+        {
+            return (null, TradeError.NotEnoughResources);
+        }
+
+        if (MerchantsFor(giveAmount) > FreeMerchants(trips, offers))
+        {
+            return (null, TradeError.NotEnoughMerchants);
+        }
+
+        var (wood, clay, iron) = give.Split(giveAmount);
+        Wood -= wood;
+        Clay -= clay;
+        Iron -= iron;
+
+        return (new TradeOffer
+        {
+            VillageId = Id,
+            OwnerId = OwnerId!.Value,
+            Give = give,
+            GiveAmount = giveAmount,
+            Want = want,
+            WantAmount = wantAmount,
+            CreatedAt = now,
         }, null);
     }
+
+    /// <summary>Puts the goods of an open offer back. The caller removes the offer.</summary>
+    public void Withdraw(TradeOffer offer)
+    {
+        var (wood, clay, iron) = offer.Give.Split(offer.GiveAmount);
+        Wood = Store(Wood, wood);
+        Clay = Store(Clay, clay);
+        Iron = Store(Iron, iron);
+    }
+
+    /// <summary>
+    /// Takes another village's offer: merchants leave both villages at once, each side with what it owes.
+    /// The caller removes the offer.
+    /// </summary>
+    public (IReadOnlyList<MerchantTrip>? Trips, TradeError? Error) Accept(
+        TradeOffer offer, Village maker,
+        IReadOnlyCollection<MerchantTrip> trips, IReadOnlyCollection<TradeOffer> offers,
+        DateTimeOffset now, double speed)
+    {
+        if (offer.OwnerId == OwnerId)
+        {
+            return (null, TradeError.OwnOffer);
+        }
+
+        var (wood, clay, iron) = offer.Want.Split(offer.WantAmount);
+        var (payment, error) = Send(maker, wood, clay, iron, trips, offers, now, speed);
+        if (payment is null)
+        {
+            return (null, error);
+        }
+
+        var (givenWood, givenClay, givenIron) = offer.Give.Split(offer.GiveAmount);
+        var goods = maker.Depart(this, givenWood, givenClay, givenIron, now, speed);
+        payment.Bound = goods.Bound = true;
+        return ([payment, goods], null);
+    }
+
+    private double AmountOf(ResourceKind kind) => kind switch
+    {
+        ResourceKind.Wood => Wood,
+        ResourceKind.Clay => Clay,
+        _ => Iron,
+    };
 
     /// <summary>Turns merchants around with their goods, within <see cref="RecallWindow"/> (rules C5, A4).</summary>
     public RecallError? Recall(MerchantTrip trip, DateTimeOffset now)
     {
-        if (trip.VillageId != Id || trip.Returning || trip.DueAt <= now)
+        if (trip.VillageId != Id || trip.Returning || trip.Bound || trip.DueAt <= now)
         {
             return RecallError.NotFound;
         }

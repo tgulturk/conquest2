@@ -18,6 +18,11 @@ export function duration(seconds: number): string {
   return `${part(Math.floor(total / 3600))}:${part(Math.floor(total / 60) % 60)}:${part(total % 60)}`
 }
 
+const dateTimeFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short' })
+
+/** "16.12.2026 14:05", in the player's own time zone. Rounded up to the minute, so it is never too early. */
+export const dateTime = (iso: string) => dateTimeFormat.format(Math.ceil(Date.parse(iso) / 60_000) * 60_000)
+
 /** "Baltacı 30, Casus 2" from counts listed unit 1 first. */
 export const army = (units: (number | string)[]) =>
   units

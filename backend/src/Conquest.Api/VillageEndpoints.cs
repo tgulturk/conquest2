@@ -11,7 +11,12 @@ public sealed record ResourcesResponse(double Wood, double Clay, double Iron);
 public sealed record RequirementResponse(int BuildingId, int Level);
 
 /// <summary>Null when the building is at its top level.</summary>
-public sealed record UpgradeResponse(int Level, ResourcesResponse Cost, int Seconds);
+/// <summary>
+/// <paramref name="AffordableAt"/> is when production will have paid for it, at today's rates; if it never
+/// will, <paramref name="Blocker"/> says why.
+/// </summary>
+public sealed record UpgradeResponse(
+    int Level, ResourcesResponse Cost, int Seconds, DateTimeOffset? AffordableAt, string? Blocker);
 
 /// <summary>What the building gives at its level and at the one after, where that is a single number.</summary>
 public sealed record EffectResponse(double Current, double? Next);
@@ -78,6 +83,24 @@ public sealed record TradeResponse(
     int Merchants,
     double SecondsLeft,
     double RecallSecondsLeft);
+
+/// <summary>
+/// An open trade offer. Resources are named Wood, Clay or Iron. <paramref name="Here"/> marks the offers made
+/// from the village asking, which are the ones it can withdraw.
+/// </summary>
+public sealed record TradeOfferResponse(
+    long Id,
+    bool Own,
+    bool Here,
+    string Player,
+    string VillageName,
+    int X,
+    int Y,
+    string Give,
+    int GiveAmount,
+    string Want,
+    int WantAmount,
+    int TravelSeconds);
 
 public sealed record MerchantsResponse(int Free, int Total, int Capacity, double SecondsPerField);
 
@@ -151,6 +174,7 @@ public sealed record ResearchRequest(int UnitId);
 public sealed record AttackRequest(int X, int Y, int[] Units, int? TargetBuildingId = null);
 public sealed record SupportRequest(int X, int Y, int[] Units);
 public sealed record TradeRequest(int X, int Y, int Wood, int Clay, int Iron);
+public sealed record TradeOfferRequest(string Give, int GiveAmount, string Want, int WantAmount);
 
 /// <summary>The catapult target and its level come together or not at all.</summary>
 public sealed record SimulationRequest(
@@ -227,6 +251,39 @@ public static class VillageEndpoints
             Guid villageId, long tripId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.RecallTradeAsync(UserId(user), villageId, tripId, ct)));
 
+        villages.MapGet("/{villageId:guid}/trade-offers", async Task<Results<Ok<List<TradeOfferResponse>>, NotFound<ErrorResponse>>> (
+            Guid villageId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            await service.OffersAsync(UserId(user), villageId, ct) is { } offers
+                ? TypedResults.Ok(offers.Select(open => new TradeOfferResponse(
+                    open.Offer.Id,
+                    open.Own,
+                    open.Village.Id == villageId,
+                    open.Player,
+                    open.Village.Name,
+                    open.Village.X,
+                    open.Village.Y,
+                    open.Offer.Give.ToString(),
+                    open.Offer.GiveAmount,
+                    open.Offer.Want.ToString(),
+                    open.Offer.WantAmount,
+                    open.TravelSeconds)).ToList())
+                : TypedResults.NotFound(new ErrorResponse(["NotFound"])));
+
+        villages.MapPost("/{villageId:guid}/trade-offers", async (
+            Guid villageId, TradeOfferRequest request, ClaimsPrincipal user, IVillageService service,
+            CancellationToken ct) =>
+            ToResult(Resource(request.Give) is { } give && Resource(request.Want) is { } want
+                ? await service.OfferAsync(UserId(user), villageId, give, request.GiveAmount, want, request.WantAmount, ct)
+                : nameof(TradeError.InvalidAmount)));
+
+        villages.MapDelete("/{villageId:guid}/trade-offers/{offerId:long}", async (
+            Guid villageId, long offerId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.WithdrawOfferAsync(UserId(user), villageId, offerId, ct)));
+
+        villages.MapPost("/{villageId:guid}/trade-offers/{offerId:long}/acceptances", async (
+            Guid villageId, long offerId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.AcceptOfferAsync(UserId(user), villageId, offerId, ct)));
+
         // Reads nothing of any village: the player types both sides in.
         app.MapPost("/api/simulations", Results<Ok<SimulationResponse>, BadRequest<ErrorResponse>> (
             SimulationRequest request) =>
@@ -301,6 +358,10 @@ public static class VillageEndpoints
         return app;
     }
 
+    /// <summary>Null for anything but the three names; Enum.TryParse alone would take numbers too.</summary>
+    private static ResourceKind? Resource(string? name) =>
+        Enum.GetValues<ResourceKind>().Cast<ResourceKind?>().SingleOrDefault(kind => kind.ToString() == name);
+
     private static bool IsSimulatable(SimulationRequest request)
     {
         static bool IsArmy(int[]? units) =>
@@ -360,7 +421,7 @@ public static class VillageEndpoints
                 building.BuildingId,
                 building.Level,
                 village.NextUpgrade(building.BuildingId, queue, speed) is { } next
-                    ? new UpgradeResponse(next.Level, ToResponse(next.Cost), next.DurationSeconds)
+                    ? ToResponse(next, village, state)
                     : null,
                 ToResponse(village.MissingRequirements(building.BuildingId)),
                 Effect(building, speed)))
@@ -398,11 +459,22 @@ public static class VillageEndpoints
                     order.Id, order.UnitId, SecondsUntil(order.DueAt, state.Now)))
                 .SingleOrDefault(),
             new MerchantsResponse(
-                village.FreeMerchants(state.Trades),
+                village.FreeMerchants(state.Trades, state.Offers),
                 village.Merchants,
                 Village.MerchantCapacity,
                 Village.MerchantSecondsPerField / speed),
             state.Trades.Select(trip => ToResponse(trip, state)).ToList());
+    }
+
+    private static UpgradeResponse ToResponse(Upgrade next, Village village, VillageState state)
+    {
+        var (seconds, blocker) = village.UntilAffordable(next.Cost, state.Speed);
+        return new UpgradeResponse(
+            next.Level,
+            ToResponse(next.Cost),
+            next.DurationSeconds,
+            seconds is { } wait ? state.Now.AddSeconds(Math.Ceiling(wait)) : null,
+            blocker?.ToString());
     }
 
     private static TradeResponse ToResponse(MerchantTrip trip, VillageState state)
@@ -422,7 +494,7 @@ public static class VillageEndpoints
             new ResourcesResponse(trip.Wood, trip.Clay, trip.Iron),
             trip.Merchants,
             SecondsUntil(trip.DueAt, state.Now),
-            kind == MovementKind.Outgoing ? SecondsUntil(trip.SentAt + Village.RecallWindow, state.Now) : 0);
+            kind == MovementKind.Outgoing && !trip.Bound ? SecondsUntil(trip.SentAt + Village.RecallWindow, state.Now) : 0);
     }
 
     private static MovementResponse ToResponse(ArmyMovement movement, VillageState state)

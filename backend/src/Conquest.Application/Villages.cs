@@ -18,6 +18,7 @@ public sealed record VillageState(
     IReadOnlyList<Stationed> Abroad,
     IReadOnlyList<Stationed> Hosting,
     IReadOnlyList<MerchantTrip> Trades,
+    IReadOnlyList<TradeOffer> Offers,
     IReadOnlyDictionary<Guid, Village> Others,
     double Speed,
     DateTimeOffset Now);
@@ -96,6 +97,15 @@ public interface IVillageService
 
     Task<string?> RecallTradeAsync(Guid userId, Guid villageId, long tripId, CancellationToken cancellationToken);
 
+    /// <summary>The offers open in the village's world, or null if the village is not the player's.</summary>
+    Task<IReadOnlyList<OpenOffer>?> OffersAsync(Guid userId, Guid villageId, CancellationToken cancellationToken);
+
+    Task<string?> OfferAsync(
+        Guid userId, Guid villageId, ResourceKind give, int giveAmount, ResourceKind want, int wantAmount,
+        CancellationToken cancellationToken);
+    Task<string?> WithdrawOfferAsync(Guid userId, Guid villageId, long offerId, CancellationToken cancellationToken);
+    Task<string?> AcceptOfferAsync(Guid userId, Guid villageId, long offerId, CancellationToken cancellationToken);
+
     /// <summary>The newest goods the player has sent or received.</summary>
     Task<IReadOnlyList<TradeReport>> TradeReportsAsync(Guid userId, CancellationToken cancellationToken);
 
@@ -107,3 +117,9 @@ public interface IVillageService
     /// <summary>Every village of the world the player plays in.</summary>
     Task<MapState> MapAsync(Guid userId, CancellationToken cancellationToken);
 }
+
+/// <summary>A trade offer as one of the player's villages sees it.</summary>
+/// <param name="Own">Made by the player, from this village or another of theirs.</param>
+/// <param name="TravelSeconds">How long merchants take between the two villages.</param>
+public sealed record OpenOffer(
+    TradeOffer Offer, Village Village, string Player, bool Own, int TravelSeconds);

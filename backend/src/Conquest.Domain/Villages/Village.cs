@@ -94,6 +94,32 @@ public sealed partial class Village
         return new Upgrade(level, GameRules.Price(buildingId, level), Math.Max(1, (int)Math.Round(seconds)));
     }
 
+    /// <summary>
+    /// How many seconds of production until the village holds <paramref name="cost"/>, 0 if it does already,
+    /// or why it never will. Counted from a village settled to now, at today's rates: what queued levels
+    /// will add is not promised.
+    /// </summary>
+    public (double? Seconds, AffordBlocker? Blocker) UntilAffordable(ResourceAmounts cost, double speed)
+    {
+        var rate = HourlyProduction(speed);
+        (double Have, double Need, double PerHour)[] parts =
+            [(Wood, cost.Wood, rate.Wood), (Clay, cost.Clay, rate.Clay), (Iron, cost.Iron, rate.Iron)];
+        var short_ = parts.Where(part => part.Have < part.Need).ToList();
+
+        // More than fits can still be in store, after a refund or an admin's gift; only what is short has to fit.
+        if (short_.Any(part => part.Need > Capacity))
+        {
+            return (null, AffordBlocker.Capacity);
+        }
+
+        if (short_.Any(part => part.PerHour <= 0))
+        {
+            return (null, AffordBlocker.NoProduction);
+        }
+
+        return (short_.Select(part => (part.Need - part.Have) * 3600 / part.PerHour).DefaultIfEmpty(0).Max(), null);
+    }
+
     public IEnumerable<BuildingRequirement> MissingRequirements(int buildingId) =>
         GameRules.Requirements(buildingId).Where(required => LevelOf(required.BuildingId) < required.Level);
 

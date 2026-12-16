@@ -31,6 +31,7 @@ export default function TradeForm({ village, target, others = [], reload, submit
 
   return (
     <form
+      className="market"
       onSubmit={(event) => {
         event.preventDefault()
         setSent(false)
@@ -52,38 +53,53 @@ export default function TradeForm({ village, target, others = [], reload, submit
           {error}
         </p>
       )}
-      {!target && others.length > 0 && (
-        <div className="toolbar">
-          {tr.ownVillages}:
-          {others.map((other) => (
-            <button
-              key={other.id}
-              type="button"
-              onClick={() => {
-                setX(String(other.x))
-                setY(String(other.y))
+      {!target && (
+        <fieldset className="market-card">
+          <legend>{tr.sendWhere}</legend>
+          <div className="market-where">
+          {others.length > 0 && (
+            <select
+              aria-label={tr.ownVillages}
+              // Follows the coordinates, so typing others by hand clears the choice.
+              value={others.find((other) => x === String(other.x) && y === String(other.y))?.id ?? ''}
+              onChange={(event) => {
+                const other = others.find((v) => v.id === event.target.value)
+                setX(other ? String(other.x) : '')
+                setY(other ? String(other.y) : '')
               }}
             >
-              {other.name} ({other.x}|{other.y})
-            </button>
-          ))}
-        </div>
+              <option value="">{tr.ownVillages}</option>
+              {others.map((other) => (
+                <option key={other.id} value={other.id}>
+                  {other.name} ({other.x}|{other.y})
+                </option>
+              ))}
+            </select>
+          )}
+          <TargetFields x={x} y={y} onX={setX} onY={setY} />
+          </div>
+        </fieldset>
       )}
-      <div className="fields">
-        {!target && <TargetFields x={x} y={y} onX={setX} onY={setY} />}
+      <fieldset className="market-card">
+        <legend>{tr.sendWhat}</legend>
         {resources.map(([key, label]) => (
-          <div key={key} className="amount-row">
-            <label>
-              <img className="amount-icon" src={`/assets/hud/icon-${key}.webp`} alt="" />
-              <span>{label}</span>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={load[key]}
-                onChange={(event) => setLoad((old) => ({ ...old, [key]: event.target.value }))}
-              />
+          <div key={key} className="market-amount">
+            <img src={`/assets/hud/icon-${key}.webp`} alt="" />
+            <label htmlFor={`send-${key}`}>
+              {label}
+              <small>
+                {tr.inStore}: {Math.floor(Number(village.resources[key]))}
+              </small>
             </label>
+            <input
+              id={`send-${key}`}
+              type="number"
+              min="0"
+              step="1"
+              placeholder="0"
+              value={load[key]}
+              onChange={(event) => setLoad((old) => ({ ...old, [key]: event.target.value }))}
+            />
             <button
               type="button"
               className="max"
@@ -98,15 +114,16 @@ export default function TradeForm({ village, target, others = [], reload, submit
             </button>
           </div>
         ))}
-      </div>
+      </fieldset>
       {total > 0 && (
-        <p>
-          {tr.merchants}: {needed} / {village.merchants.free}
+        <p className="market-summary">
+          <span>
+            {tr.merchants}: <b>{needed}</b> / {village.merchants.free}
+          </span>
           {(target || (x !== '' && y !== '')) && distance > 0 && (
-            <>
-              {' '}
-              · {tr.travelTime}: {duration(Math.ceil(distance * Number(village.merchants.secondsPerField)))}
-            </>
+            <span>
+              {tr.travelTime}: <b>{duration(Math.ceil(distance * Number(village.merchants.secondsPerField)))}</b>
+            </span>
           )}
         </p>
       )}

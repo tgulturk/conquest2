@@ -469,6 +469,54 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.ToTable("Stationed");
                 });
 
+            modelBuilder.Entity("Conquest.Domain.Villages.TradeOffer", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Give")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("GiveAmount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Want")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("WantAmount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("VillageId");
+
+                    b.ToTable("TradeOffers");
+                });
+
             modelBuilder.Entity("Conquest.Domain.Villages.TradeReport", b =>
                 {
                     b.Property<long>("Id")
@@ -1002,6 +1050,12 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                 {
                     b.HasBaseType("Conquest.Domain.Villages.GameEvent");
 
+                    b.Property<bool>("Bound")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("Bound");
+
                     b.Property<double>("Clay")
                         .ValueGeneratedOnUpdateSometimes()
                         .HasColumnType("double precision")
@@ -1195,6 +1249,21 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("HostVillageId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Conquest.Domain.Villages.TradeOffer", b =>
+                {
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Conquest.Domain.Villages.Village", null)
+                        .WithMany()
+                        .HasForeignKey("VillageId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

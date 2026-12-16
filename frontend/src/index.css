@@ -2957,6 +2957,581 @@
     font-size: 0.8rem;
   }
 
+  /* The market: sending goods and trading them. One card per question, with room around each. */
+  .pop-body .market {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .pop-body .market > * {
+    margin: 0;
+  }
+
+  .pop-body .market h4 {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
+  .market-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0.5rem 0.9rem 0.9rem;
+    background: rgb(0 0 0 / 0.22);
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  .market-card legend {
+    padding: 0 0.4rem;
+    font-size: 0.8rem;
+    color: var(--color-gold);
+  }
+
+  .market-where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .pop-body .market-where select {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .pop-body .market-where .target {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .pop-body .market-where .target label {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-muted);
+  }
+
+  .pop-body .market-where .target input {
+    width: 4rem;
+    flex: none;
+    text-align: center;
+  }
+
+  .pop-body .market-card > input {
+    width: 100%;
+  }
+
+
+  .market-amount {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) minmax(4.5rem, 8rem) auto;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .market-amount img {
+    width: 2.2rem;
+    height: 2.2rem;
+    object-fit: contain;
+  }
+
+  .market-amount label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .market-amount small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--color-muted);
+  }
+
+  .pop-body .market-amount input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pop-body .offer-form > * {
+    margin: 0;
+  }
+
+  .pop-body form.offer-form {
+    padding-top: 0.9rem;
+  }
+
+  .offer-fields {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .offer-fields > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .offer-preview {
+    display: flex;
+    flex: 0 0 10rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: rgb(230 192 115 / 0.08);
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .offer-preview small {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+  }
+
+  .offer-preview b {
+    font-size: 1.4rem;
+    color: var(--color-gold);
+  }
+
+  /* As many of the village's offers side by side as fit: four in the full window, two on a phone. */
+  .pop-body .offer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.4rem, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .offer-grid li {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0.55rem 0.3rem;
+    min-width: 0;
+    padding: 0.6rem 0.5rem;
+    background: rgb(0 0 0 / 0.22);
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  .offer-grid .offer-goods {
+    align-items: center;
+  }
+
+  .offer-grid .offer-goods > span {
+    gap: 0.2rem;
+    font-size: 0.88rem;
+  }
+
+  .offer-grid .offer-goods img {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .offer-grid .offer-ratio {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.35rem;
+    padding-block: 0.1rem;
+  }
+
+  .pop-body .offer-grid button {
+    grid-column: 1 / -1;
+    min-height: 0;
+    padding: 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 40rem) {
+    .offer-fields {
+      flex-direction: column;
+    }
+
+    .offer-preview {
+      flex: none;
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 0.45rem 0.9rem;
+    }
+
+    .offer-preview b {
+      font-size: 1.15rem;
+    }
+  }
+
+  .offer-side {
+    display: flex;
+    align-items: end;
+    gap: 0.6rem;
+  }
+
+  .pop-body .offer-side input {
+    flex: 1;
+    min-width: 0;
+    height: 2.4rem;
+    min-height: 0;
+  }
+
+  .market-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  .market-summary b {
+    color: #f3ead2;
+  }
+
+  .pop-body .market-hint {
+    font-size: 0.78rem;
+    text-align: center;
+    color: var(--color-muted);
+  }
+
+  /* Incoming goods show here even without a market; with nothing at all the card is not drawn. */
+  .merchant-card:empty {
+    display: none;
+  }
+
+  .merchant-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+    padding: 0.8rem 0.9rem;
+    background: rgb(0 0 0 / 0.22);
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  .merchant-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 0.8rem;
+    font-size: 0.85rem;
+  }
+
+  .merchant-count b {
+    font-size: 1.25rem;
+    color: #f3ead2;
+  }
+
+  .merchant-count small,
+  .merchant-trips small {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .merchant-bar {
+    height: 0.4rem;
+    overflow: hidden;
+    background: rgb(0 0 0 / 0.4);
+    border-radius: 999px;
+  }
+
+  .merchant-bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #8a6a35, #e6c073);
+    border-radius: inherit;
+    transition: width 0.3s;
+  }
+
+  .pop-body .merchant-trips {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .merchant-trips li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.82rem;
+  }
+
+  .merchant-trips li:last-child {
+    padding-bottom: 0;
+  }
+
+  .merchant-trips li > span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .merchant-trips time {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-gold);
+  }
+
+  .pop-body .merchant-trips button {
+    min-height: 0;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  .offer-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.6rem 1rem 1.4rem;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgb(230 192 115 / 0.1), transparent 70%), rgb(0 0 0 / 0.22);
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  .offer-empty > span {
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 0.3rem;
+  }
+
+  .offer-empty img {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.55));
+  }
+
+  .offer-empty img:nth-child(2) {
+    width: 3.8rem;
+    height: 3.8rem;
+    margin: 0 -0.4rem;
+  }
+
+  .offer-empty strong {
+    color: #f3ead2;
+  }
+
+  .pop-body .offer-empty p {
+    max-width: 17rem;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
+  .pop-body .offer-empty button {
+    margin-top: 0.5rem;
+    padding: 0.4rem 1.4rem;
+  }
+
+  .offer-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.6rem 1rem;
+  }
+
+  .offer-filter,
+  .offer-sort {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .offer-filter small,
+  .offer-sort small {
+    font-size: 0.68rem;
+    color: var(--color-muted);
+  }
+
+  .offer-filter > span {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .pop-body .offer-filter button {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    min-height: 0;
+    padding: 0;
+    background: rgb(0 0 0 / 0.22);
+    border: 1px solid var(--color-line);
+    border-radius: 0.55rem;
+    box-shadow: none;
+  }
+
+  .pop-body .offer-filter button[aria-pressed='true'] {
+    background: linear-gradient(180deg, #77562c, #4d3519);
+    border-color: #c8a05a;
+  }
+
+  .offer-filter img {
+    width: 1.6rem;
+    height: 1.6rem;
+    object-fit: contain;
+  }
+
+  .offer-sort {
+    flex: 1 1 8rem;
+  }
+
+  .pop-body .offer-sort select {
+    width: 100%;
+    min-width: 0;
+    height: 2.4rem;
+    min-height: 0;
+    padding-block: 0;
+    font-size: 0.82rem;
+  }
+
+  .pop-body .offer-list {
+    margin: 0;
+    padding: 0 0.75rem;
+    list-style: none;
+    background: rgb(0 0 0 / 0.22);
+    border: 1px solid var(--color-line);
+    border-radius: 0.65rem;
+  }
+
+  /* Who and where on the left, then the two amounts and the button, in columns that line up down the list. */
+  .offer-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 9.5rem) minmax(5.6rem, 1fr) 4.8rem 4.2rem 4.8rem 5.2rem;
+    align-items: center;
+    gap: 0.3rem 0.4rem;
+    padding: 0.6rem 0;
+  }
+
+  .offer-list li + li {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .offer-time {
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-gold);
+  }
+
+  .offer-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  .offer-meta > * {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .offer-meta small,
+  .offer-goods small {
+    font-size: 0.68rem;
+    color: var(--color-muted);
+  }
+
+  .pop-body .offer-list button {
+    min-height: 0;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.78rem;
+  }
+
+  .offer-goods {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .offer-goods > span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .offer-goods img {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+  }
+
+  .offer-ratio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.15rem 0.3rem 0.25rem;
+    font-size: 0.66rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+    background: rgb(230 192 115 / 0.08);
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+  }
+
+  .offer-ratio i {
+    font-style: normal;
+    font-size: 0.85rem;
+    color: var(--color-gold);
+  }
+
+  @media (max-width: 40rem) {
+    .offer-list li {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    }
+
+    .offer-time {
+      grid-row: 1;
+      grid-column: 4;
+      text-align: right;
+    }
+
+    .offer-time:empty {
+      display: none;
+    }
+
+    .offer-meta {
+      grid-column: 1 / 4;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+
+    .offer-meta > small:first-of-type {
+      min-width: 0;
+    }
+
+    .offer-meta:empty {
+      display: none;
+    }
+  }
+
   .pop-body form > button[type='submit'] {
     width: 100%;
     margin-top: 0.6rem;

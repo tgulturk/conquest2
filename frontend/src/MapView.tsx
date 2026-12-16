@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useSearchParams } from 'react-router'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { getMap, type MapState, type MapVillage, type Village } from './api/client'
 import AttackForm from './AttackForm'
 import { errorText } from './errorText'
@@ -224,10 +224,17 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
   // Without a rally point the server sends no troops anywhere.
   const rallyPoint = current.buildings.some((building) => Number(building.id) === 6 && Number(building.level) > 0)
 
-  const facts: [string, string][] = [
+  const facts: [string, ReactNode][] = [
     [tr.villageName, village.name],
-    [tr.owner, village.owner ?? tr.bandit],
-    ...(village.clanTag ? [[tr.clan, `${village.clanName} [${village.clanTag}]`] as [string, string]] : []),
+    [
+      tr.owner,
+      village.owner === null ? (
+        tr.bandit
+      ) : (
+        <Link to={`/oyuncu?ad=${encodeURIComponent(village.owner)}`}>{village.owner}</Link>
+      ),
+    ],
+    ...(village.clanTag ? [[tr.clan, `${village.clanName} [${village.clanTag}]`] as [string, ReactNode]] : []),
     [tr.points, String(village.points)],
     [tr.coordinates, `(${target.x} | ${target.y})`],
     [tr.distance, distance.toFixed(1)],

@@ -23,6 +23,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<BattleReport> BattleReports => Set<BattleReport>();
     public DbSet<MerchantTrip> Trades => Set<MerchantTrip>();
     public DbSet<TradeReport> TradeReports => Set<TradeReport>();
+    public DbSet<TradeOffer> TradeOffers => Set<TradeOffer>();
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<Clan> Clans => Set<Clan>();
     public DbSet<ClanMember> ClanMembers => Set<ClanMember>();
@@ -129,11 +130,24 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
                 .OnDelete(DeleteBehavior.Restrict);
             trip.Property(t => t.TargetVillageId).HasColumnName("TargetVillageId");
             trip.Property(t => t.Returning).HasColumnName("Returning");
+            trip.Property(t => t.Bound).HasColumnName("Bound").HasDefaultValue(false);
             trip.Property(t => t.SentAt).HasColumnName("SentAt");
             trip.Property(t => t.TravelSeconds).HasColumnName("TravelSeconds");
             trip.Property(t => t.Wood).HasColumnName("ArmyMovement_Wood");
             trip.Property(t => t.Clay).HasColumnName("ArmyMovement_Clay");
             trip.Property(t => t.Iron).HasColumnName("ArmyMovement_Iron");
+        });
+
+        builder.Entity<TradeOffer>(offer =>
+        {
+            offer.Property(o => o.Version).IsRowVersion();
+            offer.Property(o => o.Give).HasConversion<string>().HasMaxLength(10);
+            offer.Property(o => o.Want).HasConversion<string>().HasMaxLength(10);
+            offer.Ignore(o => o.Merchants);
+            offer.HasIndex(o => o.VillageId);
+            offer.HasIndex(o => o.OwnerId);
+            offer.HasOne<Village>().WithMany().HasForeignKey(o => o.VillageId);
+            offer.HasOne<User>().WithMany().HasForeignKey(o => o.OwnerId);
         });
 
         builder.Entity<TradeReport>(report =>

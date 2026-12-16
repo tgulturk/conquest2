@@ -4,6 +4,7 @@ type Schemas = components['schemas']
 export type Village = Schemas['VillageResponse']
 export type Report = Schemas['ReportResponse']
 export type TradeReport = Schemas['TradeReportResponse']
+export type TradeOffer = Schemas['TradeOfferResponse']
 export type MapState = Schemas['MapState']
 export type MapVillage = Schemas['MapVillage']
 export type Ranking = Schemas['Ranking']
@@ -104,6 +105,14 @@ export const getMap = async () => read<MapState>(await fetch('/api/map'))
 export const getTradeReports = async () => read<TradeReport[]>(await fetch('/api/trade-reports'))
 export const sendResources = (villageId: string, request: Schemas['TradeRequest']) =>
   post(`/api/villages/${villageId}/trades`, request)
+export const getTradeOffers = async (villageId: string) =>
+  read<TradeOffer[]>(await fetch(`/api/villages/${villageId}/trade-offers`))
+export const createTradeOffer = (villageId: string, request: Schemas['TradeOfferRequest']) =>
+  post(`/api/villages/${villageId}/trade-offers`, request)
+export const withdrawTradeOffer = (villageId: string, offerId: number) =>
+  send('DELETE', `/api/villages/${villageId}/trade-offers/${offerId}`)
+export const acceptTradeOffer = (villageId: string, offerId: number) =>
+  post(`/api/villages/${villageId}/trade-offers/${offerId}/acceptances`)
 export const recallTrade = (villageId: string, tripId: number) =>
   send('DELETE', `/api/villages/${villageId}/trades/${tripId}`)
 

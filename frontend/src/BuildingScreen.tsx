@@ -4,7 +4,7 @@ import Asset from './Asset'
 import { buildingPictures } from './assets'
 import AttackForm from './AttackForm'
 import Cost from './Cost'
-import { duration, resources, stockAt, unitBuilding } from './format'
+import { dateTime, duration, resources, stockAt, unitBuilding } from './format'
 import { buildingIcons } from './icons'
 import { tr } from './i18n/tr'
 import MarchSection from './MarchSection'
@@ -73,6 +73,12 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
 
   const stock = (key: (typeof resources)[number][0]) => stockAt(village, key, elapsed)
 
+  /** When production will have paid for a level, or why it never will. */
+  const affordable = (next: NonNullable<Building['next']>) =>
+    next.affordableAt
+      ? `${tr.affordableAt}: ${dateTime(next.affordableAt)}`
+      : (tr.affordableNever[next.blocker ?? ''] ?? '')
+
   /** The price of the next level, what stands in the way of it, and the button. */
   const upgrade = (target: Building) => {
     const next = target.next
@@ -86,7 +92,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
         : village.queue.length >= Number(village.queueSize)
           ? tr.queueFull
           : resources.some(([key]) => stock(key) < Number(next.cost[key]))
-            ? tr.notEnough
+            ? `${tr.notEnough} · ${affordable(next)}`
             : ''
     return (
       <span className="upgrade">

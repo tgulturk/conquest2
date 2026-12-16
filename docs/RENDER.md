@@ -33,7 +33,7 @@ Host=HOST;Port=5432;Database=postgres;Username=USER;Password=PAROLA;SSL Mode=Req
 1. [render.com](https://render.com) → GitHub ile giriş → **New → Web Service** → `tgulturk/conquest2`.
 2. Ayarlar:
    - **Name:** örneğin `conquest-deneme` (adres `https://conquest-deneme.onrender.com` olur)
-   - **Branch:** `asama-10`
+   - **Branch:** `main`
    - **Region:** Frankfurt
    - **Language:** Docker
    - **Dockerfile Path:** `./deploy/Dockerfile.render`
@@ -75,6 +75,14 @@ RateLimiting__ChatPerMinute=200
 
 ## 6. Bilinmesi gerekenler
 
-- `asama-10` dalına her push yeni dağıtım başlatır. Dağıtım sırasında eski ve yeni kopya kısa süre birlikte çalışır, yani iki olay işleyici olur; kimsenin oynamadığı bir saatte push edin.
+- `main` dalına her push, testler geçince yeni dağıtım başlatır. Dağıtım sırasında eski ve yeni kopya kısa süre birlikte çalışır, yani iki olay işleyici olur; kimsenin oynamadığı bir saatte push edin.
 - Supabase Free otomatik yedek vermez. Deneme verisi önemliyse ara sıra `pg_dump` alın.
 - Loglar Render'da **Logs** sekmesindedir; Seq yoktur.
+
+## Yeni sürüm yayınlama
+
+Canlı sürüm `main` branch'inden çıkar. `main`'e push edilince GitHub Actions testleri çalıştırır, testler geçerse Render'ın deploy hook'unu çağırır. Diğer branch'lere push canlıyı etkilemez.
+
+Bir kereye mahsus: Render → Settings → Deploy Hook adresi, GitHub reposunda Settings → Secrets and variables → Actions altına `RENDER_DEPLOY_HOOK` adıyla eklenir.
+
+Migration'lar deploy sırasında canlı veritabanına otomatik uygulanır ve Supabase Free'de otomatik yedek yoktur.

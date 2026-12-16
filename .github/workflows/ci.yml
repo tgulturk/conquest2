@@ -36,3 +36,19 @@ jobs:
         run: |
           npm --prefix frontend run lint
           npm --prefix frontend run build
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: render-deploy
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK secret is not set, skipping deploy"
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK&ref=$GITHUB_SHA" > /dev/null

@@ -159,10 +159,10 @@ public sealed class SupportTests : ConstructionTest
         var (boss, camp) = await Player("Boss");
         await SetUnits(home, (UnitIds.Spearman, 300));
         await SetUnits(away, (UnitIds.Spearman, 100));
-        await SetUnits(camp, (UnitIds.Axeman, 120));
+        await SetUnits(camp, (UnitIds.Axeman, 100));
         await Station(deniz, home, away, (UnitIds.Spearman, 300));
 
-        await Succeeds(Attack(boss, camp, away, (UnitIds.Axeman, 120)));
+        await Succeeds(Attack(boss, camp, away, (UnitIds.Axeman, 100)));
         Clock.Advance(TimeSpan.FromHours(12));
         await ProcessEvents();
 

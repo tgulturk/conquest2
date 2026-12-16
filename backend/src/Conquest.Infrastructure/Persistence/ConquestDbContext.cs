@@ -31,6 +31,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<ClanRelation> ClanRelations => Set<ClanRelation>();
     public DbSet<ClanMessage> ClanMessages => Set<ClanMessage>();
     public DbSet<NewsItem> News => Set<NewsItem>();
+    public DbSet<Feedback> Feedback => Set<Feedback>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
@@ -168,6 +169,14 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             report.HasIndex(r => new { r.DefenderId, r.At });
             report.HasOne<User>().WithMany().HasForeignKey(r => r.AttackerId).OnDelete(DeleteBehavior.SetNull);
             report.HasOne<User>().WithMany().HasForeignKey(r => r.DefenderId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Feedback>(feedback =>
+        {
+            feedback.Property(f => f.Body).HasMaxLength(Persistence.Feedback.MaxBodyLength);
+            feedback.HasIndex(f => f.CreatedAt);
+            feedback.HasIndex(f => f.UserId);
+            feedback.HasOne<User>().WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<Message>(message =>

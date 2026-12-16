@@ -125,6 +125,7 @@ export const getNotices = () => get<Notices>('/api/notices')
 
 export const getMessages = (box: Mailbox) => get<MailItem[]>(`/api/messages/${box}`)
 export const sendMessage = (request: Schemas['MessageRequest']) => post('/api/messages', request)
+export const sendFeedback = (request: Schemas['FeedbackRequest']) => post('/api/feedback', request)
 export const readMessages = (ids: number[]) => post('/api/messages/read', { ids })
 export const restoreMessages = (ids: number[]) => post('/api/messages/restore', { ids })
 export const deleteMessages = (box: Mailbox, ids: number[]) => post(`/api/messages/${box}/delete`, { ids })

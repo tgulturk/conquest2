@@ -235,6 +235,37 @@ internal sealed class PlayerService(
         return null;
     }
 
+    public async Task<string?> SendFeedbackAsync(
+        Guid userId, string kind, string body, CancellationToken cancellationToken)
+    {
+        // By name only: TryParse would also take any number.
+        if (!Enum.GetNames<FeedbackKind>().Contains(kind))
+        {
+            return "InvalidFeedbackKind";
+        }
+
+        body = body.Trim();
+        if (body.Length == 0)
+        {
+            return "EmptyFeedback";
+        }
+
+        if (body.Length > Feedback.MaxBodyLength)
+        {
+            return "FeedbackTooLong";
+        }
+
+        db.Feedback.Add(new Feedback
+        {
+            UserId = userId,
+            Kind = Enum.Parse<FeedbackKind>(kind),
+            Body = body,
+            CreatedAt = time.GetUtcNow(),
+        });
+        await db.SaveChangesAsync(cancellationToken);
+        return null;
+    }
+
     public Task MarkMessagesReadAsync(Guid userId, long[] ids, CancellationToken cancellationToken) =>
         db.Messages
             .Where(m => ids.Contains(m.Id) && m.RecipientId == userId)

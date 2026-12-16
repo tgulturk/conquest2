@@ -29,6 +29,9 @@ public interface IAdminService
     /// </summary>
     Task<(string? Error, AdminArrival? Old)> ArriveNowAsync(long movementId, CancellationToken cancellationToken);
 
+    /// <summary>What players sent in through the bug button, the newest first.</summary>
+    Task<AdminFeedbackPage> FeedbackAsync(int page, CancellationToken cancellationToken);
+
     Task<AdminWorld> WorldAsync(CancellationToken cancellationToken);
 
     /// <summary>
@@ -39,6 +42,12 @@ public interface IAdminService
 }
 
 public sealed record AdminWorld(double Speed);
+
+public sealed record AdminFeedbackPage(int Total, int PageSize, IReadOnlyList<AdminFeedback> Items);
+
+/// <summary>A bug report or a suggestion. The player is null once that account is deleted.</summary>
+public sealed record AdminFeedback(
+    long Id, Guid? PlayerId, string? Player, string Kind, string Body, DateTimeOffset At);
 
 public sealed record AdminArrival(Guid VillageId, Guid TargetVillageId, DateTimeOffset DueAt);
 

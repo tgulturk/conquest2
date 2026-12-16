@@ -1974,6 +1974,38 @@
         }
       }
     },
+    "/api/feedback": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/messages/read": {
       "post": {
         "tags": [
@@ -3316,6 +3348,40 @@
         }
       }
     },
+    "/api/catalkopru/feedback": {
+      "get": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedbackPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/catalkopru/world": {
       "get": {
         "tags": [
@@ -3549,6 +3615,82 @@
           "dueAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "AdminFeedback": {
+        "required": [
+          "id",
+          "playerId",
+          "player",
+          "kind",
+          "body",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "playerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "player": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AdminFeedbackPage": {
+        "required": [
+          "total",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminFeedback"
+            }
           }
         }
       },
@@ -4922,6 +5064,21 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "FeedbackRequest": {
+        "required": [
+          "kind",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
           }
         }
       },

@@ -54,7 +54,7 @@ function Drawer({ side, className = '', title, tip, badge, counts = [], open, on
         <i />
       </button>
       <h3 className="drawer-title">{title}</h3>
-      {children}
+      {side === 'right' ? <div className="drawer-scroll">{children}</div> : children}
     </aside>
   )
 }

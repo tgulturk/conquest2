@@ -406,8 +406,25 @@ export const tr = {
     string
   >,
 
+  feedback: {
+    button: 'Hata bildir veya öneri yaz',
+    title: 'Bildirim',
+    kind: 'Tür',
+    kinds: { Bug: 'Hata bildirimi', Suggestion: 'Öneri' } as Record<string, string>,
+    message: 'Mesaj',
+    placeholders: {
+      Bug: 'Ne oldu? Hangi ekranda, ne yaparken?',
+      Suggestion: 'Ne eklesek daha iyi olur?',
+    } as Record<string, string>,
+    send: 'Gönder',
+    sent: 'Bildirimin kaydedildi. Teşekkürler!',
+  },
+
   admin: {
     title: 'Yönetim',
+    feedback: 'Bildirimler',
+    noFeedback: 'Henüz bildirim yok.',
+    feedbackAt: 'Tarih',
     logout: 'Çıkış',
     players: 'Oyuncular',
     movements: 'Hareketler',
@@ -454,6 +471,9 @@ export const tr = {
   },
 
   errors: {
+    EmptyFeedback: 'Mesaj boş olamaz.',
+    FeedbackTooLong: 'Mesaj en çok 2000 karakter olabilir.',
+    InvalidFeedbackKind: 'Geçersiz bildirim türü.',
     AdminSignedOut: 'Oturum kapandı. Yeniden giriş yap.',
     AdminNotFound: 'Bulunamadı. Silinmiş veya tamamlanmış olabilir.',
     InvalidSpeed: 'Hız 0\'dan büyük ve en çok 1000 olmalı.',

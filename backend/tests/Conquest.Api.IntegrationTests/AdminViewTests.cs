@@ -32,6 +32,7 @@ public sealed class AdminViewTests : ConstructionTest
     [InlineData("/api/catalkopru/players/00000000-0000-0000-0000-000000000001")]
     [InlineData("/api/catalkopru/villages/00000000-0000-0000-0000-000000000001")]
     [InlineData("/api/catalkopru/movements")]
+    [InlineData("/api/catalkopru/feedback")]
     public async Task The_views_are_closed_to_players(string url)
     {
         var (deniz, _) = await Player("Deniz");

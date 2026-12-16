@@ -6,6 +6,7 @@ import { errorText } from '../errorText'
 import { tr } from '../i18n/tr'
 import Splash from '../Splash'
 import { getWorld, hasSession, login, logout, onSignedOut, setSpeed } from './api'
+import Feedback from './Feedback'
 import Movements from './Movements'
 import { PlayerList, PlayerPage } from './Players'
 import { useCommand, useLive } from './hooks'
@@ -104,6 +105,7 @@ export default function AdminApp() {
             {tr.admin.players}
           </NavLink>
           <NavLink to="/hareketler">{tr.admin.movements}</NavLink>
+          <NavLink to="/bildirimler">{tr.admin.feedback}</NavLink>
           <NavLink to="/dunya">{tr.admin.world}</NavLink>
           <button
             type="button"
@@ -125,6 +127,7 @@ export default function AdminApp() {
             <Route path="/oyuncular/:id" element={<PlayerPage />} />
             <Route path="/koyler/:id" element={<VillagePage />} />
             <Route path="/hareketler" element={<Movements />} />
+            <Route path="/bildirimler" element={<Feedback />} />
             <Route path="/dunya" element={<World />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -168,6 +168,9 @@ public static class AdminEndpoints
             return TypedResults.NoContent();
         });
 
+        admin.MapGet("/feedback", async (IAdminService feedback, CancellationToken ct, int page = 1) =>
+            TypedResults.Ok(await feedback.FeedbackAsync(page, ct)));
+
         admin.MapGet("/world", async (IAdminService world, CancellationToken ct) =>
             TypedResults.Ok(await world.WorldAsync(ct)));
 

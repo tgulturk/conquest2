@@ -2459,6 +2459,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FeedbackRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/messages/read": {
         parameters: {
             query?: never;
@@ -4143,6 +4189,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalkopru/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminFeedbackPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalkopru/world": {
         parameters: {
             query?: never;
@@ -4364,6 +4447,24 @@ export interface components {
             level: number | string;
             /** Format: date-time */
             dueAt: string;
+        };
+        AdminFeedback: {
+            /** Format: int64 */
+            id: number | string;
+            /** Format: uuid */
+            playerId: null | string;
+            player: null | string;
+            kind: string;
+            body: string;
+            /** Format: date-time */
+            at: string;
+        };
+        AdminFeedbackPage: {
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            items: components["schemas"]["AdminFeedback"][];
         };
         AdminIncoming: {
             /** Format: int64 */
@@ -4683,6 +4784,10 @@ export interface components {
         };
         ErrorResponse: {
             errors: string[];
+        };
+        FeedbackRequest: {
+            kind: string;
+            body: string;
         };
         HealthResponse: {
             status: string;

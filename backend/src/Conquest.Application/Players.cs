@@ -57,6 +57,11 @@ public interface IPlayerService
     Task<string?> SendMessageAsync(
         Guid userId, string to, string subject, string body, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Keeps a bug report or a suggestion for the admins. Returns null on success, otherwise an error code.
+    /// </summary>
+    Task<string?> SendFeedbackAsync(Guid userId, string kind, string body, CancellationToken cancellationToken);
+
     Task MarkMessagesReadAsync(Guid userId, long[] ids, CancellationToken cancellationToken);
 
     /// <summary>

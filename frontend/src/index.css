@@ -626,6 +626,12 @@
     border-radius: 0.6em 0 0 0.6em;
   }
 
+  /* A long list of troops scrolls, and stops short of the bug button in the corner. */
+  .drawer-scroll {
+    max-height: max(3.5em, calc(var(--drawer-room) - 3em - 3.6rem));
+    overflow-y: auto;
+  }
+
   .drawer.left.shut {
     translate: -100% 0;
   }
@@ -3764,6 +3770,61 @@
   .scene-zoom svg {
     width: 1.8rem;
     height: 1.8rem;
+  }
+
+  /* Under the drawers (190), so that an open one covers it. */
+  .scene-bug {
+    position: absolute;
+    z-index: 185;
+    right: calc(0.6rem + env(safe-area-inset-right));
+    bottom: calc(0.6rem + env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 2.5rem;
+    height: 2.5rem;
+    min-height: 0;
+    padding: 0.55rem;
+    color: #f3ead2;
+    background:
+      linear-gradient(180deg, rgb(255 236 200 / 0.16), rgb(255 236 200 / 0) 45%),
+      linear-gradient(135deg, rgb(92 62 36 / 0.75), rgb(44 29 17 / 0.7));
+    backdrop-filter: blur(14px) saturate(1.5);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    border: 1px solid rgb(214 170 105 / 0.55);
+    border-radius: 50%;
+    box-shadow:
+      inset 0 1px 0 rgb(255 240 210 / 0.45),
+      0 0.4em 1.2em rgb(0 0 0 / 0.35);
+  }
+
+  .scene-bug svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .scene-bug:hover {
+    color: var(--color-bg);
+    background: var(--color-gold);
+  }
+
+  .feedback-form .choices {
+    margin-bottom: 0.8rem;
+  }
+
+  .feedback-form label:has(textarea) {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .admin-feedback td:last-child {
+    min-width: 16rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-feedback td {
+    vertical-align: top;
   }
 
   .scene-gear:hover,

@@ -10,6 +10,7 @@ export type VillageRef = Schemas['AdminVillageRef']
 export type Movement = Schemas['AdminMovement']
 export type MovementPage = Schemas['AdminMovementPage']
 export type Resources = Schemas['AdminResources']
+export type FeedbackPage = Schemas['AdminFeedbackPage']
 type World = Schemas['AdminWorld']
 
 const root = '/api/catalkopru'
@@ -86,6 +87,8 @@ export const finish = (id: string, queue: 'construction' | 'training' | 'researc
 export const getMovements = (kind: string, player: string, page: number) =>
   get<MovementPage>(`/movements?${new URLSearchParams({ kind, player, page: String(page) })}`)
 export const arrive = (id: number | string) => post(`/movements/${id}/arrive`)
+
+export const getFeedback = (page: number) => get<FeedbackPage>(`/feedback?page=${page}`)
 
 export const getWorld = () => get<World>('/world')
 export const setSpeed = (speed: number) => post('/world/speed', { speed })

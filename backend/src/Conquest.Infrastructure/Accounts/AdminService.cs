@@ -62,6 +62,26 @@ internal sealed class AdminService(
         }
     }
 
+    public async Task<AdminFeedbackPage> FeedbackAsync(int page, CancellationToken cancellationToken)
+    {
+        var total = await db.Feedback.CountAsync(cancellationToken);
+        var rows = await db.Feedback.AsNoTracking()
+            .OrderByDescending(f => f.CreatedAt).ThenByDescending(f => f.Id)
+            .Skip(Skipped(page))
+            .Take(PageSize)
+            .Select(f => new
+            {
+                Feedback = f,
+                Player = db.Users.Where(u => u.Id == f.UserId).Select(u => u.UserName).FirstOrDefault(),
+            })
+            .ToListAsync(cancellationToken);
+
+        return new AdminFeedbackPage(total, PageSize, rows
+            .Select(r => new AdminFeedback(
+                r.Feedback.Id, r.Feedback.UserId, r.Player, r.Feedback.Kind.ToString(), r.Feedback.Body, r.Feedback.CreatedAt))
+            .ToList());
+    }
+
     public async Task<AdminWorld> WorldAsync(CancellationToken cancellationToken) =>
         new(await db.Worlds.Where(w => w.Id == World.DefaultId).Select(w => w.Speed).SingleAsync(cancellationToken));
 

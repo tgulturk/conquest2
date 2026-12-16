@@ -4,6 +4,7 @@ import type { Village } from './api/client'
 import Asset from './Asset'
 import { villageBackground, wallStage } from './assets'
 import { pictureSrc } from './quality'
+import FeedbackButton from './FeedbackButton'
 import { tr } from './i18n/tr'
 import ResourceHud from './ResourceHud'
 import SidePanels from './SidePanels'
@@ -309,6 +310,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
       </svg>
       {tr.map}
     </button>
+    <FeedbackButton />
     </div>
   )
 }

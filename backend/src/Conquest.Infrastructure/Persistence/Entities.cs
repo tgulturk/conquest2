@@ -29,6 +29,27 @@ public sealed class UserProfile
     public long? AvatarVersion { get; set; }
 }
 
+public enum FeedbackKind
+{
+    Bug,
+    Suggestion,
+}
+
+/// <summary>A bug report or a suggestion a player left for the admins.</summary>
+public sealed class Feedback
+{
+    public const int MaxBodyLength = 2000;
+
+    public long Id { get; set; }
+
+    /// <summary>Null once the account is deleted.</summary>
+    public Guid? UserId { get; set; }
+
+    public FeedbackKind Kind { get; set; }
+    public required string Body { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
 public sealed class LoginRecord
 {
     public long Id { get; set; }

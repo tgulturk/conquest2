@@ -7,6 +7,7 @@ namespace Conquest.Api;
 public sealed record IdsRequest(long[] Ids);
 public sealed record MessageRequest(string To, string Subject, string Body);
 public sealed record AboutRequest(string About);
+public sealed record FeedbackRequest(string Kind, string Body);
 public sealed record AvatarRequest(byte[] Image);
 
 public static class PlayerEndpoints
@@ -76,6 +77,14 @@ public static class PlayerEndpoints
                 VillageEndpoints.UserId(user), request.To ?? "", request.Subject ?? "", request.Body ?? "", ct);
             return error is null ? TypedResults.NoContent() : TypedResults.BadRequest(new ErrorResponse([error]));
         }).RequireRateLimiting(RateLimiting.MessagePolicy);
+
+        api.MapPost("/feedback", async Task<Results<NoContent, BadRequest<ErrorResponse>>> (
+            FeedbackRequest request, ClaimsPrincipal user, IPlayerService players, CancellationToken ct) =>
+        {
+            var error = await players.SendFeedbackAsync(
+                VillageEndpoints.UserId(user), request.Kind ?? "", request.Body ?? "", ct);
+            return error is null ? TypedResults.NoContent() : TypedResults.BadRequest(new ErrorResponse([error]));
+        }).RequireRateLimiting(RateLimiting.FeedbackPolicy);
 
         api.MapPost("/messages/read", async (
             IdsRequest request, ClaimsPrincipal user, IPlayerService players, CancellationToken ct) =>

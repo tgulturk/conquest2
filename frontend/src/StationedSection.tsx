@@ -1,5 +1,5 @@
 import { callBack, sendAway, type Village } from './api/client'
-import { army } from './format'
+import Empty from './Empty'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 
@@ -11,6 +11,39 @@ interface Props {
 /** Troops of this village standing in other villages, and other villages' troops standing in this one. */
 export default function StationedSection({ village, reload }: Props) {
   const { error, busy, run } = useAction(reload)
+  const list = (rows: Village['abroad'], action: string, act: (id: number) => Promise<void>) => (
+    <ul className="marches">
+      {rows.map((row) => (
+        <li key={row.id}>
+          <img className="march-picture" src="/assets/panel/icon-troops.webp" alt="" />
+          <div className="march-body">
+            <span className="march-name">
+              {row.villageName}
+              <small>
+                ({row.x}|{row.y})
+              </small>
+            </span>
+            <span className="march-chips">
+              {row.units.map(
+                (count, i) =>
+                  Number(count) > 0 && (
+                    <span key={i} title={tr.unitNames[i + 1]}>
+                      <img src={`/assets/panel/unit-${i + 1}.webp`} alt={tr.unitNames[i + 1]} />
+                      {Number(count).toLocaleString('tr-TR')}
+                    </span>
+                  ),
+              )}
+            </span>
+          </div>
+          <div className="march-side">
+            <button type="button" className="march-recall" disabled={busy} onClick={() => run(() => act(Number(row.id)))}>
+              {action}
+            </button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
   return (
     <>
       <h3>{tr.troopsAbroad}</h3>
@@ -20,41 +53,15 @@ export default function StationedSection({ village, reload }: Props) {
         </p>
       )}
       {village.abroad.length === 0 ? (
-        <p>{tr.nothingAbroad}</p>
+        <Empty text={tr.nothingAbroad} />
       ) : (
-        <ul className="rows">
-          {village.abroad.map((standing) => (
-            <li key={standing.id}>
-              <span>
-                {standing.villageName} ({standing.x}|{standing.y})
-                <br />
-                <small>{army(standing.units)}</small>
-              </span>
-              <button type="button" disabled={busy} onClick={() => run(() => callBack(village.id, Number(standing.id)))}>
-                {tr.callBack}
-              </button>
-            </li>
-          ))}
-        </ul>
+        list(village.abroad, tr.callBack, (id) => callBack(village.id, id))
       )}
       <h3>{tr.troopsHosted}</h3>
       {village.hosting.length === 0 ? (
-        <p>{tr.nobodyHosted}</p>
+        <Empty text={tr.nobodyHosted} />
       ) : (
-        <ul className="rows">
-          {village.hosting.map((guest) => (
-            <li key={guest.id}>
-              <span>
-                {guest.villageName} ({guest.x}|{guest.y})
-                <br />
-                <small>{army(guest.units)}</small>
-              </span>
-              <button type="button" disabled={busy} onClick={() => run(() => sendAway(village.id, Number(guest.id)))}>
-                {tr.sendAway}
-              </button>
-            </li>
-          ))}
-        </ul>
+        list(village.hosting, tr.sendAway, (id) => sendAway(village.id, id))
       )}
     </>
   )

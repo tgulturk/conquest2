@@ -91,27 +91,28 @@ export default function TradeForm({ village, target, others = [], reload, submit
                 {tr.inStore}: {Math.floor(Number(village.resources[key]))}
               </small>
             </label>
-            <input
-              id={`send-${key}`}
-              type="number"
-              min="0"
-              step="1"
-              placeholder="0"
-              value={load[key]}
-              onChange={(event) => setLoad((old) => ({ ...old, [key]: event.target.value }))}
-            />
-            <button
-              type="button"
-              className="max"
-              onClick={() => {
-                // What the village has, and what the free merchants can still carry beside the other two.
-                const room = Number(village.merchants.free) * Number(village.merchants.capacity) - (total - Number(load[key]))
-                const most = Math.max(0, Math.min(Math.floor(Number(village.resources[key])), room))
-                setLoad((old) => ({ ...old, [key]: String(most) }))
-              }}
-            >
-              {tr.max}
-            </button>
+            <span className="unit-count">
+              <input
+                id={`send-${key}`}
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                value={load[key]}
+                onChange={(event) => setLoad((old) => ({ ...old, [key]: event.target.value }))}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  // What the village has, and what the free merchants can still carry beside the other two.
+                  const room = Number(village.merchants.free) * Number(village.merchants.capacity) - (total - Number(load[key]))
+                  const most = Math.max(0, Math.min(Math.floor(Number(village.resources[key])), room))
+                  setLoad((old) => ({ ...old, [key]: String(most) }))
+                }}
+              >
+                {tr.max}
+              </button>
+            </span>
           </div>
         ))}
       </fieldset>

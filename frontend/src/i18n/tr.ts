@@ -107,6 +107,14 @@ export const tr = {
   nextLevel: 'sonraki seviyede',
   fullIn: 'Depo dolmasına',
   trainTitle: 'Asker yetiştir',
+  unitStats: {
+    attack: 'Saldırı',
+    infantryDefense: 'Piyade savunması',
+    cavalryDefense: 'Süvari savunması',
+    carry: 'Taşıma kapasitesi',
+    speed: 'Hız',
+  },
+  perField: '/kare',
   merchantsTitle: 'Tüccarlar',
   researchFirst: 'Araştırılmadı',
   allResearched: 'Araştırılacak birlik kalmadı.',
@@ -393,7 +401,7 @@ export const tr = {
   deleteAccountHint: 'Köylerin sahipsiz haydut köyü olarak haritada kalır. Bu işlem geri alınamaz.',
   deleteAccountConfirm: 'Hesabın kalıcı olarak silinsin mi?',
   /** What the number beside a building means, by building. */
-  effects: { 2: 'Saatlik', 3: 'Saatlik', 4: 'Saatlik', 5: 'Nüfus', 7: 'Kapasite', 11: 'Savunma %' } as Record<
+  effects: { 2: 'Saatlik', 3: 'Saatlik', 4: 'Saatlik', 5: 'Nüfus', 7: 'Kapasite', 11: 'Savunma %', 15: 'Saklanan (her hammaddeden)' } as Record<
     number,
     string
   >,

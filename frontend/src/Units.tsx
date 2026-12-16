@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { cancelResearch, cancelTraining, startResearch, train, type Village } from './api/client'
 import Cost from './Cost'
+import Empty from './Empty'
 import { duration, resources, stockAt } from './format'
 import { tr } from './i18n/tr'
+import UnitStats from './UnitStats'
 import { useAction } from './useAction'
 
 interface Props {
@@ -23,7 +25,7 @@ export function Garrison({ village }: { village: Village }) {
     <>
       <h3>{tr.garrison}</h3>
       {home.length === 0 ? (
-        <p>{tr.noUnitsHome}</p>
+        <Empty text={tr.noUnitsHome} />
       ) : (
         <ul className="garrison">
           {home.map((unit) => (
@@ -38,10 +40,32 @@ export function Garrison({ village }: { village: Village }) {
   )
 }
 
+/** The units of a building as a row of portraits; the one chosen is shown in full below. */
+function Picker({ units, selected, onSelect }: { units: Village['units']; selected: number; onSelect: (id: number) => void }) {
+  return (
+    <div className="unit-picker">
+      {units.map((unit) => {
+        const id = Number(unit.id)
+        return (
+          <button key={id} type="button" className={unit.research ? 'locked' : undefined} aria-pressed={id === selected} onClick={() => onSelect(id)}>
+            {face(id)}
+            <span>{tr.unitNames[id]}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function Training({ village, elapsed, reload, ids }: Props & { ids: number[] }) {
   const { error, busy, run } = useAction(reload)
   const [counts, setCounts] = useState<Record<number, string>>({})
   const orders = village.training.filter((order) => ids.includes(Number(order.unitId)))
+  const [selected, setSelected] = useState(0)
+  const units = village.units.filter((unit) => ids.includes(Number(unit.id)))
+  const unit = units.find((u) => Number(u.id) === selected) ?? units[0]
+  const id = Number(unit?.id)
+  const name = tr.unitNames[id]
   const stock = (key: (typeof resources)[number][0]) => stockAt(village, key, elapsed)
   // As many as the warehouse pays for and the farm feeds. For filling the field only; the server decides.
   const most = (unit: Village['units'][number]) =>
@@ -63,66 +87,59 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
           {error}
         </p>
       )}
-      <ul className="rows">
-        {village.units
-          .filter((unit) => ids.includes(Number(unit.id)))
-          .map((unit) => {
-            const id = Number(unit.id)
-            const name = tr.unitNames[id]
-            return (
-              <li key={id} className={unit.research ? 'locked' : undefined}>
-                {face(id)}
-                <span>
-                  <b>{name}</b> · {tr.home}: {unit.home}
-                  <br />
-                  <Cost cost={unit.cost} seconds={unit.trainSeconds} population={unit.population} stock={stock} />
+      {unit && (
+        <>
+          <Picker units={units} selected={id} onSelect={setSelected} />
+          <div className="unit-detail">
+            <div className="unit-title">
+              <b>{name}</b>
+              <small>
+                {tr.home}: {unit.home}
+              </small>
+            </div>
+            <UnitStats unit={unit} />
+            <Cost cost={unit.cost} seconds={unit.trainSeconds} population={unit.population} stock={stock} />
+            {unit.research ? (
+              <em className="bad">{tr.researchFirst}</em>
+            ) : unit.missing.length > 0 ? (
+              <em>{needs(unit.missing)}</em>
+            ) : (
+              <form
+                className="unit-action"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void run(async () => {
+                    await train(village.id, id, Number(counts[id]))
+                    setCounts((old) => ({ ...old, [id]: '' }))
+                  })
+                }}
+              >
+                <span className="unit-count">
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    placeholder="0"
+                    aria-label={`${name}: ${tr.count}`}
+                    value={counts[id] ?? ''}
+                    onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
+                  />
+                  <button type="button" disabled={most(unit) === 0} onClick={() => setCounts((old) => ({ ...old, [id]: String(most(unit)) }))}>
+                    {tr.max}
+                  </button>
                 </span>
-                {unit.research ? (
-                  <em className="bad">{tr.researchFirst}</em>
-                ) : unit.missing.length > 0 ? (
-                  <em>{needs(unit.missing)}</em>
-                ) : (
-                  <form
-                    className="inline"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      void run(async () => {
-                        await train(village.id, id, Number(counts[id]))
-                        setCounts((old) => ({ ...old, [id]: '' }))
-                      })
-                    }}
-                  >
-                    <span className="train-count">
-                      <input
-                        type="number"
-                        min="1"
-                        required
-                        placeholder="0"
-                        aria-label={`${name}: ${tr.count}`}
-                        value={counts[id] ?? ''}
-                        onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
-                      />
-                      <button
-                        type="button"
-                        disabled={most(unit) === 0}
-                        onClick={() => setCounts((old) => ({ ...old, [id]: String(most(unit)) }))}
-                      >
-                        {tr.max}
-                      </button>
-                    </span>
-                    <button type="submit" aria-label={`${name}: ${tr.train}`} disabled={busy}>
-                      {tr.train}
-                    </button>
-                  </form>
-                )}
-              </li>
-            )
-          })}
-      </ul>
+                <button type="submit" className="primary" aria-label={`${name}: ${tr.train}`} disabled={busy}>
+                  {tr.train}
+                </button>
+              </form>
+            )}
+          </div>
+        </>
+      )}
 
       <h3>{tr.trainingQueue}</h3>
       {orders.length === 0 ? (
-        <p>{tr.trainingEmpty}</p>
+        <Empty text={tr.trainingEmpty} />
       ) : (
         <ul className="rows">
           {orders.map((order) => (
@@ -150,6 +167,13 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
 export function Research({ village, elapsed, reload }: Props) {
   const { error, busy, run } = useAction(reload)
   const open = village.units.filter((unit) => unit.research)
+  const [selected, setSelected] = useState(0)
+  const unit = open.find((u) => Number(u.id) === selected) ?? open[0]
+  const id = Number(unit?.id)
+  const name = tr.unitNames[id]
+  const research = unit?.research
+  const order = village.research && Number(village.research.unitId) === id ? village.research : null
+  const left = order ? Math.max(0, Number(order.secondsLeft) - elapsed) : 0
 
   return (
     <>
@@ -160,55 +184,52 @@ export function Research({ village, elapsed, reload }: Props) {
         </p>
       )}
       {open.length === 0 ? (
-        <p>{tr.allResearched}</p>
+        <Empty icon="troops" text={tr.allResearched} />
       ) : (
-        <ul className="rows">
-          {open.map((unit) => {
-            const id = Number(unit.id)
-            const name = tr.unitNames[id]
-            const research = unit.research!
-            const order = village.research && Number(village.research.unitId) === id ? village.research : null
-            return (
-              <li key={id}>
-                {face(id)}
-                <span>
-                  <b>{name}</b>
-                  <br />
-                  {order ? (
-                    <>
-                      {tr.researching}: <time>{duration(Math.max(0, Number(order.secondsLeft) - elapsed))}</time>
-                    </>
-                  ) : (
-                    <Cost cost={research.cost} seconds={research.seconds} stock={(key) => stockAt(village, key, elapsed)} />
-                  )}
-                </span>
-                {order ? (
-                  <button
-                    type="button"
-                    title={tr.cancelHint}
-                    aria-label={`${name}: ${tr.cancel}`}
-                    disabled={busy}
-                    onClick={() => run(() => cancelResearch(village.id, Number(order.id)))}
-                  >
-                    {tr.cancel}
-                  </button>
-                ) : research.missing.length > 0 ? (
-                  <em>{needs(research.missing)}</em>
-                ) : (
-                  <button
-                    type="button"
-                    className="primary"
-                    aria-label={`${name}: ${tr.research}`}
-                    disabled={busy || village.research !== null}
-                    onClick={() => run(() => startResearch(village.id, id))}
-                  >
-                    {tr.research}
-                  </button>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+        <>
+          <Picker units={open.map((u) => ({ ...u, research: u.research && null }))} selected={id} onSelect={setSelected} />
+          <div className="unit-detail">
+            <div className="unit-title">
+              <b>{name}</b>
+            </div>
+            <UnitStats unit={unit} />
+            {order ? (
+              <div className="research-progress">
+                <div>
+                  <span>{tr.researching}</span>
+                  <time>{duration(left)}</time>
+                </div>
+                <progress max={Number(research!.seconds)} value={Math.max(0, Number(research!.seconds) - left)} aria-label={tr.researching} />
+              </div>
+            ) : (
+              <Cost cost={research!.cost} seconds={research!.seconds} stock={(key) => stockAt(village, key, elapsed)} />
+            )}
+            {order ? (
+              <button
+                type="button"
+                className="research-cancel"
+                title={tr.cancelHint}
+                aria-label={`${name}: ${tr.cancel}`}
+                disabled={busy}
+                onClick={() => run(() => cancelResearch(village.id, Number(order.id)))}
+              >
+                {tr.cancel}
+              </button>
+            ) : research!.missing.length > 0 ? (
+              <em>{needs(research!.missing)}</em>
+            ) : (
+              <button
+                type="button"
+                className="primary"
+                aria-label={`${name}: ${tr.research}`}
+                disabled={busy || village.research !== null}
+                onClick={() => run(() => startResearch(village.id, id))}
+              >
+                {tr.research}
+              </button>
+            )}
+          </div>
+        </>
       )}
     </>
   )

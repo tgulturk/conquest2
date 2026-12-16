@@ -55,3 +55,18 @@ for source, name in (('constructionlist.jpeg', 'icon-construction.webp'), ('unit
     piece = piece.resize((192, round(192 * piece.height / piece.width)), Image.LANCZOS)
     piece.save(out / name, lossless=True, method=6)
     print(name, piece.size)
+
+# The marches drawer: its badge is a framed square, and the icons of its rows already have transparent backgrounds
+badge = Image.open(root / 'docs' / 'art' / 'seferler.jpeg').convert('RGBA').resize((192, 192), Image.LANCZOS)
+mask = Image.new('L', badge.size, 0)
+ImageDraw.Draw(mask).rounded_rectangle((1, 1, 190, 190), radius=18, fill=255)
+badge.putalpha(mask)
+badge.save(out / 'icon-movements.webp', lossless=True, method=6)
+
+for source, name in (('attack', 'movement-outgoing'), ('incoming_attack', 'movement-incoming'), ('returning', 'movement-returning')):
+    piece = Image.open(root / 'docs' / 'art' / f'{source}.png').convert('RGBA')
+    piece = piece.crop(piece.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    piece.thumbnail((120, 120), Image.LANCZOS)
+    square = Image.new('RGBA', (128, 128))
+    square.paste(piece, ((128 - piece.width) // 2, (128 - piece.height) // 2))
+    square.save(out / f'{name}.webp', quality=90, method=6)

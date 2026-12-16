@@ -40,6 +40,10 @@ public sealed record UnitResponse(
     int Population,
     int TrainSeconds,
     double SecondsPerField,
+    int Attack,
+    int InfantryDefense,
+    int CavalryDefense,
+    int Carry,
     IReadOnlyList<RequirementResponse> Missing,
     ResearchResponse? Research);
 
@@ -435,6 +439,10 @@ public static class VillageEndpoints
                 unit.Population,
                 village.TrainingSeconds(unit.Id, speed),
                 unit.Speed / 6.0 / speed,
+                unit.Attack,
+                unit.InfantryDefense,
+                unit.CavalryDefense,
+                unit.Carry,
                 ToResponse(village.MissingUnitRequirements(unit.Id)),
                 village.HasResearched(unit.Id)
                     ? null
@@ -566,6 +574,7 @@ public static class VillageEndpoints
             BuildingIds.Timber or BuildingIds.Clay or BuildingIds.Iron => level =>
                 GameRules.HourlyProduction(level) * speed,
             BuildingIds.Farm => level => GameRules.PopulationCapacity(level),
+            BuildingIds.HiddenStore => level => GameRules.HiddenResources(level),
             BuildingIds.Warehouse => level => GameRules.ResourceCapacity(level),
             BuildingIds.Wall => level => GameRules.WallDefense(level),
             _ => null,

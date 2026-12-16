@@ -1,5 +1,8 @@
 import { recall, type Village } from './api/client'
-import { amounts, army, duration } from './format'
+import Asset from './Asset'
+import { resourcePictures } from './assets'
+import Empty from './Empty'
+import { duration, resources } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 
@@ -23,30 +26,57 @@ export default function MarchSection({ village, elapsed, reload }: Props) {
         </p>
       )}
       {village.movements.length === 0 ? (
-        <p>{tr.noMovements}</p>
+        <Empty icon="movements" text={tr.noMovements} />
       ) : (
-        <ul className="rows">
-          {village.movements.map((march) => (
-            <li key={march.id}>
-              <span>
-                {(march.support ? supportKinds : kinds)[march.kind]} · {march.villageName} ({march.x}|{march.y})
-                <br />
-                <time>{duration(Math.max(0, Number(march.secondsLeft) - elapsed))}</time>
-                {march.units && <small> · {army(march.units)}</small>}
-                {march.loot && (
-                  <small>
-                    {' '}
-                    · {tr.loot}: {amounts(march.loot)}
-                  </small>
-                )}
-              </span>
-              {Number(march.recallSecondsLeft) > elapsed && (
-                <button type="button" disabled={busy} onClick={() => run(() => recall(village.id, Number(march.id)))}>
-                  {tr.recall}
-                </button>
-              )}
-            </li>
-          ))}
+        <ul className="marches">
+          {village.movements.map((march) => {
+            const kind = (march.support ? supportKinds : kinds)[march.kind]
+            const loot = march.loot
+            return (
+              <li key={march.id} className={march.kind === 'Incoming' && !march.support ? 'alarm' : undefined}>
+                <img className="march-icon" src={`/assets/panel/movement-${march.kind.toLowerCase()}.webp`} alt={kind} title={kind} />
+                <div className="march-body">
+                  <span className="march-name">
+                    {march.villageName}
+                    <small>
+                      ({march.x}|{march.y}){march.support && ` · ${kind}`}
+                    </small>
+                  </span>
+                  {(march.units || loot) && (
+                    <span className="march-chips">
+                      {march.units?.map(
+                        (count, i) =>
+                          Number(count) > 0 && (
+                            <span key={i} title={tr.unitNames[i + 1]}>
+                              <img src={`/assets/panel/unit-${i + 1}.webp`} alt={tr.unitNames[i + 1]} />
+                              {Number(count).toLocaleString('tr-TR')}
+                            </span>
+                          ),
+                      )}
+                      {loot &&
+                        resources.map(
+                          ([key, label]) =>
+                            Math.floor(Number(loot[key])) > 0 && (
+                              <span key={key} title={`${tr.loot}: ${label}`}>
+                                <Asset picture={resourcePictures[key]} className="march-loot" />
+                                {Math.floor(Number(loot[key])).toLocaleString('tr-TR')}
+                              </span>
+                            ),
+                        )}
+                    </span>
+                  )}
+                </div>
+                <div className="march-side">
+                  <time>{duration(Math.max(0, Number(march.secondsLeft) - elapsed))}</time>
+                  {Number(march.recallSecondsLeft) > elapsed && (
+                    <button type="button" className="march-recall" disabled={busy} onClick={() => run(() => recall(village.id, Number(march.id)))}>
+                      {tr.recall}
+                    </button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </>

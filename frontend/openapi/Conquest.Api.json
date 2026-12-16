@@ -6724,6 +6724,10 @@
           "population",
           "trainSeconds",
           "secondsPerField",
+          "attack",
+          "infantryDefense",
+          "cavalryDefense",
+          "carry",
           "missing",
           "research"
         ],
@@ -6771,6 +6775,38 @@
               "string"
             ],
             "format": "double"
+          },
+          "attack": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "infantryDefense": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cavalryDefense": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "carry": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           },
           "missing": {
             "type": "array",

@@ -70,22 +70,25 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
           const id = Number(unit.id)
           return (
             <div key={id} className="amount-row">
-              <label>
+              <label htmlFor={`${stand ? 'support' : 'attack'}-unit-${id}`}>
                 <img className="amount-icon" src={`/assets/panel/unit-${id}.webp`} alt="" />
                 <span>
                   {tr.unitNames[id]} ({unit.home})
                 </span>
+              </label>
+              <span className="unit-count">
                 <input
+                  id={`${stand ? 'support' : 'attack'}-unit-${id}`}
                   type="number"
                   min="0"
                   max={Number(unit.home)}
                   value={counts[id] ?? ''}
                   onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
                 />
-              </label>
-              <button type="button" className="max" onClick={() => setCounts((old) => ({ ...old, [id]: String(unit.home) }))}>
-                {tr.max}
-              </button>
+                <button type="button" onClick={() => setCounts((old) => ({ ...old, [id]: String(unit.home) }))}>
+                  {tr.max}
+                </button>
+              </span>
             </div>
           )
         })}

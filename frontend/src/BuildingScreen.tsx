@@ -7,6 +7,7 @@ import Cost from './Cost'
 import { dateTime, duration, resources, stockAt, unitBuilding } from './format'
 import { buildingIcons } from './icons'
 import { tr } from './i18n/tr'
+import Empty from './Empty'
 import MarchSection from './MarchSection'
 import MarketSection from './MarketSection'
 import Simulator from './Simulator'
@@ -51,12 +52,15 @@ function Command({ village, elapsed, reload }: { village: Village; elapsed: numb
           <StationedSection village={village} reload={reload} />
         </>
       )}
-      {tab === 'attack' && (home ? <AttackForm key="attack" village={village} reload={reload} /> : <p>{tr.noUnitsHome}</p>)}
+      {tab === 'attack' && (home ? <AttackForm key="attack" village={village} reload={reload} /> : <Empty text={tr.noUnitsHome} />)}
       {tab === 'simulator' && <Simulator village={village} />}
       {tab === 'support' && (
         <>
-          <p>{tr.supportHint}</p>
-          {home ? <AttackForm key="support" village={village} reload={reload} stand /> : <p>{tr.noUnitsHome}</p>}
+          <aside className="hint-card">
+            <img src="/assets/panel/icon-troops.webp" alt="" />
+            <p>{tr.supportHint}</p>
+          </aside>
+          {home ? <AttackForm key="support" village={village} reload={reload} stand /> : <Empty text={tr.noUnitsHome} />}
         </>
       )}
     </>
@@ -133,7 +137,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
           <>
             <h3>{tr.construction}</h3>
             {village.queue.length === 0 ? (
-              <p>{tr.queueEmpty}</p>
+              <Empty text={tr.queueEmpty} />
             ) : (
               <ul className="rows">
                 {village.queue.map((order, index) => {

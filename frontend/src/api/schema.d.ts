@@ -5095,6 +5095,14 @@ export interface components {
             trainSeconds: number | string;
             /** Format: double */
             secondsPerField: number | string;
+            /** Format: int32 */
+            attack: number | string;
+            /** Format: int32 */
+            infantryDefense: number | string;
+            /** Format: int32 */
+            cavalryDefense: number | string;
+            /** Format: int32 */
+            carry: number | string;
             missing: components["schemas"]["RequirementResponse"][];
             research: null | components["schemas"]["ResearchResponse"];
         };

@@ -10,6 +10,19 @@ internal sealed class VillageFounder(ConquestDbContext db, TimeProvider time)
 {
     private const int Attempts = 10;
 
+    public async Task<bool> HasRoomAsync(CancellationToken cancellationToken)
+    {
+        var world = await db.Worlds.SingleAsync(w => w.Id == World.DefaultId, cancellationToken);
+        var taken = (await db.Villages
+                .Where(v => v.WorldId == world.Id)
+                .Select(v => new { v.X, v.Y })
+                .ToListAsync(cancellationToken))
+            .Select(v => (v.X, v.Y))
+            .ToHashSet();
+
+        return MapSlots.Cells.Any(cell => cell.X < world.MapSize && cell.Y < world.MapSize && !taken.Contains(cell));
+    }
+
     /// <summary>
     /// Places a village on a free clearing of the map, as far as it can from the villages already there.
     /// Returns false when every clearing is taken.

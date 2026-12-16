@@ -4,11 +4,13 @@ using Conquest.Domain.Combat;
 using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Conquest.Infrastructure.Villages;
 
 internal sealed class VillageService(
-    ConquestDbContext db, TimeProvider time, IEventProcessor events, IVillageNotifier notifier)
+    ConquestDbContext db, TimeProvider time, IEventProcessor events, IVillageNotifier notifier,
+    ILogger<VillageService> logger)
     : IVillageService
 {
     private const string NotFound = "NotFound";
@@ -365,9 +367,32 @@ internal sealed class VillageService(
         if (error is null && targetOwner is { } owner)
         {
             await notifier.VillageChangedAsync(owner, targetId, cancellationToken);
+            if (owner != userId)
+            {
+                await FlagSharedAddressAsync(userId, owner, cancellationToken);
+            }
         }
 
         return error;
+    }
+
+    /// <summary>
+    /// Goods between accounts that sign in from one address may be one person feeding themselves, or a family.
+    /// Only logged, for a person to look at; the trade stands.
+    /// </summary>
+    private async Task FlagSharedAddressAsync(Guid sender, Guid receiver, CancellationToken cancellationToken)
+    {
+        var since = time.GetUtcNow() - TimeSpan.FromDays(30);
+        var shared = await db.LoginRecords.AnyAsync(
+            mine => mine.UserId == sender && mine.Succeeded && mine.At > since
+                && db.LoginRecords.Any(theirs => theirs.UserId == receiver && theirs.Succeeded && theirs.At > since
+                    && theirs.IpAddress == mine.IpAddress),
+            cancellationToken);
+        if (shared)
+        {
+            logger.LogWarning(
+                "Trade between accounts that share a sign-in address: {SenderId} to {ReceiverId}", sender, receiver);
+        }
     }
 
     public async Task<string?> RecallTradeAsync(
@@ -521,7 +546,10 @@ internal sealed class VillageService(
     {
         for (var attempt = 1; ; attempt++)
         {
-            await events.ProcessDueAsync(cancellationToken);
+            // One reading of the clock for both: an attack that lands while the due events are being
+            // applied or the village is being read is after this command, not before it.
+            var now = time.GetUtcNow();
+            await events.ProcessDueAsync(now, cancellationToken);
             db.ChangeTracker.Clear();
 
             var village = await db.Villages
@@ -551,7 +579,6 @@ internal sealed class VillageService(
                 .Where(t => t.VillageId == villageId)
                 .ToListAsync(cancellationToken);
             var speed = await SpeedOfAsync(village, cancellationToken);
-            var now = time.GetUtcNow();
 
             foreach (var completed in village.Settle(construction, now, speed))
             {
@@ -568,9 +595,14 @@ internal sealed class VillageService(
             {
                 await db.SaveChangesAsync(cancellationToken);
             }
-            catch (DbUpdateConcurrencyException) when (attempt < Attempts)
+            catch (DbUpdateConcurrencyException)
             {
-                continue;
+                if (attempt < Attempts)
+                {
+                    continue;
+                }
+
+                return "TryAgain";
             }
 
             await notifier.VillageChangedAsync(userId, villageId, cancellationToken);

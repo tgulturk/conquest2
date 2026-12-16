@@ -63,26 +63,58 @@ public sealed class AccountTests : ApiTest
         await Succeeds(
             Post(client, "/api/auth/register", new RegisterRequest("Other", "deniz@example.test", Password)));
 
-        await Db(async db => Assert.Equal((1, 1), (await db.Users.CountAsync(), await db.Villages.CountAsync())));
+        await Db(async db => Assert.Equal((1, 0), (await db.Users.CountAsync(), await db.Villages.CountAsync())));
     }
 
     [Fact]
-    public async Task Simultaneous_registrations_get_different_clearings_until_the_map_is_full()
+    public async Task A_place_on_the_map_is_taken_by_confirming_the_address_not_by_registering()
     {
-        var client = _factory.CreateClient();
         const int side = 20;
         await Db(db => db.Worlds.ExecuteUpdateAsync(set => set.SetProperty(w => w.MapSize, side)));
         var places = MapSlots.Cells.Count(cell => cell.X < side && cell.Y < side);
 
-        await Task.WhenAll(Enumerable.Range(1, places).Select(i => Succeeds(Register(_factory.CreateClient(), $"player{i}"))));
-        await Fails(Register(client, "extra"), HttpStatusCode.BadRequest, "MapFull");
+        for (var i = 0; i <= places; i++)
+        {
+            await Succeeds(Register(_factory.CreateClient(), $"player{i}"));
+        }
+
+        await Db(async db => Assert.Equal(0, await db.Villages.CountAsync()));
+
+        var links = new List<(Guid UserId, string Token)>();
+        for (var i = 0; i <= places; i++)
+        {
+            links.Add(await LastLink($"player{i}@example.test"));
+        }
+
+        await Task.WhenAll(links.Take(places).Select(link => Succeeds(Confirm(link))));
+        await Fails(Confirm(links[^1]), HttpStatusCode.BadRequest, "MapFull");
+        await Fails(Register(_factory.CreateClient(), "extra"), HttpStatusCode.BadRequest, "MapFull");
+        await Fails(Login(_factory.CreateClient(), $"player{places}"), HttpStatusCode.Unauthorized, "EmailNotConfirmed");
 
         await Db(async db =>
         {
-            Assert.Equal(places, await db.Users.CountAsync());
             Assert.Equal(places, await db.Villages.Select(v => new { v.X, v.Y }).Distinct().CountAsync());
         });
+
+        // The link still works once there is room.
+        await Db(db => db.Worlds.ExecuteUpdateAsync(set => set.SetProperty(w => w.MapSize, 50)));
+        await Succeeds(Confirm(links[^1]));
     }
+
+    [Fact]
+    public async Task A_link_opened_many_times_at_once_gives_one_village()
+    {
+        await Succeeds(Register(_factory.CreateClient(), "Deniz"));
+        var link = await LastLink("Deniz@example.test");
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Confirm(link)));
+
+        Assert.Contains(responses, response => response.IsSuccessStatusCode);
+        await Db(async db => Assert.Equal(1, await db.Villages.CountAsync()));
+    }
+
+    private Task<HttpResponseMessage> Confirm((Guid UserId, string Token) link) =>
+        Post(_factory.CreateClient(), "/api/auth/confirm-email", new ConfirmEmailRequest(link.UserId, link.Token));
 
     [Fact]
     public async Task Registering_a_confirmed_address_again_only_writes_to_its_owner()
@@ -189,6 +221,64 @@ public sealed class AccountTests : ApiTest
 
         Clock.Advance(TimeSpan.FromHours(6));
         Assert.Equal(1, await Cleanup());
+    }
+
+    [Fact]
+    public async Task Asking_for_new_links_does_not_keep_an_unconfirmed_account_for_ever()
+    {
+        var client = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+
+        for (var i = 0; i < 4; i++)
+        {
+            Clock.Advance(TimeSpan.FromHours(20));
+            await Succeeds(Post(client, "/api/auth/resend-confirmation", new EmailRequest("Deniz@example.test")));
+        }
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<IAccountService>()
+            .DeleteUnconfirmedAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Signing_out_ends_the_session_wherever_its_cookie_is()
+    {
+        var client = _factory.CreateClient();
+        var copy = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+        var confirmation = await LastLink("Deniz@example.test");
+        await Succeeds(Post(client, "/api/auth/confirm-email", new ConfirmEmailRequest(confirmation.UserId, confirmation.Token)));
+        await Succeeds(Login(client, "Deniz"));
+        await Succeeds(Login(copy, "Deniz"));
+
+        Clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.Equal(HttpStatusCode.OK, (await copy.GetAsync("/api/villages")).StatusCode);
+
+        await Succeeds(Post(client, "/api/auth/logout", new { }));
+        Clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await copy.GetAsync("/api/villages")).StatusCode);
+    }
+
+    [Fact]
+    public async Task One_player_can_give_only_so_many_commands_a_minute()
+    {
+        var client = _factory.CreateClient();
+        await Succeeds(Register(client, "Deniz"));
+        var confirmation = await LastLink("Deniz@example.test");
+        await Succeeds(Post(client, "/api/auth/confirm-email", new ConfirmEmailRequest(confirmation.UserId, confirmation.Token)));
+        await Succeeds(Login(client, "Deniz"));
+
+        var token = await CsrfToken(client);
+        Task<HttpResponseMessage> Command() => Send(
+            client, HttpMethod.Post, "/api/reports/read", JsonContent.Create(new IdsRequest([])), token);
+        for (var i = 0; i < 120; i++)
+        {
+            await Succeeds(Command());
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Command()).StatusCode);
+        // Looking is not limited by this.
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/villages")).StatusCode);
     }
 
     [Fact]

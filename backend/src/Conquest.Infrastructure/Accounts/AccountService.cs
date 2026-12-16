@@ -8,6 +8,7 @@ using Conquest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using Npgsql;
@@ -22,6 +23,7 @@ internal sealed class AccountService(
     IEventProcessor events,
     IClanService clans,
     IOptions<EmailOptions> email,
+    ILogger<AccountService> logger,
     TimeProvider time) : IAccountService
 {
     private const int MinUserNameLength = 3;
@@ -31,6 +33,9 @@ internal sealed class AccountService(
     private const int EmailsPerHour = 3;
 
     private static readonly TimeSpan UnconfirmedLifetime = TimeSpan.FromHours(48);
+
+    /// <summary>Past this age neither a new link nor anything on its way there keeps an unconfirmed account.</summary>
+    private static readonly TimeSpan UnconfirmedMaxLifetime = TimeSpan.FromHours(72);
 
     public async Task<AccountResult> RegisterAsync(
         string userName, string emailAddress, string password, CancellationToken cancellationToken)
@@ -48,7 +53,13 @@ internal sealed class AccountService(
             return AccountResult.Failed("InvalidEmail");
         }
 
-        // The account, its village and the confirmation e-mail are stored together or not at all.
+        // Only a courtesy: the village, and with it the place on the map, is given when the address is confirmed.
+        if (!await founder.HasRoomAsync(cancellationToken))
+        {
+            return AccountResult.Failed("MapFull");
+        }
+
+        // The account and the confirmation e-mail are stored together or not at all.
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var user = new User
         {
@@ -76,11 +87,6 @@ internal sealed class AccountService(
             return violation.ConstraintName == ConquestDbContext.EmailIndex
                 ? await TellOwnerAsync(transaction, emailAddress, cancellationToken)
                 : AccountResult.Failed("DuplicateUserName");
-        }
-
-        if (!await founder.FoundAsync(user.Id, userName, cancellationToken))
-        {
-            return AccountResult.Failed("MapFull");
         }
 
         await QueueConfirmationAsync(user, cancellationToken);
@@ -119,39 +125,100 @@ internal sealed class AccountService(
     {
         var now = time.GetUtcNow();
         var limit = now - UnconfirmedLifetime;
-        // A link sent in the last day still works, so its account stays until it has expired.
+        var hardLimit = now - UnconfirmedMaxLifetime;
+        // A link sent in the last day still works, so its account stays until it has expired or is too old.
         var linkSent = now - TimeSpan.FromDays(1);
         var stale = await db.Users
             .Where(u => !u.EmailConfirmed && u.CreatedAt < limit
-                && !db.OutboxEmails.Any(e => e.To == u.Email && e.CreatedAt > linkSent))
-            .Select(u => u.Id)
+                && (u.CreatedAt < hardLimit || !db.OutboxEmails.Any(e => e.To == u.Email && e.CreatedAt > linkSent)))
+            .Select(u => new { u.Id, u.CreatedAt })
             .ToListAsync(cancellationToken);
         var deleted = 0;
 
-        foreach (var id in stale)
+        foreach (var account in stale)
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-            var villages = await db.Villages.Where(v => v.OwnerId == id).Select(v => v.Id).ToListAsync(cancellationToken);
-
-            // An army or merchant on its way there must arrive first; a later run takes the account.
-            if (await db.Movements.AnyAsync(m => villages.Contains(m.TargetVillageId), cancellationToken)
-                || await db.Trades.AnyAsync(t => villages.Contains(t.TargetVillageId), cancellationToken))
+            // One account that cannot be deleted must not keep all the others.
+            try
             {
-                continue;
+                if (await DeleteUnconfirmedAsync(account.Id, account.CreatedAt < hardLimit, cancellationToken))
+                {
+                    deleted++;
+                }
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                logger.LogError(exception, "Unconfirmed account {UserId} could not be deleted", account.Id);
             }
 
-            // Confirmed in the meantime: nothing is deleted.
-            if (await db.Users.Where(u => u.Id == id && !u.EmailConfirmed).ExecuteDeleteAsync(cancellationToken) == 0)
-            {
-                continue;
-            }
-
-            await db.Villages.Where(v => villages.Contains(v.Id)).ExecuteDeleteAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            deleted++;
+            db.ChangeTracker.Clear();
         }
 
         return deleted;
+    }
+
+    private async Task<bool> DeleteUnconfirmedAsync(Guid id, bool expired, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // Accounts from before villages waited for the confirmation still have one.
+        var villages = await db.Villages.Where(v => v.OwnerId == id).Select(v => v.Id).ToListAsync(cancellationToken);
+        var movements = await db.Movements
+            .Where(m => villages.Contains(m.TargetVillageId))
+            .ToListAsync(cancellationToken);
+        var trips = await db.Trades
+            .Where(t => villages.Contains(t.TargetVillageId))
+            .ToListAsync(cancellationToken);
+
+        // An army or merchant on its way there arrives first and a later run takes the account. Not for
+        // ever, though: otherwise sending one after another would keep the village.
+        if (!expired && (movements.Count > 0 || trips.Count > 0))
+        {
+            return false;
+        }
+
+        // Confirmed in the meantime: nothing is deleted.
+        if (await db.Users.Where(u => u.Id == id && !u.EmailConfirmed).ExecuteDeleteAsync(cancellationToken) == 0)
+        {
+            return false;
+        }
+
+        // Everything of other villages that points here goes back to them at once.
+        var stationed = await db.Stationed
+            .Where(s => villages.Contains(s.HostVillageId))
+            .ToListAsync(cancellationToken);
+        var homeIds = movements.Select(m => m.VillageId)
+            .Concat(trips.Select(t => t.VillageId))
+            .Concat(stationed.Select(s => s.HomeVillageId))
+            .Distinct()
+            .ToList();
+        var homes = await db.Villages
+            .Include(v => v.Buildings)
+            .Where(v => homeIds.Contains(v.Id))
+            .ToDictionaryAsync(v => v.Id, cancellationToken);
+
+        foreach (var movement in movements)
+        {
+            homes[movement.VillageId].Welcome(movement);
+        }
+
+        foreach (var trip in trips)
+        {
+            homes[trip.VillageId].Welcome(trip);
+        }
+
+        foreach (var row in stationed)
+        {
+            var home = homes[row.HomeVillageId];
+            home.Units = Army.Add(home.Units, row.Units);
+        }
+
+        db.Movements.RemoveRange(movements);
+        db.Trades.RemoveRange(trips);
+        db.Stationed.RemoveRange(stationed);
+        await db.SaveChangesAsync(cancellationToken);
+
+        await db.Villages.Where(v => villages.Contains(v.Id)).ExecuteDeleteAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
     }
 
     public async Task<AccountResult> ConfirmEmailAsync(Guid userId, string token)
@@ -162,8 +229,23 @@ internal sealed class AccountService(
             return AccountResult.Failed("InvalidToken");
         }
 
+        // Confirmed and given a village, or neither: with a full map the link can be tried again later.
+        // Two confirmations at once collide on the user's concurrency stamp, so only one founds a village.
+        await using var transaction = await db.Database.BeginTransactionAsync();
         var result = await users.ConfirmEmailAsync(user, decoded);
-        return result.Succeeded ? AccountResult.Success : Failed(result);
+        if (!result.Succeeded)
+        {
+            return Failed(result);
+        }
+
+        if (!await db.Villages.AnyAsync(v => v.OwnerId == userId)
+            && !await founder.FoundAsync(userId, user.UserName!, CancellationToken.None))
+        {
+            return AccountResult.Failed("MapFull");
+        }
+
+        await transaction.CommitAsync();
+        return AccountResult.Success;
     }
 
     public async Task ResendConfirmationAsync(string emailAddress, CancellationToken cancellationToken)
@@ -195,7 +277,16 @@ internal sealed class AccountService(
         return outcome;
     }
 
-    public Task SignOutAsync() => signIn.SignOutAsync();
+    public async Task SignOutAsync()
+    {
+        // Deleting the cookie would leave a copy of it working; a new stamp ends every session of the player.
+        if (await users.GetUserAsync(signIn.Context.User) is { } user)
+        {
+            await users.UpdateSecurityStampAsync(user);
+        }
+
+        await signIn.SignOutAsync();
+    }
 
     public async Task RequestPasswordResetAsync(string emailAddress, CancellationToken cancellationToken)
     {

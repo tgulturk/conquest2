@@ -82,13 +82,8 @@ public sealed class BattleTests : ConstructionTest
     {
         var (deniz, home) = await Player("Deniz");
         await Garrison(home, (UnitIds.Axeman, 10));
-        await Succeeds(Register(_factory.CreateClient(), "Kaya"));
-        var target = default((int X, int Y));
-        await Db(async db =>
-        {
-            var village = await db.Villages.SingleAsync(v => v.Name != "" && v.Id != home.Id);
-            target = (village.X, village.Y);
-        });
+        var away = await UnconfirmedWithVillage("Kaya");
+        var target = (away.X, away.Y);
         await Succeeds(Post(
             deniz, $"/api/villages/{home.Id}/attacks",
             new AttackRequest(target.X, target.Y, Army.Of((UnitIds.Axeman, 10)))));
@@ -109,6 +104,59 @@ public sealed class BattleTests : ConstructionTest
         await ProcessEvents();
         Assert.Equal(1, await Cleanup());
         await Db(async db => Assert.Equal(1, await db.Villages.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Troops_standing_in_an_unconfirmed_village_go_home_when_the_account_is_deleted()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var away = await UnconfirmedWithVillage("Kaya");
+        await Garrison(home, (UnitIds.Spy, 1));
+        await Succeeds(Post(
+            deniz, $"/api/villages/{home.Id}/supports", new SupportRequest(away.X, away.Y, Army.Of((UnitIds.Spy, 1)))));
+        Clock.Advance(TimeSpan.FromHours(12));
+        await ProcessEvents();
+        await Db(async db => Assert.Equal(1, await db.Stationed.CountAsync()));
+
+        Clock.Advance(TimeSpan.FromHours(37));
+        await using var scope = _factory.Services.CreateAsyncScope();
+        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<IAccountService>()
+            .DeleteUnconfirmedAsync(CancellationToken.None));
+
+        await Db(async db =>
+        {
+            Assert.Empty(await db.Stationed.ToListAsync());
+            Assert.Equal(1, (await db.Villages.SingleAsync()).Units[UnitIds.Spy - 1]);
+        });
+    }
+
+    [Fact]
+    public async Task Armies_on_their_way_do_not_keep_an_unconfirmed_account_past_three_days()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var away = await UnconfirmedWithVillage("Kaya");
+        await Garrison(home, (UnitIds.Axeman, 10));
+        Clock.Advance(TimeSpan.FromHours(73));
+        await Succeeds(Attack(deniz, home, away, (UnitIds.Axeman, 10)));
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<IAccountService>()
+            .DeleteUnconfirmedAsync(CancellationToken.None));
+
+        await Db(async db =>
+        {
+            Assert.Empty(await db.Events.ToListAsync());
+            Assert.Equal(10, (await db.Villages.SingleAsync()).Units[UnitIds.Axeman - 1]);
+        });
+    }
+
+    /// <summary>An account from before villages waited for the confirmation: unconfirmed, with a village.</summary>
+    private async Task<VillageResponse> UnconfirmedWithVillage(string name)
+    {
+        var (_, village) = await Player(name);
+        await Db(db => db.Users.Where(u => u.UserName == name)
+            .ExecuteUpdateAsync(set => set.SetProperty(u => u.EmailConfirmed, false)));
+        return village;
     }
 
     [Fact]

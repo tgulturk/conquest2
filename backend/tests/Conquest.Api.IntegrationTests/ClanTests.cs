@@ -349,6 +349,66 @@ public sealed class ClanTests : ConstructionTest
     }
 
     [Fact]
+    public async Task An_army_that_arrives_at_a_clanmate_turns_back()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var (kaya, away) = await Player("Kaya");
+        await Clan(kaya, "Kızıl Kalkan", "KZL", ("Deniz", deniz));
+        await Db(db => db.Villages.Where(v => v.Id == home.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(v => v.Units, Army.Of((UnitIds.Axeman, 50)))));
+
+        await Succeeds(Post(deniz, "/api/clans/mine/leave", new { }));
+        await Succeeds(Post(deniz, $"/api/villages/{home.Id}/attacks", new AttackRequest(away.X, away.Y, Army.Of((UnitIds.Axeman, 50)))));
+        await Succeeds(Invite(kaya, "Deniz"));
+        await Succeeds(Post(deniz, $"/api/invites/{(await Invites(deniz)).Single().Id}/accept", new { }));
+
+        Clock.Advance(TimeSpan.FromDays(2));
+        await ProcessEvents();
+
+        await Db(async db =>
+        {
+            Assert.Empty(await db.BattleReports.ToListAsync());
+            Assert.Equal(50, (await db.Villages.SingleAsync(v => v.Id == home.Id)).Units[UnitIds.Axeman - 1]);
+        });
+    }
+
+    [Fact]
+    public async Task Alliances_accepted_all_at_once_still_stop_at_the_cap()
+    {
+        var (deniz, _) = await Player("Deniz");
+        var mine = await Clan(deniz, "Kızıl Kalkan", "KZL");
+        var others = new List<Guid>();
+        await Db(async db =>
+        {
+            for (var i = 0; i < 12; i++)
+            {
+                var clan = new Conquest.Domain.Clan
+                {
+                    Id = Guid.NewGuid(), Name = $"Klan {i}", Tag = $"K{i}", NormalizedName = $"KLAN {i}",
+                    NormalizedTag = $"K{i}", CreatedAt = Clock.GetUtcNow(),
+                };
+                db.Clans.Add(clan);
+                var (a, b) = ClanRelation.Pair(mine, clan.Id);
+                db.ClanRelations.Add(new ClanRelation
+                {
+                    ClanA = a, ClanB = b, Kind = Diplomacy.Ally, Pending = true, ProposedBy = clan.Id,
+                });
+                others.Add(clan.Id);
+            }
+
+            await db.SaveChangesAsync();
+        });
+
+        var token = await CsrfToken(deniz);
+        var responses = await Task.WhenAll(others.Select(other =>
+            Send(deniz, HttpMethod.Post, $"/api/clans/mine/relations/{other}/accept", JsonContent.Create(new { }), token)));
+
+        Assert.Equal(Conquest.Domain.Clan.MaxAllies, responses.Count(response => response.IsSuccessStatusCode));
+        await Db(async db =>
+            Assert.Equal(Conquest.Domain.Clan.MaxAllies, await db.ClanRelations.CountAsync(r => !r.Pending)));
+    }
+
+    [Fact]
     public async Task A_clan_has_a_chat_that_only_its_members_read_and_write()
     {
         var (deniz, _) = await Player("Deniz");

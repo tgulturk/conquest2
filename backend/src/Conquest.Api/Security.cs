@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
@@ -32,6 +33,41 @@ public static class RateLimiting
         return services;
     }
 
+    /// <summary>
+    /// Limits what one player can change in a minute, from however many addresses. Goes after
+    /// authentication; the per-address limits run before it and know nothing of players.
+    /// </summary>
+    public static IApplicationBuilder UsePlayerRateLimit(this WebApplication app)
+    {
+        var limiter = PartitionedRateLimiter.Create<string, string>(player =>
+            RateLimitPartition.GetFixedWindowLimiter(player, _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = app.Configuration.GetValue("RateLimiting:PlayerCommandsPerMinute", 120),
+                Window = TimeSpan.FromMinutes(1),
+            }));
+        app.Lifetime.ApplicationStopped.Register(limiter.Dispose);
+
+        return app.Use(async (context, next) =>
+        {
+            var method = context.Request.Method;
+            var safe = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
+
+            if (!safe
+                && !context.Request.Path.StartsWithSegments("/hubs")
+                && context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } player)
+            {
+                using var lease = limiter.AttemptAcquire(player);
+                if (!lease.IsAcquired)
+                {
+                    context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                    return;
+                }
+            }
+
+            await next(context);
+        });
+    }
+
     private static RateLimitPartition<string> PerAddress(HttpContext context, string setting, int fallback) =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -53,6 +89,10 @@ public static class CookieSecurity
 
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         services.AddAuthorization();
+
+        // Checked on every request, so that signing out or changing the password ends other sessions at once
+        // and not up to half an hour later.
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
 
         services.ConfigureApplicationCookie(options =>
         {

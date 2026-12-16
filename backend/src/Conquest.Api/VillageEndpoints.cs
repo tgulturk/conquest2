@@ -281,11 +281,13 @@ public static class VillageEndpoints
 
     internal static Guid UserId(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    private static Results<NoContent, NotFound<ErrorResponse>, BadRequest<ErrorResponse>> ToResult(string? error) =>
+    private static Results<NoContent, NotFound<ErrorResponse>, Conflict<ErrorResponse>, BadRequest<ErrorResponse>>
+        ToResult(string? error) =>
         error switch
         {
             null => TypedResults.NoContent(),
             "NotFound" => TypedResults.NotFound(new ErrorResponse([error])),
+            "TryAgain" => TypedResults.Conflict(new ErrorResponse([error])),
             _ => TypedResults.BadRequest(new ErrorResponse([error])),
         };
 

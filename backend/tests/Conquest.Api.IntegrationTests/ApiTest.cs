@@ -52,6 +52,7 @@ public abstract class ApiTest : IAsyncLifetime
             {
                 services.AddSingleton<TimeProvider>(Clock);
                 services.AddSingleton<IVillageNotifier>(Notifier);
+                ConfigureServices(services);
 
                 if (!RunEventWorker)
                 {
@@ -60,6 +61,11 @@ public abstract class ApiTest : IAsyncLifetime
                 }
             });
         });
+
+    /// <summary>For a test class that has to replace a service of the API.</summary>
+    protected virtual void ConfigureServices(IServiceCollection services)
+    {
+    }
 
     protected static Task<HttpResponseMessage> Post<T>(HttpClient client, string url, T body) =>
         Send(client, HttpMethod.Post, url, JsonContent.Create(body));

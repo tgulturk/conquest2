@@ -18,17 +18,18 @@ internal sealed class EventProcessor(
     IVillageNotifier notifier,
     ILogger<EventProcessor> logger) : IEventProcessor
 {
-    public async Task ProcessDueAsync(CancellationToken cancellationToken)
-    {
-        var now = time.GetUtcNow();
+    public Task ProcessDueAsync(CancellationToken cancellationToken) =>
+        ProcessDueAsync(time.GetUtcNow(), cancellationToken);
 
+    public async Task ProcessDueAsync(DateTimeOffset until, CancellationToken cancellationToken)
+    {
         while (true)
         {
             db.ChangeTracker.Clear();
 
             var next = await db.Events
                 .AsNoTracking()
-                .Where(e => e.DueAt <= now)
+                .Where(e => e.DueAt <= until)
                 .OrderBy(e => e.DueAt).ThenBy(e => e.Id)
                 .FirstOrDefaultAsync(cancellationToken);
             if (next is null)
@@ -159,7 +160,12 @@ internal sealed class EventProcessor(
         var source = await db.Villages.AsNoTracking()
             .SingleAsync(v => v.Id == movement.VillageId, cancellationToken);
         var defender = target.OwnerId;
-        if (defender is not null && defender == source.OwnerId)
+        // Nobody fights their own village, nor a clanmate's: who left the clan to set out and came back
+        // while the army walked gets the army back.
+        if (defender is not null
+            && (defender == source.OwnerId
+                || await db.ClanMembers.AnyAsync(m => m.UserId == source.OwnerId
+                    && db.ClanMembers.Any(o => o.UserId == defender && o.ClanId == m.ClanId), cancellationToken)))
         {
             Village.TurnBack(movement);
             return [Changed(source)];

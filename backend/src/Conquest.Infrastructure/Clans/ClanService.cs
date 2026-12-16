@@ -343,7 +343,23 @@ internal sealed class ClanService(
         return null;
     }
 
-    public async Task<string?> AcceptInviteAsync(Guid userId, long inviteId, CancellationToken cancellationToken)
+    public Task<string?> AcceptInviteAsync(Guid userId, long inviteId, CancellationToken cancellationToken) =>
+        SerializedAsync(() => AcceptInviteCoreAsync(userId, inviteId, cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// The caps on members and allies are counted and then written. One lock for all of them, so that
+    /// requests sent at once cannot all pass the count; these commands are rare.
+    /// </summary>
+    private async Task<string?> SerializedAsync(Func<Task<string?>> command, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(4815162342)", cancellationToken);
+        var error = await command();
+        await transaction.CommitAsync(cancellationToken);
+        return error;
+    }
+
+    private async Task<string?> AcceptInviteCoreAsync(Guid userId, long inviteId, CancellationToken cancellationToken)
     {
         var invite = await db.ClanInvites.AsNoTracking()
             .SingleOrDefaultAsync(i => i.Id == inviteId && i.UserId == userId, cancellationToken);
@@ -531,7 +547,11 @@ internal sealed class ClanService(
 
     // ---- Diplomacy
 
-    public async Task<string?> SetRelationAsync(
+    public Task<string?> SetRelationAsync(
+        Guid userId, Guid clanId, Diplomacy? kind, CancellationToken cancellationToken) =>
+        SerializedAsync(() => SetRelationCoreAsync(userId, clanId, kind, cancellationToken), cancellationToken);
+
+    private async Task<string?> SetRelationCoreAsync(
         Guid userId, Guid clanId, Diplomacy? kind, CancellationToken cancellationToken)
     {
         if (await MembershipAsync(userId, cancellationToken) is not { } member)
@@ -598,7 +618,7 @@ internal sealed class ClanService(
                 if (row is { Kind: Diplomacy.Ally, Pending: true })
                 {
                     // The other side had already proposed it: proposing back is accepting.
-                    return await AcceptAllianceAsync(userId, clanId, cancellationToken);
+                    return await AcceptAllianceCoreAsync(userId, clanId, cancellationToken);
                 }
 
                 if (row is { Kind: Diplomacy.Enemy } && row.ProposedBy != own)
@@ -631,7 +651,10 @@ internal sealed class ClanService(
         return await SaveRelationAsync(own, clanId, cancellationToken);
     }
 
-    public async Task<string?> AcceptAllianceAsync(Guid userId, Guid clanId, CancellationToken cancellationToken)
+    public Task<string?> AcceptAllianceAsync(Guid userId, Guid clanId, CancellationToken cancellationToken) =>
+        SerializedAsync(() => AcceptAllianceCoreAsync(userId, clanId, cancellationToken), cancellationToken);
+
+    private async Task<string?> AcceptAllianceCoreAsync(Guid userId, Guid clanId, CancellationToken cancellationToken)
     {
         if (await MembershipAsync(userId, cancellationToken) is not { } member)
         {

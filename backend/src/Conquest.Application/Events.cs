@@ -4,6 +4,12 @@ public interface IEventProcessor
 {
     /// <summary>Applies every event that has fallen due, oldest first.</summary>
     Task ProcessDueAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Applies every event due by <paramref name="until"/>. A command passes the time it will itself run at:
+    /// reading the clock again afterwards would let it act after an event that has not been applied.
+    /// </summary>
+    Task ProcessDueAsync(DateTimeOffset until, CancellationToken cancellationToken);
 }
 
 public interface IVillageNotifier

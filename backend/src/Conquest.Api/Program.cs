@@ -45,6 +45,7 @@ app.UseRateLimiter();
 app.UseHubOriginCheck(app.Configuration["Email:PublicUrl"]);
 app.UseAuthentication();
 app.UseAuthorization();
+app.UsePlayerRateLimit();
 app.UseCsrfProtection();
 
 if (app.Environment.IsDevelopment())

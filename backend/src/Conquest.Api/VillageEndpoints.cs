@@ -152,6 +152,12 @@ public sealed record AttackRequest(int X, int Y, int[] Units, int? TargetBuildin
 public sealed record SupportRequest(int X, int Y, int[] Units);
 public sealed record TradeRequest(int X, int Y, int Wood, int Clay, int Iron);
 
+/// <summary>The catapult target and its level come together or not at all.</summary>
+public sealed record SimulationRequest(
+    int[] Attacker, int[] Defender, int WallLevel, int Luck, int? TargetBuildingId = null, int? TargetLevel = null);
+public sealed record SimulationResponse(
+    bool AttackerWon, int[] AttackerLosses, int[] DefenderLosses, int LootCapacity, int WallAfter, int? TargetAfter);
+
 public static class VillageEndpoints
 {
     public static IEndpointRouteBuilder MapVillages(this IEndpointRouteBuilder app)
@@ -221,6 +227,22 @@ public static class VillageEndpoints
             Guid villageId, long tripId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.RecallTradeAsync(UserId(user), villageId, tripId, ct)));
 
+        // Reads nothing of any village: the player types both sides in.
+        app.MapPost("/api/simulations", Results<Ok<SimulationResponse>, BadRequest<ErrorResponse>> (
+            SimulationRequest request) =>
+        {
+            if (!IsSimulatable(request))
+            {
+                return TypedResults.BadRequest(new ErrorResponse(["InvalidSimulation"]));
+            }
+            var result = Simulation.Run(
+                request.Attacker, request.Defender, request.WallLevel, request.Luck,
+                request.TargetBuildingId, request.TargetLevel);
+            return TypedResults.Ok(new SimulationResponse(
+                result.AttackerWon, result.AttackerLosses, result.DefenderLosses,
+                result.LootCapacity, result.WallAfter, result.TargetAfter));
+        }).RequireAuthorization();
+
         app.MapGet("/api/map", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             TypedResults.Ok(await service.MapAsync(UserId(user), ct))).RequireAuthorization();
 
@@ -277,6 +299,25 @@ public static class VillageEndpoints
         }).RequireAuthorization();
 
         return app;
+    }
+
+    private static bool IsSimulatable(SimulationRequest request)
+    {
+        static bool IsArmy(int[]? units) =>
+            units?.Length == UnitIds.Count && units.All(count => count is >= 0 and <= Simulation.MaxUnits);
+
+        var target = (request.TargetBuildingId, request.TargetLevel) switch
+        {
+            (null, null) => true,
+            ({ } id, { } level) => id is >= 1 and <= 15 && Village.CanBeShot(id)
+                && level >= 0 && level <= GameRules.MaxLevel(id),
+            _ => false,
+        };
+        return target
+            && IsArmy(request.Attacker)
+            && IsArmy(request.Defender)
+            && request.WallLevel >= 0 && request.WallLevel <= GameRules.MaxLevel(BuildingIds.Wall)
+            && request.Luck is >= -Battle.MaxLuck and <= Battle.MaxLuck;
     }
 
     internal static Guid UserId(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);

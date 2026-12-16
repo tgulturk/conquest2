@@ -148,6 +148,29 @@ public class RaidTests
     private void Level(Village village, int building, int level) =>
         village.Buildings.Single(b => b.BuildingId == building).Level = level;
 
+    // The simulator must not drift from what a real attack does.
+    [Theory]
+    [InlineData(400, 120, 6, BuildingIds.Farm)]
+    [InlineData(2000, 300, 10, BuildingIds.Farm)]
+    [InlineData(2000, 300, 15, BuildingIds.Wall)]
+    [InlineData(50, 900, 15, BuildingIds.Farm)]
+    public void The_simulator_agrees_with_a_real_attack(int axemen, int spearmen, int wall, int aim)
+    {
+        Level(_target, BuildingIds.Wall, wall);
+        Level(_target, BuildingIds.Farm, 12);
+        _target.Units = Army.Of((UnitIds.Spearman, spearmen));
+        var army = Army.Of((UnitIds.Axeman, axemen), (UnitIds.Ram, 40), (UnitIds.Catapult, 40));
+        var expected = Simulation.Run(army, _target.Units, wall, 0, aim, _target.LevelOf(aim));
+
+        var (_, report) = Attack(army, aim);
+
+        Assert.Equal(report.AttackerWon, expected.AttackerWon);
+        Assert.Equal(report.AttackerLosses, expected.AttackerLosses);
+        Assert.Equal(report.DefenderLosses, expected.DefenderLosses);
+        Assert.Equal(_target.LevelOf(BuildingIds.Wall), expected.WallAfter);
+        Assert.Equal(_target.LevelOf(aim), expected.TargetAfter ?? _target.LevelOf(aim));
+    }
+
     [Theory]
     [InlineData(UnitIds.Spearman, 600)]
     [InlineData(UnitIds.Swordsman, 717)]

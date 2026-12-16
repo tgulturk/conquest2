@@ -3648,3 +3648,187 @@
 .chat-pinned { padding: 0.4rem 0.6rem; border-left: 3px solid var(--gold, #e8c36a); background: rgba(255, 255, 255, 0.06); white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-form { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .chat-form input { flex: 1; }
+
+/* The battle simulator in the rally point. It has to fit on one screen, so the building's own
+   picture and upgrade row give up their place while it is open. */
+.building:has(.simulator) > header,
+.building:has(.simulator) > .upgrade-card {
+  display: none;
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: auto repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+}
+
+.sim-grid > * {
+  grid-column: var(--u);
+  grid-row: var(--k);
+  min-width: 0;
+  text-align: center;
+}
+
+.sim-grid img {
+  width: 2rem;
+  max-width: 100%;
+  justify-self: center;
+}
+
+.sim-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sim-grid .sim-label {
+  text-align: left;
+  padding-right: 0.25rem;
+}
+
+.sim-label.sub {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.simulator .sim-grid input {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 2rem;
+  padding: 0 2px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 0.85rem;
+  appearance: textfield;
+}
+
+.simulator .sim-grid input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.sim-grid output {
+  font-size: 0.8rem;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.sim-grid output.lost {
+  color: #e58b7b;
+}
+
+.sim-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.sim-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+.simulator .sim-options :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 2rem;
+  padding-block: 0;
+  box-sizing: border-box;
+}
+
+.simulator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.simulator-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .sim-grid {
+    grid-template-columns: auto repeat(6, minmax(0, 1fr));
+  }
+
+  .sim-grid > * {
+    grid-column: var(--k);
+    grid-row: var(--u);
+  }
+
+  .sim-label {
+    font-size: 0.6rem;
+  }
+
+  .sim-grid .sim-label {
+    text-align: center;
+    padding: 0;
+  }
+}
+
+/* The list a select drops down, in the game's colours. Browsers without customisable selects keep their own. */
+@supports (appearance: base-select) {
+  .pop-body select,
+  .pop-body select::picker(select) {
+    appearance: base-select;
+  }
+
+  .pop-body select {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pop-body select::picker-icon {
+    color: #d9b871;
+    font-size: 0.65em;
+  }
+
+  .pop-body select::picker(select) {
+    min-width: anchor-size(width);
+    max-height: 15rem;
+    margin-block: 0.2rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+    color: #f3e9d7;
+    background: #231810;
+    border: 1px solid #8a6a3b;
+    border-radius: 0.4rem;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.55);
+    scrollbar-width: thin;
+    scrollbar-color: #8a6a3b transparent;
+  }
+
+  .pop-body select option {
+    min-height: 0;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.25rem;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .pop-body select option::checkmark {
+    display: none;
+  }
+
+  .pop-body select option:hover,
+  .pop-body select option:focus-visible {
+    background: #3d2b1a;
+  }
+
+  .pop-body select option:checked {
+    color: #fff4d6;
+    background: #6b4f24;
+  }
+}

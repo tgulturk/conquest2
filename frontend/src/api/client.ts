@@ -42,10 +42,10 @@ async function read<T>(response: Response): Promise<T> {
 }
 
 // A fresh token each time: it is tied to who is signed in, which login and logout change.
-async function send(method: 'POST' | 'DELETE' | 'PUT' | 'PATCH', url: string, body?: object): Promise<void> {
+async function send<T = void>(method: 'POST' | 'DELETE' | 'PUT' | 'PATCH', url: string, body?: object): Promise<T> {
   const { token } = await read<Schemas['CsrfResponse']>(await fetch('/api/auth/csrf'))
 
-  await read<void>(
+  return read<T>(
     await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
@@ -90,6 +90,8 @@ export const attack = (villageId: string, request: Schemas['AttackRequest']) =>
   post(`/api/villages/${villageId}/attacks`, request)
 export const recall = (villageId: string, movementId: number) =>
   send('DELETE', `/api/villages/${villageId}/attacks/${movementId}`)
+export const simulate = (request: Schemas['SimulationRequest']) =>
+  send<Schemas['SimulationResponse']>('POST', '/api/simulations', request)
 export const support = (villageId: string, request: Schemas['SupportRequest']) =>
   post(`/api/villages/${villageId}/supports`, request)
 /** The home village calls its troops back from where they stand. */

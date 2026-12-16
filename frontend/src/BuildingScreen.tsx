@@ -9,6 +9,7 @@ import { buildingIcons } from './icons'
 import { tr } from './i18n/tr'
 import MarchSection from './MarchSection'
 import MarketSection from './MarketSection'
+import Simulator from './Simulator'
 import StationedSection from './StationedSection'
 import { Garrison, Research, Training } from './Units'
 import { useAction } from './useAction'
@@ -24,13 +25,14 @@ interface Props {
   show: (id: number | null) => void
 }
 
-/** The rally point: what the village has and where, and the two ways of sending it out, one tab each. */
+/** The rally point: what the village has and where, the two ways of sending it out, and the battle simulator, one tab each. */
 function Command({ village, elapsed, reload }: { village: Village; elapsed: number; reload: () => Promise<void> }) {
-  const [tab, setTab] = useState<'units' | 'attack' | 'support'>('units')
+  const [tab, setTab] = useState<'units' | 'attack' | 'support' | 'simulator'>('units')
   const tabs = [
     ['units', tr.statusTab],
     ['attack', tr.attack],
     ['support', tr.supportTab],
+    ['simulator', tr.simulatorTab],
   ] as const
   const home = village.units.some((unit) => Number(unit.home) > 0)
   return (
@@ -50,6 +52,7 @@ function Command({ village, elapsed, reload }: { village: Village; elapsed: numb
         </>
       )}
       {tab === 'attack' && (home ? <AttackForm key="attack" village={village} reload={reload} /> : <p>{tr.noUnitsHome}</p>)}
+      {tab === 'simulator' && <Simulator village={village} />}
       {tab === 'support' && (
         <>
           <p>{tr.supportHint}</p>

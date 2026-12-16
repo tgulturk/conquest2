@@ -4,7 +4,8 @@ import { confirm } from '../confirm'
 import { army, resources } from '../format'
 import { tr } from '../i18n/tr'
 import { ban, getPlayer, getPlayers, unban, type Player } from './api'
-import { dateTime, Pager, useCommand, useLive } from './shared'
+import { dateTime, useCommand, useLive } from './hooks'
+import { Pager } from './shared'
 
 function BanControl({ player, reload }: { player: Player; reload: () => void }) {
   const { error, busy, run } = useCommand(reload)

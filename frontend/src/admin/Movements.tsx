@@ -3,7 +3,8 @@ import { confirm } from '../confirm'
 import { amounts, army, resources } from '../format'
 import { tr } from '../i18n/tr'
 import { arrive, getMovements, type Movement } from './api'
-import { Countdown, dateTime, Pager, useCommand, useLive, VillageLink } from './shared'
+import { dateTime, useCommand, useLive } from './hooks'
+import { Countdown, Pager, VillageLink } from './shared'
 
 const kinds = ['Attack', 'Support', 'Return', 'Trade']
 

@@ -8,7 +8,7 @@ import Splash from '../Splash'
 import { getWorld, hasSession, login, logout, onSignedOut, setSpeed } from './api'
 import Movements from './Movements'
 import { PlayerList, PlayerPage } from './Players'
-import { useCommand, useLive } from './shared'
+import { useCommand, useLive } from './hooks'
 import VillagePage from './Village'
 
 function World() {
@@ -92,7 +92,13 @@ export default function AdminApp() {
 
   return (
     <BrowserRouter basename="/catalkopru">
+      {/* The game's own window, so that the panel wears the same brown and gold. */}
       <main className="admin">
+        <div className="pop wide">
+        <header className="pop-head">
+          <h1 className="pop-title">{tr.admin.title}</h1>
+        </header>
+        <div className="pop-body">
         <nav className="admin-nav">
           <NavLink to="/" end>
             {tr.admin.players}
@@ -122,6 +128,8 @@ export default function AdminApp() {
             <Route path="/dunya" element={<World />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+        </div>
+        </div>
         </div>
       </main>
     </BrowserRouter>

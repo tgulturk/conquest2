@@ -205,8 +205,16 @@
 
   /* The admin panel. */
   main.admin {
-    max-width: 88rem;
+    display: flex;
+    justify-content: center;
+    max-width: none;
     padding: 0.75rem 0.5rem 2rem;
+  }
+
+  /* A page rather than a window over the game: it grows with its contents and the page scrolls. */
+  main.admin .pop {
+    align-self: flex-start;
+    max-height: none;
   }
 
   .admin-nav {
@@ -2031,17 +2039,17 @@
   }
 
   /* Signing in, the links from e-mails, and the loading screen: a board over the village. */
-  body:has(main.card) {
+  body:has(main.card, main.admin) {
     background:
       linear-gradient(rgb(10 6 3 / 0.55), rgb(10 6 3 / 0.8)),
       url('/assets/bg/village_base.webp') center / cover fixed #1d1209;
   }
-  html[data-quality='mid'] body:has(main.card) {
+  html[data-quality='mid'] body:has(main.card, main.admin) {
     background-image:
       linear-gradient(rgb(10 6 3 / 0.55), rgb(10 6 3 / 0.8)),
       url('/assets/mid/bg/village_base.webp');
   }
-  html[data-quality='low'] body:has(main.card) {
+  html[data-quality='low'] body:has(main.card, main.admin) {
     background-image:
       linear-gradient(rgb(10 6 3 / 0.55), rgb(10 6 3 / 0.8)),
       url('/assets/low/bg/village_base.webp');

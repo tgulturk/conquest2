@@ -4,7 +4,8 @@ import { confirm } from '../confirm'
 import { army, resources } from '../format'
 import { tr } from '../i18n/tr'
 import { finish, getVillage, setResources, setUnits, type VillageDetail } from './api'
-import { Countdown, useCommand, useLive, VillageLink } from './shared'
+import { useCommand, useLive } from './hooks'
+import { Countdown, VillageLink } from './shared'
 
 type Run = (command: () => Promise<void>) => Promise<boolean>
 

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, type ReactNode, useRef } from 'react'
 import { tr } from './i18n/tr'
 
 interface Props {
@@ -19,8 +19,20 @@ export default function Popup({ title, wide, narrow, onClose, children }: Props)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  // A tap on a touch screen sends its click after it has opened the window, and that click lands on the backdrop.
+  // So the backdrop only closes for a press that also started on it.
+  const pressed = useRef(false)
+
   return (
-    <div className="pop-back" onClick={onClose}>
+    <div
+      className="pop-back"
+      onPointerDown={(event) => {
+        pressed.current = event.target === event.currentTarget
+      }}
+      onClick={(event) => {
+        if (pressed.current && event.target === event.currentTarget) onClose()
+      }}
+    >
       <div
         className={wide ? 'pop wide' : narrow ? 'pop narrow' : 'pop'}
         role="dialog"

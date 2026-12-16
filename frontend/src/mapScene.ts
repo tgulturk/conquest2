@@ -6,6 +6,8 @@ const MAX_SCALE = 2.5
 const START_SCALE = 0.55
 /** A press that moves less than this is a tap, not a drag. */
 const TAP_SLOP = 8
+/** How long a finger rests on a village before its tooltip shows, in milliseconds. */
+const HOLD_MS = 450
 /** The strip along the top and the left edge that carries the coordinates. */
 const AXIS = 22
 /** A village picture is this many cells wide; its meadow fades out, so it blends into the map. */
@@ -249,12 +251,31 @@ export async function createMapScene(
 
   const pointers = new Map<number, { x: number; y: number }>()
   let pressed: { x: number; y: number } | null = null
+  // A finger has no hover, so holding it on a village stands in for one.
+  let hold = 0
+  let held = false
+  const cancelHold = () => {
+    window.clearTimeout(hold)
+    hold = 0
+  }
 
   const down = (event: PointerEvent) => {
     if (event.button !== 0) return
     const point = at(event)
     pointers.set(event.pointerId, point)
     pressed = pointers.size === 1 ? point : null
+    cancelHold()
+    if (event.pointerType !== 'mouse') {
+      // The tooltip of the last hold stays until the map is touched again.
+      held = false
+      leave()
+      if (pressed)
+        hold = window.setTimeout(() => {
+          hover(event)
+          held = hovered !== null
+          if (held) pressed = null
+        }, HOLD_MS)
+    }
     // Keeps the drag going when it leaves the map. Fails for a pointer that is already gone.
     try {
       host.setPointerCapture(event.pointerId)
@@ -276,6 +297,11 @@ export async function createMapScene(
     onHover(found ? found.village : null, event.clientX, event.clientY)
   }
 
+  const out = (event: PointerEvent) => {
+    // A finger leaves as soon as it is lifted, which must not take its tooltip away.
+    if (event.pointerType === 'mouse') leave()
+  }
+
   const leave = () => {
     host.style.cursor = ''
     if (hovered !== null) {
@@ -291,9 +317,16 @@ export async function createMapScene(
       if (event.pointerType === 'mouse' && pointers.size === 0) hover(event)
       return
     }
+    const point = at(event)
+    // A resting finger is never quite still.
+    if ((pressed || held) && event.pointerType !== 'mouse') {
+      const from = pressed ?? before
+      if (Math.hypot(point.x - from.x, point.y - from.y) <= TAP_SLOP) return
+    }
+    cancelHold()
+    held = false
     // Dragging the map, so no tooltip.
     onHover(null, 0, 0)
-    const point = at(event)
     const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1]
     pointers.set(event.pointerId, point)
 
@@ -315,6 +348,7 @@ export async function createMapScene(
   }
 
   const up = (event: PointerEvent) => {
+    cancelHold()
     if (!pointers.delete(event.pointerId) || !pressed || event.type !== 'pointerup') return
     pressed = null
     const point = at(event)
@@ -332,11 +366,15 @@ export async function createMapScene(
     zoomAt(Math.exp(-event.deltaY * 0.0015), point.x, point.y)
   }
 
+  // A long press would otherwise open the browser's own menu.
+  const noMenu = (event: Event) => event.preventDefault()
+
   host.addEventListener('pointerdown', down)
   host.addEventListener('pointermove', move)
   host.addEventListener('pointerup', up)
   host.addEventListener('pointercancel', up)
-  host.addEventListener('pointerleave', leave)
+  host.addEventListener('pointerleave', out)
+  host.addEventListener('contextmenu', noMenu)
   host.addEventListener('wheel', wheel, { passive: false })
 
   const resize = new ResizeObserver(() => {
@@ -401,7 +439,9 @@ export async function createMapScene(
       host.removeEventListener('pointermove', move)
       host.removeEventListener('pointerup', up)
       host.removeEventListener('pointercancel', up)
-      host.removeEventListener('pointerleave', leave)
+      cancelHold()
+      host.removeEventListener('pointerleave', out)
+      host.removeEventListener('contextmenu', noMenu)
       host.removeEventListener('wheel', wheel)
       // The textures stay in the Assets cache: a map opened again, or a second one mounting while this one goes, shares them.
       app.destroy({ removeView: true }, { children: true })

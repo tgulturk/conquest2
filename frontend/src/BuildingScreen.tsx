@@ -214,10 +214,10 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
           <span className="level-badge">{built ? `${tr.level} ${level}` : tr.notBuilt}</span>
           <p>{tr.buildingAbout[id]}</p>
           {effect}
-          {/* The headquarters lists every building below, itself included. */}
-          {(id !== 1 || !built) && upgrade(building)}
         </div>
       </header>
+      {/* The headquarters lists every building below, itself included. */}
+      {(id !== 1 || !built) && <div className="upgrade-card">{upgrade(building)}</div>}
       {error && (
         <p className="error" role="alert">
           {error}

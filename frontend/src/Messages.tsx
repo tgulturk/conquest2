@@ -1,5 +1,5 @@
 import React, { useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
   deleteMessages,
   getMessages,
@@ -218,6 +218,8 @@ interface ItemProps {
   onWrite: (draft: Draft) => void
 }
 
+const profile = (name: string) => `/oyuncu?ad=${encodeURIComponent(name)}`
+
 function Item({ item, box, avatar, picked, onPick, onOpen, onWrite }: ItemProps) {
   const other = item.other ?? tr.deletedPlayer
   const unread = box === 'Inbox' && !item.read
@@ -226,11 +228,17 @@ function Item({ item, box, avatar, picked, onPick, onOpen, onWrite }: ItemProps)
       <input type="checkbox" aria-label={tr.select} checked={picked} onChange={(e) => onPick(e.target.checked)} />
       <details onToggle={(e) => e.currentTarget.open && onOpen()}>
         <summary>
-          <Avatar name={other} version={avatar} />
+          {item.other ? (
+            <Link className="mail-face" to={profile(item.other)} aria-label={item.other} title={item.other}>
+              <Avatar name={other} version={avatar} />
+            </Link>
+          ) : (
+            <Avatar name={other} version={avatar} />
+          )}
           <span className="mail-head">
             <b>{item.subject}</b>
             <small>
-              {box === 'Outbox' ? tr.to : tr.from}: {other}
+              {box === 'Outbox' ? tr.to : tr.from}: {item.other ? <Link to={profile(item.other)}>{other}</Link> : other}
             </small>
           </span>
           <time>{new Date(item.sentAt).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}</time>

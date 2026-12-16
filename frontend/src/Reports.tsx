@@ -97,7 +97,7 @@ export default function Reports({ loadedAt, reload }: Props) {
               const good = 'goods' in report || report.attacking === report.attackerWon
               const [from, to] = 'goods' in report ? [report.sender, report.receiver] : [report.attacker, report.defender]
               return (
-                <li key={`${kind}:${id}`} className={report.read ? 'mail-item report' : 'mail-item report unread'}>
+                <li key={`${kind}:${id}`} className={report.read ? 'mail-item' : 'mail-item unread'}>
                   <input
                     type="checkbox"
                     aria-label={tr.select}

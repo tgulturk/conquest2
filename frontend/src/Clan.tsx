@@ -154,7 +154,7 @@ function Without({ loadedAt, reload }: Props) {
         </>
       )}
       <h3>{tr.foundClan}</h3>
-      <form onSubmit={found}>
+      <form className="clan-found" onSubmit={found}>
         <label>
           {tr.clanName}
           <input value={name} maxLength={32} onChange={(event) => setName(event.target.value)} required />

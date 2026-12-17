@@ -55,7 +55,6 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
                     <Avatar name={row.name} version={row.avatarVersion} />
                     {row.name}
                   </Link>
-                  {row.name === me && <span className="own-badge">{tr.you}</span>}
                   {row.clan && <small> [{row.clan}]</small>}
                 </td>
                 <td>{row.points}</td>
@@ -91,7 +90,6 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
                       <Link to={`/klan?klan=${row.id}`}>
                         {row.name} [{row.tag}]
                       </Link>
-                      {row.id === myClan && <span className="own-badge">{tr.you}</span>}
                     </td>
                     <td>{row.members}</td>
                     <td>{row.points}</td>

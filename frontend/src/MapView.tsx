@@ -39,6 +39,7 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
   )
   const [tile, setTile] = useState<{ x: number; y: number } | null>(linked)
   const centred = useRef(false)
+  const [legendOpen, setLegendOpen] = useState(false)
   const [tip, setTip] = useState<{ village: MapVillage; x: number; y: number } | null>(null)
 
   const current = villages.find((village) => village.id === currentId) ?? villages[0]
@@ -135,29 +136,52 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
             </select>
           </label>
         )}
-        <button type="button" aria-label={tr.zoomIn} onClick={() => scene?.zoomBy(1.5)}>
+        <button type="button" className="map-square" aria-label={tr.zoomIn} onClick={() => scene?.zoomBy(1.5)}>
           +
         </button>
-        <button type="button" aria-label={tr.zoomOut} onClick={() => scene?.zoomBy(1 / 1.5)}>
+        <button type="button" className="map-square" aria-label={tr.zoomOut} onClick={() => scene?.zoomBy(1 / 1.5)}>
           −
         </button>
-        <button type="button" onClick={() => current && scene?.centreOn(Number(current.x), Number(current.y))}>
-          {tr.goHome}
+        <button
+          type="button"
+          className="map-square"
+          aria-label={tr.goHome}
+          title={tr.goHome}
+          onClick={() => current && scene?.centreOn(Number(current.x), Number(current.y))}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
         </button>
-        <ul className="map-legend" aria-label={tr.map}>
-          {LEGEND.map(([relation, label]) => {
-            const color = RELATION_COLORS[relation]
-            return (
-              <li key={relation}>
-                <i
-                  className={color === null ? 'grey' : undefined}
-                  style={{ '--swatch': color === null ? '#8c8c8c' : `#${color.toString(16).padStart(6, '0')}` } as CSSProperties}
-                />
-                {label}
-              </li>
-            )
-          })}
-        </ul>
+        <button
+          type="button"
+          className="map-square"
+          aria-label={tr.map}
+          aria-expanded={legendOpen}
+          onClick={() => setLegendOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" {...icon} style={{ rotate: legendOpen ? '180deg' : undefined }}>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        {legendOpen && (
+          <ul className="map-legend" aria-label={tr.map}>
+            {LEGEND.map(([relation, label]) => {
+              const color = RELATION_COLORS[relation]
+              return (
+                <li key={relation}>
+                  <i
+                    className={color === null ? 'grey' : undefined}
+                    style={{ '--swatch': color === null ? '#8c8c8c' : `#${color.toString(16).padStart(6, '0')}` } as CSSProperties}
+                  />
+                  {label}
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
       <button type="button" className="scene-zoom" onClick={onBack}>
         <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>

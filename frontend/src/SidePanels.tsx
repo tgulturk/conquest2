@@ -141,7 +141,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
 
       <Drawer side="left" className="moves" title={tr.movements} tip={tr.movements} badge={<img src="/assets/panel/icon-movements.webp" alt="" />} counts={marchCounts} open={open.movements} onToggle={toggle('movements')}>
         {village.movements.length === 0 ? (
-          <p className="drawer-empty">{tr.noMovements}</p>
+          <Empty text={tr.noMovements} />
         ) : (
           <ul className="drawer-list">
             {village.movements.map((march) => (

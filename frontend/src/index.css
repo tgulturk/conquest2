@@ -1243,11 +1243,6 @@
     list-style: none;
   }
 
-  .drawer-empty {
-    margin: 0.8em 0.4em;
-    color: #d8caa5;
-  }
-
   /* One village's troops here, in a frame of their own with the village on top. */
   .drawer-guest {
     margin-top: 0.6em;

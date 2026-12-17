@@ -69,6 +69,23 @@ public static class AdminEndpoints
             return TypedResults.Ok(await movements.MovementsAsync(wanted, player, page, ct));
         });
 
+        admin.MapGet("/reports", async Task<Results<Ok<AdminReportPage>, BadRequest<ErrorResponse>>> (
+            IAdminService reports, CancellationToken ct, string? kind, string? player, int page = 1) =>
+        {
+            AdminReportKind? wanted = null;
+            if (!string.IsNullOrEmpty(kind))
+            {
+                if (!Enum.GetNames<AdminReportKind>().Contains(kind))
+                {
+                    return TypedResults.BadRequest(new ErrorResponse(["InvalidKind"]));
+                }
+
+                wanted = Enum.Parse<AdminReportKind>(kind);
+            }
+
+            return TypedResults.Ok(await reports.ReportsAsync(wanted, player, page, ct));
+        });
+
         admin.MapPost("/villages/{id:guid}/resources", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
             Guid id, SetResourcesRequest request, IVillageService villages,
             HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>

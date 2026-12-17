@@ -9,6 +9,8 @@ export type VillageDetail = Schemas['AdminVillage']
 export type VillageRef = Schemas['AdminVillageRef']
 export type Movement = Schemas['AdminMovement']
 export type MovementPage = Schemas['AdminMovementPage']
+export type Report = Schemas['AdminReport']
+export type ReportPage = Schemas['AdminReportPage']
 export type Resources = Schemas['AdminResources']
 export type FeedbackPage = Schemas['AdminFeedbackPage']
 type World = Schemas['AdminWorld']
@@ -89,6 +91,9 @@ export const finish = (id: string, queue: 'construction' | 'training' | 'researc
 export const getMovements = (kind: string, player: string, page: number) =>
   get<MovementPage>(`/movements?${new URLSearchParams({ kind, player, page: String(page) })}`)
 export const arrive = (id: number | string) => post(`/movements/${id}/arrive`)
+
+export const getReports = (kind: string, player: string, page: number) =>
+  get<ReportPage>(`/reports?${new URLSearchParams({ kind, player, page: String(page) })}`)
 
 export const getFeedback = (page: number) => get<FeedbackPage>(`/feedback?page=${page}`)
 

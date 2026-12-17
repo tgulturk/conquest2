@@ -3992,6 +3992,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalkopru/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    kind?: string;
+                    player?: string;
+                    page?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminReportPage"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalkopru/villages/{id}/resources": {
         parameters: {
             query?: never;
@@ -4699,6 +4747,58 @@ export interface components {
             /** Format: int32 */
             pageSize: number | string;
             players: components["schemas"]["AdminPlayer"][];
+        };
+        AdminReport: {
+            /** Format: int64 */
+            id: number | string;
+            kind: string;
+            /** Format: date-time */
+            at: string;
+            fromVillage: string;
+            /** Format: int32 */
+            fromX: number | string;
+            /** Format: int32 */
+            fromY: number | string;
+            fromPlayer: null | string;
+            toVillage: string;
+            /** Format: int32 */
+            toX: number | string;
+            /** Format: int32 */
+            toY: number | string;
+            toPlayer: null | string;
+            attackerWon: null | boolean;
+            conquered: boolean;
+            attackerUnits: null | (number | string)[];
+            attackerLosses: null | (number | string)[];
+            defenderUnits: null | (number | string)[];
+            defenderLosses: null | (number | string)[];
+            resources: components["schemas"]["AdminResources"];
+            /** Format: int32 */
+            luck: number | string;
+            /** Format: int32 */
+            loyaltyBefore: null | number | string;
+            /** Format: int32 */
+            loyaltyAfter: null | number | string;
+            /** Format: int32 */
+            wallBefore: null | number | string;
+            /** Format: int32 */
+            wallAfter: null | number | string;
+            /** Format: int32 */
+            targetBuildingId: null | number | string;
+            /** Format: int32 */
+            targetBefore: null | number | string;
+            /** Format: int32 */
+            targetAfter: null | number | string;
+            seen: null | components["schemas"]["AdminResources"];
+            seenBuildings: null | (number | string)[];
+            seenOutsideUnits: null | (number | string)[];
+        };
+        AdminReportPage: {
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            reports: components["schemas"]["AdminReport"][];
         };
         AdminResearch: {
             /** Format: int64 */

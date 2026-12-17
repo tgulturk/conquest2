@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Conquest.Application;
+using Conquest.Domain.Combat;
 using Conquest.Domain.Villages;
 using Microsoft.EntityFrameworkCore;
 
@@ -222,5 +223,46 @@ public sealed class AdminViewTests : ConstructionTest
         var admin = await Admin();
 
         await Fails(admin.GetAsync($"/api/catalkopru/movements?kind={kind}"), HttpStatusCode.BadRequest, "InvalidKind");
+    }
+
+    [Fact]
+    public async Task Reports_are_listed_by_kind_and_player()
+    {
+        var (deniz, _) = await Player("Deniz");
+        await Player("Ayse");
+        var admin = await Admin();
+        Guid denizId = default, ayseId = default;
+        await Db(async db =>
+        {
+            denizId = (await db.Users.SingleAsync(u => u.UserName == "Deniz")).Id;
+            ayseId = (await db.Users.SingleAsync(u => u.UserName == "Ayse")).Id;
+            var at = DateTimeOffset.UtcNow;
+            db.BattleReports.Add(new BattleReport
+            {
+                At = at, AttackerId = denizId, DefenderId = ayseId, AttackerVillage = "A", DefenderVillage = "B",
+            });
+            db.BattleReports.Add(new BattleReport
+            {
+                At = at, AttackerId = null, DefenderId = ayseId, AttackerVillage = "A", DefenderVillage = "B",
+            });
+            db.TradeReports.Add(new TradeReport
+            {
+                At = at, SenderId = ayseId, ReceiverId = denizId, SenderVillage = "B", ReceiverVillage = "A", Wood = 5,
+            });
+            await db.SaveChangesAsync();
+        });
+
+        async Task<AdminReportPage> Reports(string query) =>
+            (await admin.GetFromJsonAsync<AdminReportPage>($"/api/catalkopru/reports{query}"))!;
+
+        Assert.Equal(3, (await Reports("")).Total);
+        Assert.Equal(["Attack"], (await Reports("?kind=Attack")).Reports.Select(r => r.Kind));
+        Assert.Equal(["Support"], (await Reports("?kind=Support")).Reports.Select(r => r.Kind));
+        var trade = Assert.Single((await Reports("?kind=Trade")).Reports);
+        Assert.Equal(("Ayse", "Deniz", 5), (trade.FromPlayer, trade.ToPlayer, (int)trade.Resources.Wood));
+        Assert.Equal(2, (await Reports("?player=deni")).Total);
+        Assert.Equal(0, (await Reports("?player=nobody")).Total);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await deniz.GetAsync("/api/catalkopru/reports")).StatusCode);
+        await Fails(admin.GetAsync("/api/catalkopru/reports?kind=7"), HttpStatusCode.BadRequest, "InvalidKind");
     }
 }

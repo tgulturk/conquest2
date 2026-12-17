@@ -24,6 +24,13 @@ public interface IAdminService
         AdminMovementKind? kind, string? player, int page, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Every battle and trade report, the newest first. Attack is a battle report of an attacker, Support the
+    /// copy a village that stood in the defence reads. The player filter matches part of the name of either side.
+    /// </summary>
+    Task<AdminReportPage> ReportsAsync(
+        AdminReportKind? kind, string? player, int page, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Makes an army or merchants due now; the event processor does the rest. Only the leg under way
     /// ends: the way back is another event. Fails with NotFound or TryAgain.
     /// </summary>
@@ -112,6 +119,51 @@ public enum AdminMovementKind
     Return,
     Trade,
 }
+
+public enum AdminReportKind
+{
+    Attack,
+    Support,
+    Trade,
+}
+
+public sealed record AdminReportPage(int Total, int PageSize, IReadOnlyList<AdminReport> Reports);
+
+/// <summary>
+/// One report as it was kept. From is the attacker or sender, To the defender or receiver; a player is null for
+/// a bandit village or a deleted account. Units and losses are null for a trade; Won and Conquered only apply
+/// to a battle. Resources is what was plundered or sent.
+/// </summary>
+public sealed record AdminReport(
+    long Id,
+    string Kind,
+    DateTimeOffset At,
+    string FromVillage,
+    int FromX,
+    int FromY,
+    string? FromPlayer,
+    string ToVillage,
+    int ToX,
+    int ToY,
+    string? ToPlayer,
+    bool? AttackerWon,
+    bool Conquered,
+    int[]? AttackerUnits,
+    int[]? AttackerLosses,
+    int[]? DefenderUnits,
+    int[]? DefenderLosses,
+    AdminResources Resources,
+    int Luck,
+    int? LoyaltyBefore,
+    int? LoyaltyAfter,
+    int? WallBefore,
+    int? WallAfter,
+    int? TargetBuildingId,
+    int? TargetBefore,
+    int? TargetAfter,
+    AdminResources? Seen,
+    int[]? SeenBuildings,
+    int[]? SeenOutsideUnits);
 
 public sealed record AdminMovementPage(int Total, int PageSize, IReadOnlyList<AdminMovement> Movements);
 

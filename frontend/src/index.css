@@ -508,6 +508,38 @@
     box-shadow: 0 1px 3px #1a213812;
   }
 
+  .admin-clickable {
+    cursor: pointer;
+  }
+
+  .admin-clickable:focus-visible {
+    outline: 2px solid var(--color-accent, #4f46e5);
+    outline-offset: -2px;
+  }
+
+  .admin-detail td {
+    background: var(--color-bg, #f6f7fb);
+    cursor: default;
+  }
+
+  .admin-detail .report-side,
+  .admin-detail .report-line {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+
+  .admin-detail .report-side h4 {
+    color: var(--color-gold);
+  }
+
+  .admin-detail .report-army li {
+    background: var(--color-raised);
+  }
+
+  .admin-detail .report-army i.bad {
+    color: var(--color-bad);
+  }
+
   .admin table {
     border-collapse: separate;
     border-spacing: 0;

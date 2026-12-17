@@ -1,5 +1,6 @@
 using Conquest.Application;
 using Conquest.Domain;
+using Conquest.Domain.Combat;
 using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -324,6 +325,89 @@ internal sealed class AdminService(
         AdminMovement Trip(MerchantTrip t) => new(
             t.Id, nameof(AdminMovementKind.Trade), t.Returning, refs[t.VillageId], refs[t.TargetVillageId], null,
             new AdminResources(t.Wood, t.Clay, t.Iron), t.SentAt, t.DueAt);
+    }
+
+    public async Task<AdminReportPage> ReportsAsync(
+        AdminReportKind? kind, string? player, int page, CancellationToken cancellationToken)
+    {
+        var battles = db.BattleReports.AsNoTracking();
+        battles = kind switch
+        {
+            null => battles,
+            AdminReportKind.Attack => battles.Where(r => r.AttackerId != null),
+            AdminReportKind.Support => battles.Where(r => r.AttackerId == null),
+            _ => battles.Where(r => false),
+        };
+        var trades = db.TradeReports.AsNoTracking();
+        if (kind is not (null or AdminReportKind.Trade))
+        {
+            trades = trades.Where(r => false);
+        }
+
+        if (player?.Trim() is { Length: > 0 } text)
+        {
+            var normalized = users.NormalizeName(text);
+            var theirs = db.Users.Where(u => u.NormalizedUserName!.Contains(normalized)).Select(u => u.Id);
+            battles = battles.Where(r => theirs.Any(id => id == r.AttackerId || id == r.DefenderId));
+            trades = trades.Where(r => theirs.Any(id => id == r.SenderId || id == r.ReceiverId));
+        }
+
+        var total = await battles.CountAsync(cancellationToken) + await trades.CountAsync(cancellationToken);
+
+        // Two tables in one list: the page is within the first so-many of each.
+        var skipped = Skipped(page);
+        var fought = await battles
+            .OrderByDescending(r => r.At).ThenByDescending(r => r.Id).Take(skipped + PageSize)
+            .ToListAsync(cancellationToken);
+        var traded = await trades
+            .OrderByDescending(r => r.At).ThenByDescending(r => r.Id).Take(skipped + PageSize)
+            .ToListAsync(cancellationToken);
+        var shown = fought.Select(r => (r.At, Kind: r.AttackerId is null ? 1 : 0, r.Id, Report: (object)r))
+            .Concat(traded.Select(r => (r.At, Kind: 2, r.Id, Report: (object)r)))
+            .OrderByDescending(r => r.At).ThenByDescending(r => r.Kind).ThenByDescending(r => r.Id)
+            .Skip(skipped).Take(PageSize)
+            .ToList();
+
+        var ids = shown
+            .SelectMany(r => r.Report switch
+            {
+                BattleReport b => new[] { b.AttackerId, b.DefenderId },
+                TradeReport t => [t.SenderId, t.ReceiverId],
+                _ => [],
+            })
+            .OfType<Guid>()
+            .Distinct()
+            .ToList();
+        var names = await db.Users.AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.UserName, cancellationToken);
+        string? Name(Guid? id) => id is { } known && names.TryGetValue(known, out var name) ? name : null;
+
+        return new AdminReportPage(total, PageSize, shown
+            .Select(r => r.Report switch
+            {
+                BattleReport b => new AdminReport(
+                    b.Id, (b.AttackerId is null ? AdminReportKind.Support : AdminReportKind.Attack).ToString(), b.At,
+                    b.AttackerVillage, b.AttackerX, b.AttackerY, Name(b.AttackerId),
+                    b.DefenderVillage, b.DefenderX, b.DefenderY, Name(b.DefenderId),
+                    b.AttackerWon, b.Conquered, b.AttackerUnits, b.AttackerLosses, b.DefenderUnits, b.DefenderLosses,
+                    new AdminResources(b.Wood, b.Clay, b.Iron),
+                    b.Luck, b.LoyaltyBefore, b.LoyaltyAfter, b.WallBefore, b.WallAfter,
+                    b.TargetBuildingId, b.TargetBefore, b.TargetAfter,
+                    b is { SeenWood: { } wood, SeenClay: { } clay, SeenIron: { } iron }
+                        ? new AdminResources(wood, clay, iron)
+                        : null,
+                    b.SeenBuildings, b.SeenOutsideUnits),
+                _ => Trade((TradeReport)r.Report),
+            })
+            .ToList());
+
+        AdminReport Trade(TradeReport t) => new(
+            t.Id, nameof(AdminReportKind.Trade), t.At,
+            t.SenderVillage, t.SenderX, t.SenderY, Name(t.SenderId),
+            t.ReceiverVillage, t.ReceiverX, t.ReceiverY, Name(t.ReceiverId),
+            null, false, null, null, null, null, new AdminResources(t.Wood, t.Clay, t.Iron),
+            0, null, null, null, null, null, null, null, null, null, null);
     }
 
     private static IEnumerable<int[]> Marching(VillageState state) =>

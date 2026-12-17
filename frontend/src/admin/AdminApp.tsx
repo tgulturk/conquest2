@@ -8,6 +8,7 @@ import Splash from '../Splash'
 import { getWorld, hasSession, login, logout, onSignedOut, setSpeed } from './api'
 import Feedback from './Feedback'
 import Movements from './Movements'
+import Reports from './Reports'
 import { PlayerList, PlayerPage } from './Players'
 import { useCommand, useLive } from './hooks'
 import { PageHead } from './shared'
@@ -16,6 +17,7 @@ import VillagePage from './Village'
 const icons = {
   players: 'M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.7a3.2 3.2 0 0 1 0 6.2',
   movements: 'M5 21V4m0 0h11l-2 4 2 4H5',
+  reports: 'M7 3h8l4 4v14H7zM14 3v5h5M10 12h6M10 16h6',
   feedback: 'M4 5h16v11H9l-5 4z',
   world: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.500 5.600 12 3',
 }
@@ -125,6 +127,10 @@ export default function AdminApp() {
               <Icon name="movements" />
               {tr.admin.movements}
             </NavLink>
+            <NavLink to="/raporlar">
+              <Icon name="reports" />
+              {tr.admin.reports}
+            </NavLink>
             <NavLink to="/bildirimler">
               <Icon name="feedback" />
               {tr.admin.feedback}
@@ -160,6 +166,7 @@ export default function AdminApp() {
               <Route path="/oyuncular/:id" element={<PlayerPage />} />
               <Route path="/koyler/:id" element={<VillagePage />} />
               <Route path="/hareketler" element={<Movements />} />
+              <Route path="/raporlar" element={<Reports />} />
               <Route path="/bildirimler" element={<Feedback />} />
               <Route path="/dunya" element={<World />} />
               <Route path="*" element={<Navigate to="/" replace />} />

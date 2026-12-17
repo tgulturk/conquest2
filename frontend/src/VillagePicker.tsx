@@ -45,7 +45,7 @@ export default function VillagePicker({ village, villages }: Props) {
         type="button"
         className="picker-overview"
         aria-label={tr.overview}
-        title={tr.overview}
+        data-tip={tr.overview}
         onClick={() => {
           setOpen(false)
           navigate(`/genel-bakis?koy=${village.id}`)

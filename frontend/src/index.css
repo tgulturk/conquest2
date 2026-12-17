@@ -1647,6 +1647,51 @@
       linear-gradient(135deg, rgb(120 82 48 / 0.6), rgb(60 40 24 / 0.5));
   }
 
+  /* The name of the button, on hover or focus, like the drawers'. */
+  .picker-overview,
+  .scene-gear {
+    position: relative;
+  }
+
+  .picker-overview::after,
+  .scene-gear::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 2;
+    margin-top: 0.4em;
+    padding: 0.25em 0.7em;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    color: #f3ead2;
+    background: rgb(34 22 13 / 0.92);
+    border: 1px solid #c8a05a;
+    border-radius: 0.4em;
+    translate: -50% 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .picker-overview::after {
+    left: 0;
+    translate: 0 0;
+  }
+
+  .top-bar > .scene-gear:last-child::after {
+    right: 0;
+    left: auto;
+    translate: 0 0;
+  }
+
+  .picker-overview:hover::after,
+  .picker-overview:focus-visible::after,
+  .scene-gear:hover::after,
+  .scene-gear:focus-visible::after {
+    opacity: 1;
+  }
+
   .picker-overview svg {
     width: 2em;
     height: 2em;
@@ -4684,6 +4729,11 @@
   /* The near part of the wall covers whatever stands against it. */
   .wall-layer.front {
     z-index: 90;
+  }
+
+  .stage > .wall-layer.ghost {
+    opacity: 0.35;
+    filter: grayscale(1);
   }
 
   .stage.on-wall > .wall-layer {

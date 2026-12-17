@@ -53,6 +53,7 @@ const boxStyle = ([left, top, width, height]: Box) => ({
 export type Unread = Record<'reports' | 'messages' | 'clan', number | string>
 
 const shortcuts = [
+  ['rankings', 'siralama', tr.rankings, 'M8 21V11H3v10zM14 21V3h-4v18zM21 21v-6h-5v6z'],
   ['reports', 'raporlar', tr.reports, 'M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3'],
   ['messages', 'mesajlar', tr.messages, 'M3 6h18v12H3zM3 7l9 7 9-7'],
 ] as const
@@ -123,7 +124,10 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
   }
   const wall = Number(buildings.find((building) => Number(building.id) === 11)?.level ?? 0)
   const stage = wallStage(wall)
-  const ring = stage > 0 ? wallLayers[stage - 1] : null
+  const shown = Math.max(stage, 1)
+  // Without a wall yet, the first stage shows as a faint outline like the other empty plots.
+  const ring = wallLayers[shown - 1]
+  const ghost = stage === 0
 
   // The wall goes round everything, so a box would cover the village: it takes clicks only where it is drawn.
   const alpha = useRef<{ src: string; data: ImageData } | null>(null)
@@ -174,7 +178,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
             type="button"
             className="scene-gear"
             aria-label={count > 0 ? `${label} (${count})` : label}
-            title={label}
+            data-tip={label}
             onClick={() => navigate(`/${path}?koy=${village.id}`)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
@@ -188,7 +192,7 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
           </button>
         )
       })}
-      <button type="button" className="scene-gear" aria-label={tr.settings} title={tr.settings} onClick={() => navigate(`/ayarlar?koy=${village.id}`)}>
+      <button type="button" className="scene-gear" aria-label={tr.settings} data-tip={tr.settings} onClick={() => navigate(`/ayarlar?koy=${village.id}`)}>
         <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -219,10 +223,10 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
         onMouseLeave={() => setOnWall(false)}
         onClick={(event) => touchesWall(event) && onSelect(11)}
       >
-        {ring && <img className="wall-layer" src={pictureSrc(ring.src)} style={boxStyle(ring.box)} alt="" />}
+        {ring && <img className={ghost ? 'wall-layer ghost' : 'wall-layer'} src={pictureSrc(ring.src)} style={boxStyle(ring.box)} alt="" />}
         {ring && (
           <img
-            className="wall-layer front"
+            className={ghost ? 'wall-layer front ghost' : 'wall-layer front'}
             src={pictureSrc(ring.src)}
             style={{ ...boxStyle(ring.box), clipPath: `inset(${((frontFrom - ring.box[1]) / ring.box[3]) * 100}% 0 0 0)` }}
             alt=""
@@ -230,14 +234,14 @@ export default function VillageScene({ village, villages, notices, elapsed, relo
         )}
         {ring && (
           <img
-            className="wall-layer front"
+            className={ghost ? 'wall-layer front ghost' : 'wall-layer front'}
             src={pictureSrc(ring.src)}
             style={{ ...boxStyle(ring.box), clipPath: insetOf(ring.box, overStorehouse) }}
             alt=""
           />
         )}
         {ring && (
-          <span className="tag wall-tag" style={{ left: `${gates[stage - 1][0]}%`, top: `${gates[stage - 1][1]}%` }}>
+          <span className="tag wall-tag" style={{ left: `${gates[shown - 1][0]}%`, top: `${gates[shown - 1][1]}%` }}>
             {tr.buildingNames[11]}
             <small>
               {tr.levelShort} {wall}

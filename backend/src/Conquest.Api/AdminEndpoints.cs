@@ -9,6 +9,7 @@ public sealed record AdminLoginRequest(string UserName, string Password);
 public sealed record BanRequest(string? Reason);
 public sealed record SetResourcesRequest(double Wood, double Clay, double Iron);
 public sealed record SetUnitsRequest(int[] Units);
+public sealed record SetBuildingsRequest(AdminBuilding[] Buildings);
 public sealed record SetSpeedRequest(double Speed);
 
 public static class AdminEndpoints
@@ -98,6 +99,22 @@ public static class AdminEndpoints
             logger.LogInformation(
                 "Admin at {IpAddress} set troops at home in village {VillageId} from {Old} to {New}",
                 Address(context), id, old, request.Units);
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/villages/{id:guid}/buildings", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            Guid id, SetBuildingsRequest request, IVillageService villages,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var (error, old) = await villages.SetBuildingsAsync(id, request.Buildings, ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} set building levels of village {VillageId} from {@Old} to {@New}",
+                Address(context), id, old, request.Buildings);
             return TypedResults.NoContent();
         });
 

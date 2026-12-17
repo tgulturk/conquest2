@@ -52,6 +52,7 @@ public sealed class AdminActionTests : ConstructionTest
     [Theory]
     [InlineData("villages/00000000-0000-0000-0000-000000000001/resources")]
     [InlineData("villages/00000000-0000-0000-0000-000000000001/units")]
+    [InlineData("villages/00000000-0000-0000-0000-000000000001/buildings")]
     [InlineData("villages/00000000-0000-0000-0000-000000000001/construction/1/finish")]
     [InlineData("villages/00000000-0000-0000-0000-000000000001/training/1/finish")]
     [InlineData("villages/00000000-0000-0000-0000-000000000001/research/1/finish")]
@@ -105,6 +106,38 @@ public sealed class AdminActionTests : ConstructionTest
 
         Assert.Equal(wanted, (await Stored(home.Id)).Units);
         await Db(async db => Assert.Equal(30, (await db.Movements.SingleAsync()).Units[UnitIds.Spearman - 1]));
+    }
+
+    [Fact]
+    public async Task Building_levels_can_be_set_added_and_razed()
+    {
+        var (_, home) = await Player("Deniz");
+        var admin = await Admin();
+
+        await Succeeds(Act(admin, $"villages/{home.Id}/buildings", new SetBuildingsRequest([
+            new AdminBuilding(BuildingIds.Timber, 7),
+            new AdminBuilding(BuildingIds.Smithy, 3),
+            new AdminBuilding(BuildingIds.Wall, 0),
+        ])));
+
+        var stored = await Stored(home.Id);
+        Assert.Equal(7, stored.LevelOf(BuildingIds.Timber));
+        Assert.Equal(3, stored.LevelOf(BuildingIds.Smithy));
+        Assert.Equal(0, stored.LevelOf(BuildingIds.Wall));
+    }
+
+    [Fact]
+    public async Task Unknown_buildings_and_levels_out_of_range_are_refused()
+    {
+        var (_, home) = await Player("Deniz");
+        var admin = await Admin();
+
+        await Fails(Act(admin, $"villages/{home.Id}/buildings", new SetBuildingsRequest([new AdminBuilding(999, 1)])),
+            HttpStatusCode.BadRequest, "InvalidBuilding");
+        await Fails(Act(admin, $"villages/{home.Id}/buildings", new SetBuildingsRequest([new AdminBuilding(BuildingIds.Main, 0)])),
+            HttpStatusCode.BadRequest, "InvalidLevel");
+        await Fails(Act(admin, $"villages/{home.Id}/buildings", new SetBuildingsRequest([new AdminBuilding(BuildingIds.Timber, 1000)])),
+            HttpStatusCode.BadRequest, "InvalidLevel");
     }
 
     [Fact]

@@ -81,6 +81,8 @@ export const unban = (id: string) => post(`/players/${id}/unban`)
 export const getVillage = (id: string) => get<VillageDetail>(`/villages/${id}`)
 export const setResources = (id: string, resources: Resources) => post(`/villages/${id}/resources`, resources)
 export const setUnits = (id: string, units: number[]) => post(`/villages/${id}/units`, { units })
+export const setBuildings = (id: string, buildings: { id: number; level: number }[]) =>
+  post(`/villages/${id}/buildings`, { buildings })
 export const finish = (id: string, queue: 'construction' | 'training' | 'research', orderId: number | string) =>
   post(`/villages/${id}/${queue}/${orderId}/finish`)
 

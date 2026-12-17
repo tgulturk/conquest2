@@ -10,7 +10,23 @@ import Feedback from './Feedback'
 import Movements from './Movements'
 import { PlayerList, PlayerPage } from './Players'
 import { useCommand, useLive } from './hooks'
+import { PageHead } from './shared'
 import VillagePage from './Village'
+
+const icons = {
+  players: 'M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.7a3.2 3.2 0 0 1 0 6.2',
+  movements: 'M5 21V4m0 0h11l-2 4 2 4H5',
+  feedback: 'M4 5h16v11H9l-5 4z',
+  world: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.500 5.600 12 3',
+}
+
+function Icon({ name }: { name: keyof typeof icons }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={icons[name]} />
+    </svg>
+  )
+}
 
 function World() {
   const { data, error: loadError, reload } = useLive(getWorld, 'world')
@@ -19,12 +35,13 @@ function World() {
 
   return (
     <>
-      <h2>{tr.admin.world}</h2>
+      <PageHead title={tr.admin.world} />
       {loadError && <p className="error">{loadError}</p>}
       {data && (
-        <p>
-          {tr.admin.currentSpeed}: <strong>{data.speed}</strong>
-        </p>
+        <div className="admin-card admin-speed">
+          <small>{tr.admin.currentSpeed}</small>
+          <strong>×{data.speed}</strong>
+        </div>
       )}
       <form
         className="admin-narrow"
@@ -93,22 +110,33 @@ export default function AdminApp() {
 
   return (
     <BrowserRouter basename="/catalkopru">
-      {/* The game's own window, so that the panel wears the same brown and gold. */}
-      <main className="admin">
-        <div className="pop wide">
-        <header className="pop-head">
-          <h1 className="pop-title">{tr.admin.title}</h1>
-        </header>
-        <div className="pop-body">
-        <nav className="admin-nav">
-          <NavLink to="/" end>
-            {tr.admin.players}
-          </NavLink>
-          <NavLink to="/hareketler">{tr.admin.movements}</NavLink>
-          <NavLink to="/bildirimler">{tr.admin.feedback}</NavLink>
-          <NavLink to="/dunya">{tr.admin.world}</NavLink>
+      <div className="admin">
+        <aside className="admin-side">
+          <div className="admin-brand">
+            <span className="admin-logo" aria-hidden="true">C</span>
+            <span>{tr.admin.title}</span>
+          </div>
+          <nav className="admin-nav" aria-label={tr.admin.title}>
+            <NavLink to="/" end>
+              <Icon name="players" />
+              {tr.admin.players}
+            </NavLink>
+            <NavLink to="/hareketler">
+              <Icon name="movements" />
+              {tr.admin.movements}
+            </NavLink>
+            <NavLink to="/bildirimler">
+              <Icon name="feedback" />
+              {tr.admin.feedback}
+            </NavLink>
+            <NavLink to="/dunya">
+              <Icon name="world" />
+              {tr.admin.world}
+            </NavLink>
+          </nav>
           <button
             type="button"
+            className="admin-logout"
             onClick={() => {
               setError('')
               logout().then(
@@ -119,22 +147,26 @@ export default function AdminApp() {
           >
             {tr.admin.logout}
           </button>
-        </nav>
-        {error && <p className="error">{error}</p>}
-        <div className="sheet">
-          <Routes>
-            <Route path="/" element={<PlayerList />} />
-            <Route path="/oyuncular/:id" element={<PlayerPage />} />
-            <Route path="/koyler/:id" element={<VillagePage />} />
-            <Route path="/hareketler" element={<Movements />} />
-            <Route path="/bildirimler" element={<Feedback />} />
-            <Route path="/dunya" element={<World />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-        </div>
-        </div>
-      </main>
+        </aside>
+        <main className="admin-main">
+          <div className="admin-top">
+            <span>{tr.admin.title}</span>
+            <span className="admin-me" aria-hidden="true">A</span>
+          </div>
+          {error && <p className="error">{error}</p>}
+          <div className="admin-page">
+            <Routes>
+              <Route path="/" element={<PlayerList />} />
+              <Route path="/oyuncular/:id" element={<PlayerPage />} />
+              <Route path="/koyler/:id" element={<VillagePage />} />
+              <Route path="/hareketler" element={<Movements />} />
+              <Route path="/bildirimler" element={<Feedback />} />
+              <Route path="/dunya" element={<World />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </main>
+      </div>
     </BrowserRouter>
   )
 }

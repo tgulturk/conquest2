@@ -4,9 +4,15 @@ import { amounts, army, resources } from '../format'
 import { tr } from '../i18n/tr'
 import { arrive, getMovements, type Movement } from './api'
 import { dateTime, useCommand, useLive } from './hooks'
-import { Countdown, Pager, VillageLink } from './shared'
+import { Badge, Countdown, PageHead, Pager, VillageLink } from './shared'
 
 const kinds = ['Attack', 'Support', 'Return', 'Trade']
+const kindTone: Record<string, 'bad' | 'good' | 'neutral' | 'info'> = {
+  Attack: 'bad',
+  Support: 'good',
+  Return: 'neutral',
+  Trade: 'info',
+}
 
 function load(movement: Movement) {
   const carried = resources.some(([key]) => Number(movement.resources[key]) > 0) ? amounts(movement.resources) : ''
@@ -26,7 +32,7 @@ export default function Movements() {
 
   return (
     <>
-      <h2>{tr.admin.movements}</h2>
+      <PageHead title={tr.admin.movements} total={data?.total} />
       <div className="admin-row">
         <select
           value={kind}
@@ -62,7 +68,7 @@ export default function Movements() {
       {data && (
         <>
           <div className="admin-scroll">
-            <table>
+            <table className="admin-table">
               <thead>
                 <tr>
                   <th>{tr.admin.kind}</th>
@@ -77,19 +83,19 @@ export default function Movements() {
               <tbody>
                 {data.movements.map((movement) => (
                   <tr key={movement.id}>
-                    <td>
-                      {tr.admin.kinds[movement.kind] ?? movement.kind}
-                      {movement.returning && movement.kind !== 'Return' && <small> · {tr.admin.returning}</small>}
+                    <td data-label={tr.admin.kind}>
+                      <Badge tone={kindTone[movement.kind] ?? 'neutral'}>{tr.admin.kinds[movement.kind] ?? movement.kind}</Badge>
+                      {movement.returning && movement.kind !== 'Return' && <small> {tr.admin.returning}</small>}
                     </td>
-                    <td>
+                    <td data-label={tr.admin.homeVillage}>
                       <VillageLink village={movement.home} />
                     </td>
-                    <td>
+                    <td data-label={tr.admin.targetVillage}>
                       <VillageLink village={movement.target} />
                     </td>
-                    <td>{load(movement)}</td>
-                    <td>{dateTime(movement.sentAt)}</td>
-                    <td>
+                    <td data-label={tr.admin.carrying}>{load(movement)}</td>
+                    <td data-label={tr.admin.sentAt}>{dateTime(movement.sentAt)}</td>
+                    <td data-label={tr.admin.arrivesAt}>
                       {dateTime(movement.arrivesAt)}
                       <br />
                       <Countdown to={movement.arrivesAt} />

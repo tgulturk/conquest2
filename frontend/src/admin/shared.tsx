@@ -55,3 +55,24 @@ export function Pager({
     </div>
   )
 }
+
+export function PageHead({ title, total, hint }: { title: string; total?: number | string; hint?: string }) {
+  return (
+    <header className="admin-head">
+      <div>
+        <h2>{title}</h2>
+        {hint && <p>{hint}</p>}
+      </div>
+      {total !== undefined && (
+        <div className="admin-stat">
+          <small>{tr.admin.total}</small>
+          <strong>{Number(total).toLocaleString('tr-TR')}</strong>
+        </div>
+      )}
+    </header>
+  )
+}
+
+export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'good' | 'bad' | 'warn' | 'info'; children: React.ReactNode }) {
+  return <span className={`badge badge-${tone}`}>{children}</span>
+}

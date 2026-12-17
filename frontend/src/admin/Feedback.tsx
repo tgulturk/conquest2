@@ -4,7 +4,7 @@ import Empty from '../Empty'
 import { tr } from '../i18n/tr'
 import { getFeedback } from './api'
 import { dateTime, useLive } from './hooks'
-import { Pager } from './shared'
+import { Badge, PageHead, Pager } from './shared'
 
 export default function Feedback() {
   const [page, setPage] = useState(1)
@@ -12,7 +12,7 @@ export default function Feedback() {
 
   return (
     <>
-      <h2>{tr.admin.feedback}</h2>
+      <PageHead title={tr.admin.feedback} total={data?.total} />
       {error && (
         <p className="error" role="alert">
           {error}
@@ -22,7 +22,7 @@ export default function Feedback() {
       {data && data.items.length > 0 && (
         <>
           <div className="admin-scroll">
-            <table className="admin-feedback">
+            <table className="admin-table admin-feedback">
               <thead>
                 <tr>
                   <th>{tr.player}</th>
@@ -34,16 +34,18 @@ export default function Feedback() {
               <tbody>
                 {data.items.map((item) => (
                   <tr key={item.id}>
-                    <td>
+                    <td data-label={tr.player}>
                       {item.playerId && item.player ? (
                         <Link to={`/oyuncular/${item.playerId}`}>{item.player}</Link>
                       ) : (
                         tr.deletedPlayer
                       )}
                     </td>
-                    <td>{dateTime(item.at)}</td>
-                    <td>{tr.feedback.kinds[item.kind] ?? item.kind}</td>
-                    <td>{item.body}</td>
+                    <td data-label={tr.admin.feedbackAt}>{dateTime(item.at)}</td>
+                    <td data-label={tr.admin.kind}>
+                      <Badge tone="info">{tr.feedback.kinds[item.kind] ?? item.kind}</Badge>
+                    </td>
+                    <td data-label={tr.feedback.message}>{item.body}</td>
                   </tr>
                 ))}
               </tbody>

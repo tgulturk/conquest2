@@ -49,6 +49,13 @@ public interface IVillageService
     Task<(string? Error, int[]? Old)> SetUnitsAsync(
         Guid villageId, int[] units, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Sets the levels of the buildings given; the rest stay. Queued orders are left as they are. Fails with
+    /// InvalidBuilding or InvalidLevel.
+    /// </summary>
+    Task<(string? Error, IReadOnlyList<AdminBuilding>? Old)> SetBuildingsAsync(
+        Guid villageId, IReadOnlyList<AdminBuilding> levels, CancellationToken cancellationToken);
+
     /// <summary>Due now, together with the orders ahead of it. Old is when it would have been done.</summary>
     Task<(string? Error, AdminConstruction? Old)> FinishConstructionAsync(
         Guid villageId, long orderId, CancellationToken cancellationToken);

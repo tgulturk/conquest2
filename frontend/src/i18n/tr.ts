@@ -470,6 +470,13 @@ export const tr = {
 
   admin: {
     title: 'Yönetim',
+    lastLogin: 'Son giriş',
+    saved: 'Kaydedildi.',
+    reset: 'Sıfırla',
+    unitsAtHome: 'Köydeki askerler',
+    buildingLevels: 'Bina seviyeleri',
+    openVillage: 'Köy ayrıntısı',
+    total: 'Toplam',
     feedback: 'Bildirimler',
     noFeedback: 'Henüz bildirim yok.',
     feedbackAt: 'Tarih',
@@ -527,6 +534,7 @@ export const tr = {
     InvalidSpeed: 'Hız 0\'dan büyük ve en çok 1000 olmalı.',
     InvalidKind: 'Geçersiz hareket türü.',
     InvalidBuilding: 'Bu bina yapılamaz.',
+    InvalidLevel: 'Bina seviyesi sınırların dışında.',
     QueueFull: 'İnşaat sırası dolu.',
     MaxLevel: 'Bina en üst seviyede.',
     MissingRequirement: 'Önce gerekli binaları yükselt.',

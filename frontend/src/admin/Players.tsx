@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { confirm } from '../confirm'
-import { army, resources } from '../format'
 import { tr } from '../i18n/tr'
 import { ban, getPlayer, getPlayers, unban, type Player } from './api'
 import { dateTime, useCommand, useLive } from './hooks'
-import { Pager } from './shared'
+import { Badge, PageHead, Pager } from './shared'
+import { VillageCard } from './VillageCard'
 
 function BanControl({ player, reload }: { player: Player; reload: () => void }) {
   const { error, busy, run } = useCommand(reload)
@@ -15,8 +15,8 @@ function BanControl({ player, reload }: { player: Player; reload: () => void }) 
     return (
       <div className="admin-ban">
         <span>
-          <em>{tr.admin.banned}</em>
-          {player.banReason && ` · ${player.banReason}`}
+          <Badge tone="bad">{tr.admin.banned}</Badge>
+          {player.banReason && <small> {player.banReason}</small>}
         </span>
         <button type="button" disabled={busy} onClick={() => run(() => unban(player.id))}>
           {tr.admin.unban}
@@ -48,17 +48,17 @@ function BanControl({ player, reload }: { player: Player; reload: () => void }) 
   )
 }
 
-function Logins({ player }: { player: Player }) {
-  if (player.logins.length === 0) return tr.none
+function LastLogin({ player }: { player: Player }) {
+  const last = player.logins[0]
+  if (!last) return <small>{tr.none}</small>
   return (
-    <ul className="admin-logins">
-      {player.logins.map((login, i) => (
-        <li key={i}>
-          {dateTime(login.at)} · {login.ipAddress}
-          {!login.succeeded && <em> · {tr.failed}</em>}
-        </li>
-      ))}
-    </ul>
+    <span className="admin-last">
+      {dateTime(last.at)}
+      <small>
+        {last.ipAddress}
+        {!last.succeeded && <em> · {tr.failed}</em>}
+      </small>
+    </span>
   )
 }
 
@@ -69,8 +69,9 @@ export function PlayerList() {
 
   return (
     <>
-      <h2>{tr.admin.players}</h2>
+      <PageHead title={tr.admin.players} total={data?.total} />
       <input
+        className="admin-search"
         type="search"
         value={search}
         onChange={(event) => {
@@ -84,33 +85,41 @@ export function PlayerList() {
       {data && (
         <>
           <div className="admin-scroll">
-            <table>
+            <table className="admin-table">
               <thead>
                 <tr>
                   <th>{tr.player}</th>
                   <th>{tr.email}</th>
                   <th>{tr.admin.registeredAt}</th>
                   <th>{tr.villageCount}</th>
-                  <th>{tr.logins}</th>
+                  <th>{tr.admin.lastLogin}</th>
                   <th>{tr.admin.banStatus}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.players.map((player) => (
                   <tr key={player.id}>
-                    <td>
-                      <Link to={`/oyuncular/${player.id}`}>{player.userName}</Link>
+                    <td data-label={tr.player}>
+                      <Link className="admin-user" to={`/oyuncular/${player.id}`}>
+                        <span className="admin-avatar">{player.userName.slice(0, 1).toUpperCase()}</span>
+                        {player.userName}
+                      </Link>
                     </td>
-                    <td>
+                    <td data-label={tr.email}>
                       {player.email}
-                      {!player.emailConfirmed && <small> · {tr.admin.unconfirmed}</small>}
+                      {!player.emailConfirmed && (
+                        <>
+                          {' '}
+                          <Badge tone="warn">{tr.admin.unconfirmed}</Badge>
+                        </>
+                      )}
                     </td>
-                    <td>{dateTime(player.createdAt)}</td>
-                    <td>{player.villages}</td>
-                    <td>
-                      <Logins player={player} />
+                    <td data-label={tr.admin.registeredAt}>{dateTime(player.createdAt)}</td>
+                    <td data-label={tr.villageCount}>{player.villages}</td>
+                    <td data-label={tr.admin.lastLogin}>
+                      <LastLogin player={player} />
                     </td>
-                    <td>
+                    <td data-label={tr.admin.banStatus}>
                       <BanControl player={player} reload={reload} />
                     </td>
                   </tr>
@@ -136,54 +145,53 @@ export function PlayerPage() {
   const { player, villages } = data
   return (
     <>
-      <h2>{player.userName}</h2>
-      <p>
-        {player.email}
-        {!player.emailConfirmed && <small> · {tr.admin.unconfirmed}</small>}
-      </p>
-      <p>
-        {tr.admin.registeredAt}: {dateTime(player.createdAt)}
-      </p>
-      <BanControl player={player} reload={reload} />
+      <Link className="admin-back" to="/">
+        ← {tr.admin.players}
+      </Link>
+      <header className="admin-head">
+        <div className="admin-who">
+          <span className="admin-avatar big">{player.userName.slice(0, 1).toUpperCase()}</span>
+          <div>
+            <h2>{player.userName}</h2>
+            <p>
+              {player.email}
+              {!player.emailConfirmed && (
+                <>
+                  {' '}
+                  <Badge tone="warn">{tr.admin.unconfirmed}</Badge>
+                </>
+              )}
+              <small>
+                {' '}
+                · {tr.admin.registeredAt}: {dateTime(player.createdAt)}
+              </small>
+            </p>
+          </div>
+        </div>
+      </header>
+      <div className="admin-card admin-ban-card">
+        <BanControl player={player} reload={reload} />
+      </div>
 
-      <h3>{tr.logins}</h3>
-      <Logins player={player} />
+      <p className="admin-lastline">
+        {tr.admin.lastLogin}: <LastLogin player={player} />
+      </p>
 
       <h3>{tr.villages}</h3>
       {villages.length === 0 ? (
         <p>{tr.none}</p>
       ) : (
-        <div className="admin-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>{tr.village}</th>
-                <th>{tr.coordinates}</th>
-                <th>{tr.points}</th>
-                {resources.map(([key, label]) => (
-                  <th key={key}>{label}</th>
-                ))}
-                <th>{tr.admin.totalTroops}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {villages.map((village) => (
-                <tr key={village.id}>
-                  <td>
-                    <Link to={`/koyler/${village.id}`}>{village.name}</Link>
-                  </td>
-                  <td>
-                    {village.x}|{village.y}
-                  </td>
-                  <td>{village.points}</td>
-                  {resources.map(([key]) => (
-                    <td key={key}>{Math.floor(Number(village.resources[key]))}</td>
-                  ))}
-                  <td>{army(village.units)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="admin-vgrid">
+          {villages.map((village) => (
+            <VillageCard
+              key={village.id}
+              id={village.id}
+              name={village.name}
+              x={Number(village.x)}
+              y={Number(village.y)}
+              points={Number(village.points)}
+            />
+          ))}
         </div>
       )}
     </>

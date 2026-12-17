@@ -141,6 +141,51 @@ internal sealed class VillageService(
         return (error, old);
     }
 
+    public async Task<(string? Error, IReadOnlyList<AdminBuilding>? Old)> SetBuildingsAsync(
+        Guid villageId, IReadOnlyList<AdminBuilding> levels, CancellationToken cancellationToken)
+    {
+        var known = GameRules.Buildings.Select(b => b.BID).ToHashSet();
+        if (levels.Select(l => l.Id).Distinct().Count() != levels.Count || !levels.All(l => known.Contains(l.Id)))
+        {
+            return ("InvalidBuilding", null);
+        }
+
+        if (!levels.All(l => l.Level >= GameRules.LowestLevel(l.Id) && l.Level <= GameRules.MaxLevel(l.Id)))
+        {
+            return ("InvalidLevel", null);
+        }
+
+        IReadOnlyList<AdminBuilding>? old = null;
+        var error = await ChangeAsync(null, villageId, context =>
+        {
+            var village = context.Village;
+            old = village.Buildings.Select(b => new AdminBuilding(b.BuildingId, b.Level)).ToList();
+            foreach (var wanted in levels)
+            {
+                var row = village.Buildings.SingleOrDefault(b => b.BuildingId == wanted.Id);
+                if (row is null)
+                {
+                    if (wanted.Level > 0)
+                    {
+                        village.Buildings.Add(new VillageBuilding { BuildingId = wanted.Id, Level = wanted.Level });
+                    }
+                }
+                else if (wanted.Level == 0)
+                {
+                    village.Buildings.Remove(row);
+                    db.Remove(row);
+                }
+                else
+                {
+                    row.Level = wanted.Level;
+                }
+            }
+
+            return null;
+        }, cancellationToken);
+        return (error, old);
+    }
+
     public async Task<(string? Error, AdminConstruction? Old)> FinishConstructionAsync(
         Guid villageId, long orderId, CancellationToken cancellationToken)
     {

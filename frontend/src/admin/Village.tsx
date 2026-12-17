@@ -5,6 +5,7 @@ import { army, resources } from '../format'
 import { tr } from '../i18n/tr'
 import { finish, getVillage, setResources, setUnits, type VillageDetail } from './api'
 import { useCommand, useLive } from './hooks'
+import { Link } from 'react-router'
 import { Countdown, VillageLink } from './shared'
 
 type Run = (command: () => Promise<void>) => Promise<boolean>
@@ -138,16 +139,43 @@ export default function VillagePage() {
   return (
     // Keyed, so that what was being typed for one village is not saved to another.
     <div key={id}>
-      <h2>{data.village.name}</h2>
+      <Link className="admin-back" to="/">
+        ← {tr.admin.players}
+      </Link>
+      <header className="admin-head">
+        <div>
+          <h2>{data.village.name}</h2>
+          <p>
+            <VillageLink village={data.village} />
+          </p>
+        </div>
+      </header>
+      <dl className="admin-facts">
+        <div>
+          <dt>{tr.points}</dt>
+          <dd>{data.points}</dd>
+        </div>
+        <div>
+          <dt>{tr.loyalty}</dt>
+          <dd>{data.loyalty}</dd>
+        </div>
+        <div>
+          <dt>{tr.capacity}</dt>
+          <dd>{data.capacity}</dd>
+        </div>
+        <div>
+          <dt>{tr.population}</dt>
+          <dd>
+            {data.population}/{data.populationCapacity}
+          </dd>
+        </div>
+      </dl>
       <p>
-        <VillageLink village={data.village} />
-      </p>
-      <p>
-        {tr.points}: {data.points} · {tr.loyalty}: {data.loyalty} · {tr.capacity}: {data.capacity} · {tr.population}:{' '}
-        {data.population}/{data.populationCapacity}
-      </p>
-      <p>
-        {resources.map(([key, label]) => `${label} ${Math.floor(Number(data.hourlyProduction[key]))}${tr.perHour}`).join(' · ')}
+        <small>
+          {resources
+            .map(([key, label]) => `${label} ${Math.floor(Number(data.hourlyProduction[key]))}${tr.perHour}`)
+            .join(' · ')}
+        </small>
       </p>
       {error && (
         <p className="error" role="alert">

@@ -4867,6 +4867,7 @@
           "name",
           "role",
           "points",
+          "villages",
           "joinedAt"
         ],
         "type": "object",
@@ -4882,6 +4883,14 @@
             "$ref": "#/components/schemas/ClanRole"
           },
           "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "villages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",

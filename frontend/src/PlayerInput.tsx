@@ -10,10 +10,12 @@ interface Props {
   label: string
   value: string
   onChange: (value: string) => void
+  /** The label is only for screen readers, when the surroundings already say what the field is. */
+  hideLabel?: boolean
 }
 
 /** A field for a player's name, which lists the players matching what has been typed so far. */
-export default function PlayerInput({ label, value, onChange }: Props) {
+export default function PlayerInput({ label, value, onChange, hideLabel }: Props) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -53,7 +55,9 @@ export default function PlayerInput({ label, value, onChange }: Props) {
 
   return (
     <div className="player-input">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>
+        {label}
+      </label>
       <input
         id={id}
         required

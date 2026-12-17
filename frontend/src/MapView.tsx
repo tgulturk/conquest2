@@ -218,7 +218,7 @@ function VillageTip({ village, x, y }: { village: MapVillage; x: number; y: numb
           <>
             <dt>{tr.clan}</dt>
             <dd>
-              {village.clanName} [{village.clanTag}]
+              [{village.clanTag}] {village.clanName}
             </dd>
           </>
         )}
@@ -258,7 +258,7 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
         <Link to={`/oyuncu?ad=${encodeURIComponent(village.owner)}`}>{village.owner}</Link>
       ),
     ],
-    ...(village.clanTag ? [[tr.clan, `${village.clanName} [${village.clanTag}]`] as [string, ReactNode]] : []),
+    ...(village.clanTag ? [[tr.clan, `[${village.clanTag}] ${village.clanName}`] as [string, ReactNode]] : []),
     [tr.points, String(village.points)],
     [tr.coordinates, `(${target.x} | ${target.y})`],
     [tr.distance, distance.toFixed(1)],

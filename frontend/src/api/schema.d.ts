@@ -4875,6 +4875,8 @@ export interface components {
             role: components["schemas"]["ClanRole"];
             /** Format: int32 */
             points: number | string;
+            /** Format: int32 */
+            villages: number | string;
             /** Format: date-time */
             joinedAt: string;
         };

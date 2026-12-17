@@ -126,12 +126,17 @@ internal sealed class ClanService(
         var members = await db.ClanMembers.AsNoTracking().Where(m => m.ClanId == clanId).ToListAsync(cancellationToken);
         var ids = members.Select(m => m.UserId).ToList();
         var points = await PointsAsync(ids, cancellationToken);
+        var counts = await db.Villages.AsNoTracking()
+            .Where(v => v.OwnerId != null && ids.Contains(v.OwnerId.Value))
+            .GroupBy(v => v.OwnerId!.Value)
+            .Select(g => new { Owner = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Owner, g => g.Count, cancellationToken);
         var users = await db.Users.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.UserName!, cancellationToken);
 
         return members
             .OrderByDescending(m => m.Role).ThenBy(m => m.JoinedAt).ThenBy(m => m.Id)
             .Select(m => new ClanMemberItem(
-                m.UserId, users.GetValueOrDefault(m.UserId, "?"), m.Role, points.GetValueOrDefault(m.UserId), m.JoinedAt))
+                m.UserId, users.GetValueOrDefault(m.UserId, "?"), m.Role, points.GetValueOrDefault(m.UserId), counts.GetValueOrDefault(m.UserId), m.JoinedAt))
             .ToList();
     }
 

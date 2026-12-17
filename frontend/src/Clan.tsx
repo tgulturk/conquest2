@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
+import Empty from './Empty'
+import PlayerInput from './PlayerInput'
 import { Link, useSearchParams } from 'react-router'
 import {
   acceptAlliance,
@@ -63,7 +65,7 @@ function Banner({ name, tag, rank, points, members }: { name: string; tag: strin
       </span>
       <div>
         <h2>
-          {name} [{tag}]
+          [{tag}] {name}
         </h2>
         <dl className="clan-stats">
           <div>
@@ -128,8 +130,11 @@ function Without({ loadedAt, reload }: Props) {
   }
 
   return (
-    <section>
-      <p>{tr.noClan}</p>
+    <section className="clan-none">
+      <header className="clan-none-lead">
+        <h3>{tr.noClan}</h3>
+        <p>{tr.noClanHint}</p>
+      </header>
       <Failure message={error || invites.error} />
       {invites.data && invites.data.length > 0 && (
         <>
@@ -137,8 +142,9 @@ function Without({ loadedAt, reload }: Props) {
           <ul className="rows">
             {invites.data.map((invite) => (
               <li key={invite.id}>
-                <span>
-                  {invite.clanName} [{invite.clanTag}]
+                <span className="invite-clan">
+                  <b className="clan-chip">{invite.clanTag}</b>
+                  <strong>{invite.clanName}</strong>
                 </span>
                 <span>
                   <button type="button" disabled={busy} onClick={() => run(() => acceptInvite(Number(invite.id)))}>
@@ -153,17 +159,22 @@ function Without({ loadedAt, reload }: Props) {
           </ul>
         </>
       )}
-      <h3>{tr.foundClan}</h3>
       <form className="clan-found" onSubmit={found}>
-        <label>
-          {tr.clanName}
-          <input value={name} maxLength={32} onChange={(event) => setName(event.target.value)} required />
-        </label>
-        <label>
-          {tr.clanTag}
-          <input value={tag} maxLength={5} onChange={(event) => setTag(event.target.value)} required />
-        </label>
-        <p>{tr.clanFoundHint}</p>
+        <div className="clan-crest" aria-hidden="true">
+          {tag.trim().toUpperCase() || '?'}
+        </div>
+        <h3>{tr.foundClan}</h3>
+        <div className="clan-found-fields">
+          <label className="short">
+            {tr.clanTag}
+            <input value={tag} maxLength={5} onChange={(event) => setTag(event.target.value)} required />
+          </label>
+          <label>
+            {tr.clanName}
+            <input value={name} maxLength={32} onChange={(event) => setName(event.target.value)} required />
+          </label>
+        </div>
+        <p className="clan-found-hint">{tr.clanFoundHint}</p>
         <button type="submit" disabled={busy}>
           {tr.foundClan}
         </button>
@@ -202,7 +213,7 @@ function General({ clan, reload }: { clan: ClanDetails; reload: () => Promise<vo
           </button>
         </form>
       ) : (
-        <p className="clan-about">{clan.description || tr.noClanAbout}</p>
+        clan.description ? <p className="clan-about">{clan.description}</p> : <Empty text={tr.noClanAbout} />
       )}
       <div className="clan-danger">
         {leader && <p>{tr.leaderHint}</p>}
@@ -246,6 +257,7 @@ function Members({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: numb
               <th>{tr.player}</th>
               <th>{tr.clanRole}</th>
               <th>{tr.points}</th>
+              <th>{tr.villages}</th>
               <th />
             </tr>
           </thead>
@@ -262,6 +274,7 @@ function Members({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: numb
                   </td>
                   <td>{roleName(role)}</td>
                   <td>{member.points}</td>
+                  <td>{member.villages}</td>
                   <td>
                     {me === ClanRole.Leader && role !== ClanRole.Leader && (
                       <>
@@ -299,25 +312,29 @@ function Members({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: numb
         <>
           <h3>{tr.invitePlayer}</h3>
           <form
+            className="clan-invite"
             onSubmit={(event) => {
               event.preventDefault()
               void run(() => inviteToClan(player).then(() => setPlayer('')))
             }}
           >
-            <label>
-              {tr.player}
-              <input value={player} onChange={(event) => setPlayer(event.target.value)} required />
-            </label>
+            <PlayerInput hideLabel label={tr.player} value={player} onChange={setPlayer} />
             <button type="submit" disabled={busy}>
               {tr.invite}
             </button>
           </form>
           {clan.invites.length > 0 && (
+            <>
+            <h3>{tr.sentInvitations}</h3>
             <ul className="rows">
               {clan.invites.map((invite) => (
                 <li key={invite.id}>
-                  <span>
-                    {invite.player} · {new Date(invite.expiresAt).toLocaleDateString()}
+                  <span className="invite-sent">
+                    <Link className="player-link" to={`/oyuncu?ad=${encodeURIComponent(invite.player)}`}>
+                      <Avatar name={invite.player} version={avatar(invite.player)} />
+                      {invite.player}
+                    </Link>
+                    <small>{new Date(invite.expiresAt).toLocaleDateString()}</small>
                   </span>
                   <button type="button" disabled={busy} onClick={() => run(() => removeInvite(Number(invite.id)))}>
                     {tr.withdraw}
@@ -325,6 +342,7 @@ function Members({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: numb
                 </li>
               ))}
             </ul>
+            </>
           )}
         </>
       )}
@@ -339,41 +357,54 @@ function Relations({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: nu
   const canManage = Number(clan.role) >= ClanRole.Officer
   const choices = clans.data?.filter((c) => c.id !== clan.id) ?? []
 
+  const ally = (relation: ClanDetails['relations'][number]) => Number(relation.kind) === Diplomacy.Ally
+  const groups: [string, ClanDetails['relations']][] = [
+    [tr.allies, clan.relations.filter((r) => ally(r) && !r.pending)],
+    [tr.enemies, clan.relations.filter((r) => !ally(r))],
+    [tr.invitations, clan.relations.filter((r) => ally(r) && r.pending)],
+  ]
+
+  const row = (relation: ClanDetails['relations'][number]) => (
+    <li key={relation.clanId}>
+      <span className="invite-clan">
+        <b className="clan-chip">{relation.tag}</b>
+        <Link to={`/klan?klan=${relation.clanId}`}>
+          <strong>{relation.name}</strong>
+        </Link>
+        {ally(relation) && relation.pending && (
+          <small className="relation-note">{relation.incoming ? tr.allyProposedToYou : tr.allyProposed}</small>
+        )}
+      </span>
+      {canManage && (
+        <span className="relation-actions">
+          {ally(relation) && relation.pending && relation.incoming && (
+            <button type="button" disabled={busy} onClick={() => run(() => acceptAlliance(relation.clanId))}>
+              {tr.accept}
+            </button>
+          )}
+          <button type="button" disabled={busy} onClick={() => run(() => setRelation(relation.clanId, null))}>
+            {ally(relation) ? (relation.pending ? (relation.incoming ? tr.decline : tr.withdraw) : tr.endAlliance) : tr.endEnmity}
+          </button>
+        </span>
+      )}
+    </li>
+  )
+
   return (
     <>
       <Failure message={error || clans.error} />
       {clan.relations.length === 0 ? (
-        <p>{tr.noRelations}</p>
+        <Empty text={tr.noRelations} />
       ) : (
-        <ul className="rows">
-          {clan.relations.map((relation) => {
-            const ally = Number(relation.kind) === Diplomacy.Ally
-            return (
-              <li key={relation.clanId}>
-                <span>
-                  <Link to={`/klan?klan=${relation.clanId}`}>
-                    {relation.name} [{relation.tag}]
-                  </Link>{' '}
-                  · {ally ? (relation.pending ? (relation.incoming ? tr.allyProposedToYou : tr.allyProposed) : tr.ally) : tr.enemy}
-                </span>
-                {canManage && (
-                  <span>
-                    {ally && relation.pending && relation.incoming && (
-                      <>
-                        <button type="button" disabled={busy} onClick={() => run(() => acceptAlliance(relation.clanId))}>
-                          {tr.accept}
-                        </button>{' '}
-                      </>
-                    )}
-                    <button type="button" disabled={busy} onClick={() => run(() => setRelation(relation.clanId, null))}>
-                      {ally ? (relation.pending ? tr.decline : tr.endAlliance) : tr.endEnmity}
-                    </button>
-                  </span>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+        groups.map(
+          ([title, list]) =>
+            list.length > 0 && (
+              <Fragment key={title}>
+                <h3>{title}</h3>
+                <ul className="rows">{list.map(row)}</ul>
+              </Fragment>
+            ),
+        )
       )}
       {canManage && (
         <>
@@ -384,7 +415,7 @@ function Relations({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: nu
               <option value="">—</option>
               {choices.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name} [{c.tag}]
+                  [{c.tag}] {c.name}
                 </option>
               ))}
             </select>
@@ -397,7 +428,9 @@ function Relations({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: nu
               {tr.declareEnemy}
             </button>
           </p>
-          <p>{tr.relationHint}</p>
+          <div className="hint-card quiet">
+            <p>{tr.relationHint}</p>
+          </div>
         </>
       )}
     </>

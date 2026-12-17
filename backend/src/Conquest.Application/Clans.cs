@@ -2,7 +2,7 @@ using Conquest.Domain;
 
 namespace Conquest.Application;
 
-public sealed record ClanMemberItem(Guid UserId, string Name, ClanRole Role, int Points, DateTimeOffset JoinedAt);
+public sealed record ClanMemberItem(Guid UserId, string Name, ClanRole Role, int Points, int Villages, DateTimeOffset JoinedAt);
 
 /// <summary>
 /// One relation as the viewer's clan sees it. <paramref name="Incoming"/>: a proposal the other clan made

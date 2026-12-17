@@ -1593,6 +1593,16 @@
     aspect-ratio: 2 / 1;
   }
 
+  /* Between 3:2 and 19:10 (16:10 and the like) the whole picture fits the width, true to shape, centred with empty bands above and below: no sideways scroll. */
+  @media (min-aspect-ratio: 3 / 2) and (max-aspect-ratio: 19 / 10) {
+    .immersive .stage-wide {
+      width: 100cqw;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      margin-top: max(0px, (100cqh - 50cqw) / 2);
+    }
+  }
+
   /* Within 5% of 2:1 the picture takes the screen's width exactly, stretched by that little, so that there is no sideways scroll. */
   @media (min-aspect-ratio: 19 / 10) {
     .immersive .stage-wide {

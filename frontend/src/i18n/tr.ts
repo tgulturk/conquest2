@@ -2,6 +2,15 @@ export const tr = {
   title: 'Conquest',
   loading: 'Yükleniyor…',
   serverDown: 'Sunucuya ulaşılamıyor.',
+  launch: {
+    title: 'Çok yakında',
+    subtitle: 'Kapılar açılmak üzere',
+    timeZone: 'Türkiye saati',
+    days: 'gün',
+    hours: 'saat',
+    minutes: 'dakika',
+    seconds: 'saniye',
+  },
 
   userName: 'Kullanıcı adı',
   email: 'E-posta',

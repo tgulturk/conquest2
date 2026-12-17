@@ -35,6 +35,26 @@
         }
       }
     },
+    "/api/launch": {
+      "get": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "operationId": "GetLaunch",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/account": {
       "get": {
         "tags": [
@@ -5202,6 +5222,25 @@
         "properties": {
           "player": {
             "type": "string"
+          }
+        }
+      },
+      "LaunchResponse": {
+        "required": [
+          "at",
+          "open"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "open": {
+            "type": "boolean"
           }
         }
       },

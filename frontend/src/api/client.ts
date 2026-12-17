@@ -57,6 +57,13 @@ async function send<T = void>(method: 'POST' | 'DELETE' | 'PUT' | 'PATCH', url: 
 
 const post = (url: string, body: object = {}) => send('POST', url, body)
 
+export type Launch = { at: string | null; open: boolean }
+
+/** When the game opens. Until then nobody can register or sign in. */
+export async function getLaunch(): Promise<Launch> {
+  return read(await fetch('/api/launch'))
+}
+
 /** Returns null when nobody is signed in. */
 export async function getMe(): Promise<Schemas['MeResponse'] | null> {
   const response = await fetch('/api/auth/me')

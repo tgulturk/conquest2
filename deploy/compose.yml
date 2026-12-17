@@ -25,6 +25,8 @@ x-api: &api
     # Leave both empty to keep the admin panel closed.
     Admin__UserName: ${ADMIN_USERNAME:-}
     Admin__Password: ${ADMIN_PASSWORD:-}
+    # Registration and sign-in stay closed until this time (ISO 8601, e.g. 2026-12-18T10:00:00+03:00). Empty: open.
+    Launch__At: ${LAUNCH_AT:-}
     Seq__Url: http://seq
 
 services:

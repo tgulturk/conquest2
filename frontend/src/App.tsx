@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { getMe, logout } from './api/client'
+import { getLaunch, getMe, logout, type Launch } from './api/client'
 import { tr } from './i18n/tr'
+import Countdown from './Countdown'
 import ConfirmEmail from './pages/ConfirmEmail'
 import ConfirmEmailChange from './pages/ConfirmEmailChange'
 import ForgotPassword from './pages/ForgotPassword'
@@ -16,14 +17,17 @@ export default function App() {
   // Undefined until the server has said who is signed in.
   const [signedIn, setSignedIn] = useState<boolean>()
   const [unreachable, setUnreachable] = useState(false)
+  const [launch, setLaunch] = useState<Launch>()
 
   const refresh = useCallback(async () => setSignedIn((await getMe()) !== null), [])
 
   useEffect(() => {
-    getMe().then(
-      (me) => setSignedIn(me !== null),
-      () => setUnreachable(true),
-    )
+    getLaunch()
+      .then(async (state) => {
+        setLaunch(state)
+        if (state.open) setSignedIn((await getMe()) !== null)
+      })
+      .catch(() => setUnreachable(true))
   }, [])
 
   useEffect(() => {
@@ -31,6 +35,8 @@ export default function App() {
   }, [signedIn])
 
   if (unreachable) return <Splash message={tr.serverDown} retry />
+  if (launch === undefined) return <Splash message={tr.loading} />
+  if (!launch.open && launch.at) return <Countdown at={launch.at} />
   if (signedIn === undefined) return <Splash message={tr.loading} />
 
   return (

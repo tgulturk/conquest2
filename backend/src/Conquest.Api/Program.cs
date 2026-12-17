@@ -44,6 +44,7 @@ var servesFrontend = app.UseFrontend();
 app.UseSerilogRequestLogging();
 app.UseRateLimiter();
 app.UseHubOriginCheck(app.Configuration["Email:PublicUrl"]);
+app.UseLaunchGate();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UsePlayerRateLimit();
@@ -55,6 +56,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealth();
+app.MapLaunch();
 app.MapAuth();
 app.MapVillages();
 app.MapPlayers();

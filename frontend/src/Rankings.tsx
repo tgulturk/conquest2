@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { getClanRankings, getRankings } from './api/client'
+import { getClanRankings, getMe, getMyClan, getRankings } from './api/client'
 import Avatar from './Avatar'
 import { tr } from './i18n/tr'
 import { useData } from './useData'
@@ -8,8 +8,16 @@ import { useData } from './useData'
 export default function Rankings({ loadedAt }: { loadedAt: number | undefined }) {
   const rankings = useData(getRankings, 'rankings', loadedAt)
   const clans = useData(getClanRankings, 'clan-rankings', loadedAt)
+  const me = useData(getMe, 'rankings-me', loadedAt).data?.userName
+  const myClan = useData(getMyClan, 'rankings-my-clan', loadedAt).data?.id
+  const mine = useRef<HTMLTableRowElement>(null)
   const message = rankings.error || clans.error
   const [tab, setTab] = useState<'players' | 'clans'>('players')
+
+  // The row can be far down a long list.
+  useEffect(() => {
+    mine.current?.scrollIntoView({ block: 'center' })
+  }, [tab, rankings.data, clans.data, me, myClan])
 
   return (
     <section>
@@ -40,13 +48,14 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
           </thead>
           <tbody>
             {rankings.data?.map((row) => (
-              <tr key={row.name}>
+              <tr key={row.name} ref={row.name === me ? mine : undefined} className={row.name === me ? 'selected own-row' : undefined}>
                 <td>{row.rank}</td>
                 <td>
                   <Link className="player-link" to={`/oyuncu?ad=${encodeURIComponent(row.name)}`}>
                     <Avatar name={row.name} version={row.avatarVersion} />
                     {row.name}
                   </Link>
+                  {row.name === me && <span className="own-badge">{tr.you}</span>}
                   {row.clan && <small> [{row.clan}]</small>}
                 </td>
                 <td>{row.points}</td>
@@ -76,12 +85,13 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
               </thead>
               <tbody>
                 {clans.data.map((row) => (
-                  <tr key={row.id}>
+                  <tr key={row.id} ref={row.id === myClan ? mine : undefined} className={row.id === myClan ? 'selected own-row' : undefined}>
                     <td>{row.rank}</td>
                     <td>
                       <Link to={`/klan?klan=${row.id}`}>
                         {row.name} [{row.tag}]
                       </Link>
+                      {row.id === myClan && <span className="own-badge">{tr.you}</span>}
                     </td>
                     <td>{row.members}</td>
                     <td>{row.points}</td>

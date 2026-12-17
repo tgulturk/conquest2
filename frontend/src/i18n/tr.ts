@@ -432,6 +432,7 @@ export const tr = {
   forward: 'İlet',
   deletedPlayer: 'Silinmiş oyuncu',
   rank: 'Sıra',
+  you: 'Sen',
   player: 'Oyuncu',
   villageCount: 'Köy sayısı',
   villagesShort: 'Köy',

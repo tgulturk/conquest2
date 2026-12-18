@@ -10,6 +10,8 @@ interface Props {
   village: Village
   /** Already chosen on the map; without it the form asks for coordinates. */
   target?: Target
+  /** The player's other villages, offered as places to send support to. */
+  others?: Village[]
   reload: () => Promise<void>
   submitLabel?: string
   /** Troops go to stand in the village and defend it, not to fight it: no catapult aim and no missionary. */
@@ -24,7 +26,7 @@ const shootable = Object.keys(tr.buildingNames)
 const catapult = 9
 const missionary = 7
 
-export default function AttackForm({ village, target, reload, submitLabel = tr.send, stand = false }: Props) {
+export default function AttackForm({ village, target, others = [], reload, submitLabel = tr.send, stand = false }: Props) {
   const { error, busy, run, clear } = useAction(reload)
   const [x, setX] = useState('')
   const [y, setY] = useState('')
@@ -41,6 +43,7 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
 
   return (
     <form
+      className="market"
       onSubmit={(event) => {
         event.preventDefault()
         setSent(false)
@@ -63,8 +66,36 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
       {error && (
         <Notice message={error} onClose={clear} />
       )}
-      <div className="fields">
-        {!target && <TargetFields x={x} y={y} onX={setX} onY={setY} />}
+      {!target && (
+        <fieldset className="market-card">
+          <legend>{tr.sendWhere}</legend>
+          <div className="market-where">
+            {stand && others.length > 0 && (
+              <select
+                aria-label={tr.ownVillages}
+                // Follows the coordinates, so typing others by hand clears the choice.
+                value={others.find((other) => x === String(other.x) && y === String(other.y))?.id ?? ''}
+                onChange={(event) => {
+                  const other = others.find((v) => v.id === event.target.value)
+                  setX(other ? String(other.x) : '')
+                  setY(other ? String(other.y) : '')
+                }}
+              >
+                <option value="">{tr.ownVillages}</option>
+                {others.map((other) => (
+                  <option key={other.id} value={other.id}>
+                    {other.name} ({other.x}|{other.y})
+                  </option>
+                ))}
+              </select>
+            )}
+            <TargetFields x={x} y={y} onX={setX} onY={setY} />
+          </div>
+        </fieldset>
+      )}
+      <fieldset className="market-card">
+        <legend>{tr.troops}</legend>
+        <div className="fields">
         {available.map((unit) => {
           const id = Number(unit.id)
           return (
@@ -103,7 +134,8 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
             </select>
           </label>
         )}
-      </div>
+        </div>
+      </fieldset>
       {slowest > 0 && (target || (x !== '' && y !== '')) && distance > 0 && (
         <TripInfo seconds={Math.ceil(distance * slowest)} />
       )}

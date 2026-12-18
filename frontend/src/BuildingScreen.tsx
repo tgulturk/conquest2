@@ -28,7 +28,17 @@ interface Props {
 }
 
 /** The rally point: what the village has and where, the two ways of sending it out, and the battle simulator, one tab each. */
-function Command({ village, elapsed, reload }: { village: Village; elapsed: number; reload: () => Promise<void> }) {
+function Command({
+  village,
+  others,
+  elapsed,
+  reload,
+}: {
+  village: Village
+  others: Village[]
+  elapsed: number
+  reload: () => Promise<void>
+}) {
   const [tab, setTab] = useState<'units' | 'attack' | 'support' | 'simulator'>('units')
   const tabs = [
     ['units', tr.statusTab],
@@ -61,7 +71,7 @@ function Command({ village, elapsed, reload }: { village: Village; elapsed: numb
             <img src="/assets/panel/icon-troops.webp" alt="" />
             <p>{tr.supportHint}</p>
           </aside>
-          {home ? <AttackForm key="support" village={village} reload={reload} stand /> : <Empty text={tr.noUnitsHome} />}
+          {home ? <AttackForm key="support" village={village} others={others} reload={reload} stand /> : <Empty text={tr.noUnitsHome} />}
         </>
       )}
     </>
@@ -184,7 +194,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
           </>
         )
       case 6:
-        return <Command {...units} />
+        return <Command {...units} others={others} />
       case 10:
         return <Research {...units} />
       case 12:

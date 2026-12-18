@@ -43,6 +43,13 @@ public sealed class PlayerConnections
     public bool IsConnected(Guid userId) =>
         _open.Values.Any(c => c.User?.FindFirstValue(ClaimTypes.NameIdentifier) == userId.ToString());
 
+    /// <summary>Everyone with a connection open right now.</summary>
+    public IReadOnlyCollection<Guid> Connected() =>
+        _open.Values
+            .Select(c => Guid.TryParse(c.User?.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+
     public void Disconnect(Guid userId)
     {
         foreach (var connection in _open.Values)

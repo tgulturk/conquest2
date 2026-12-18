@@ -3,8 +3,17 @@ namespace Conquest.Application;
 
 public interface IAdminService
 {
-    /// <summary>Players by name, a page at a time. The search matches part of the name or the e-mail address.</summary>
-    Task<AdminPlayerPage> PlayersAsync(string? search, int page, CancellationToken cancellationToken);
+    /// <summary>
+    /// Players, a page at a time, by name unless another order is asked for. The search matches part of the name or the
+    /// e-mail address. Who is online is known only to the caller, so it passes the ones that are.
+    /// </summary>
+    Task<AdminPlayerPage> PlayersAsync(
+        string? search,
+        int page,
+        AdminPlayerSort sort,
+        bool descending,
+        IReadOnlyCollection<Guid> online,
+        CancellationToken cancellationToken);
 
     /// <summary>Shuts the player out and ends their sessions. Their villages stay as they are.</summary>
     Task<AccountResult> BanAsync(Guid userId, string? reason);
@@ -193,6 +202,18 @@ public sealed record AdminMovement(
     AdminResources Resources,
     DateTimeOffset SentAt,
     DateTimeOffset ArrivesAt);
+
+/// <summary>What the player list can be ordered by.</summary>
+public enum AdminPlayerSort
+{
+    Name,
+    Email,
+    Registered,
+    Villages,
+    LastLogin,
+    Online,
+    Banned,
+}
 
 public sealed record AdminPlayerPage(int Total, int PageSize, IReadOnlyList<AdminPlayer> Players);
 

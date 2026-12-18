@@ -195,7 +195,13 @@ internal sealed class AdminService(
         }
     }
 
-    public async Task<AdminPlayerPage> PlayersAsync(string? search, int page, CancellationToken cancellationToken)
+    public async Task<AdminPlayerPage> PlayersAsync(
+        string? search,
+        int page,
+        AdminPlayerSort sort,
+        bool descending,
+        IReadOnlyCollection<Guid> online,
+        CancellationToken cancellationToken)
     {
         var query = db.Users.AsNoTracking();
         if (search?.Trim() is { Length: > 0 } text)
@@ -207,13 +213,47 @@ internal sealed class AdminService(
         }
 
         var total = await query.CountAsync(cancellationToken);
-        var players = await Described(query
-            .OrderBy(u => u.NormalizedUserName)
+        var players = await Described(Ordered(query, sort, descending, online)
             .Skip(Skipped(page))
             .Take(PageSize))
             .ToListAsync(cancellationToken);
 
         return new AdminPlayerPage(total, PageSize, players);
+    }
+
+    /// <summary>The chosen order, with the name as the tie-break so that a page never shifts between requests.</summary>
+    private IOrderedQueryable<User> Ordered(
+        IQueryable<User> query, AdminPlayerSort sort, bool descending, IReadOnlyCollection<Guid> online)
+    {
+        var now = time.GetUtcNow();
+        var first = sort switch
+        {
+            AdminPlayerSort.Email => query.OrderBy(u => u.NormalizedEmail),
+            AdminPlayerSort.Registered => query.OrderBy(u => u.CreatedAt),
+            AdminPlayerSort.Villages => query.OrderBy(u => db.Villages.Count(v => v.OwnerId == u.Id)),
+            AdminPlayerSort.LastLogin => query.OrderBy(u =>
+                db.LoginRecords.Where(r => r.UserId == u.Id).Max(r => (DateTimeOffset?)r.At)),
+            AdminPlayerSort.Online => query.OrderBy(u => online.Contains(u.Id)),
+            AdminPlayerSort.Banned => query.OrderBy(u => u.LockoutEnabled && u.LockoutEnd > now),
+            _ => query.OrderBy(u => u.NormalizedUserName),
+        };
+
+        if (descending)
+        {
+            first = sort switch
+            {
+                AdminPlayerSort.Email => query.OrderByDescending(u => u.NormalizedEmail),
+                AdminPlayerSort.Registered => query.OrderByDescending(u => u.CreatedAt),
+                AdminPlayerSort.Villages => query.OrderByDescending(u => db.Villages.Count(v => v.OwnerId == u.Id)),
+                AdminPlayerSort.LastLogin => query.OrderByDescending(u =>
+                    db.LoginRecords.Where(r => r.UserId == u.Id).Max(r => (DateTimeOffset?)r.At)),
+                AdminPlayerSort.Online => query.OrderByDescending(u => online.Contains(u.Id)),
+                AdminPlayerSort.Banned => query.OrderByDescending(u => u.LockoutEnabled && u.LockoutEnd > now),
+                _ => query.OrderByDescending(u => u.NormalizedUserName),
+            };
+        }
+
+        return sort == AdminPlayerSort.Name ? first : first.ThenBy(u => u.NormalizedUserName);
     }
 
     private static int Skipped(int page) => (Math.Clamp(page, 1, 1_000_000) - 1) * PageSize;

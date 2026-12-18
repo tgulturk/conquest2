@@ -190,6 +190,45 @@ public sealed class AdminTests : ApiTest
     }
 
     [Fact]
+    public async Task The_player_list_can_be_ordered_by_who_is_online_and_reversed()
+    {
+        var response = await JoinAndLogin("Deniz");
+        await JoinAndLogin("Toprak");
+        var cookie = response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("conquest_auth=")).Split(';')[0];
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+
+        var sockets = _factory.Server.CreateWebSocketClient();
+        sockets.ConfigureRequest = request => request.Headers.Cookie = cookie;
+        using var socket = await sockets.ConnectAsync(new Uri($"ws://localhost{GameHub.Path}"), timeout.Token);
+        await socket.SendAsync(
+            Encoding.UTF8.GetBytes("{\"protocol\":\"json\",\"version\":1}\u001e"),
+            WebSocketMessageType.Text, true, timeout.Token);
+        await socket.ReceiveAsync(new byte[1024], timeout.Token);
+        var connections = _factory.Services.GetRequiredService<PlayerConnections>();
+        while (!connections.IsConnected(await IdOf("Deniz")))
+        {
+            await Task.Delay(20, timeout.Token);
+        }
+
+        var admin = _factory.CreateClient();
+        await SignIn(admin);
+        async Task<string[]> Names(string query) =>
+            (await admin.GetFromJsonAsync<AdminPlayerPage>($"{Players}?{query}"))!.Players.Select(p => p.UserName).ToArray();
+
+        Assert.Equal(["Deniz", "Toprak"], await Names("sort=online&desc=true"));
+        Assert.Equal(["Toprak", "Deniz"], await Names("sort=online"));
+        Assert.Equal(["Toprak", "Deniz"], await Names("sort=name&desc=true"));
+        Assert.Equal(["Deniz", "Toprak"], await Names("sort=nonsense"));
+
+        // Every order is one the database can carry out, either way round.
+        foreach (var order in new[] { "email", "registered", "villages", "lastLogin", "banned" })
+        {
+            Assert.Equal(2, (await Names($"sort={order}")).Length);
+            Assert.Equal(2, (await Names($"sort={order}&desc=true")).Length);
+        }
+    }
+
+    [Fact]
     public async Task A_ban_closes_the_live_connection()
     {
         var response = await JoinAndLogin("Deniz");

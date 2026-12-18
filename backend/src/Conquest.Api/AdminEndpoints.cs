@@ -45,9 +45,11 @@ public static class AdminEndpoints
         });
 
         admin.MapGet("/players", async (
-            IAdminService players, PlayerConnections connections, CancellationToken ct, string? search, int page = 1) =>
+            IAdminService players, PlayerConnections connections, CancellationToken ct, string? search, int page = 1,
+            string? sort = null, bool desc = false) =>
         {
-            var found = await players.PlayersAsync(search, page, ct);
+            var order = Enum.TryParse<AdminPlayerSort>(sort, ignoreCase: true, out var chosen) ? chosen : AdminPlayerSort.Name;
+            var found = await players.PlayersAsync(search, page, order, desc, connections.Connected(), ct);
             return TypedResults.Ok(found with
             {
                 Players = found.Players.Select(p => p with { Online = connections.IsConnected(p.Id) }).ToList(),

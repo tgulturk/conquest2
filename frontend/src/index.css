@@ -681,6 +681,107 @@
     margin: 0.6rem 0;
   }
 
+  /* The row of small actions on a player: a round icon each, with the words in a tooltip. */
+  .admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .admin-ban-state {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    margin-right: 0.3rem;
+  }
+
+  .admin button.admin-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 2rem;
+    min-height: 0;
+    height: 2rem;
+    padding: 0;
+    color: var(--color-muted);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+  }
+
+  .admin button.admin-icon.wide {
+    width: auto;
+    padding: 0 0.9rem 0 0.7rem;
+    color: var(--color-ink);
+  }
+
+  .admin button.admin-icon:hover:not(:disabled) {
+    color: var(--color-gold);
+    border-color: var(--color-gold);
+  }
+
+  .admin button.admin-icon.bad:hover:not(:disabled) {
+    color: #b3261e;
+    border-color: #b3261e;
+  }
+
+  .admin-icon svg {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The sort order: a select and a turn-round button above the table, and the headings themselves. */
+  .admin-sorter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  .admin .admin-sorter label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+  }
+
+  .admin button.admin-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 0;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .admin button.admin-sort.on {
+    color: var(--color-gold);
+  }
+
+  .admin-sort i {
+    min-width: 0.7rem;
+    font-size: 0.65rem;
+    font-style: normal;
+  }
+
   .admin-ban {
     display: flex;
     flex-direction: column;
@@ -3337,8 +3438,15 @@
     margin: 0 0 1.1rem;
   }
 
+  dialog.confirm .confirm-input {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 1rem;
+  }
+
   dialog.confirm form {
     display: flex;
+    flex-direction: row;
     gap: 0.6rem;
   }
 

@@ -76,8 +76,9 @@ export async function login(userName: string, password: string): Promise<void> {
 
 export const logout = () => post('/logout')
 
-export const getPlayers = (search: string, page: number) =>
-  get<PlayerPage>(`/players?${new URLSearchParams({ search, page: String(page) })}`)
+export type PlayerSort = 'name' | 'online' | 'email' | 'registered' | 'villages' | 'lastLogin' | 'banned'
+export const getPlayers = (search: string, page: number, sort: PlayerSort = 'name', desc = false) =>
+  get<PlayerPage>(`/players?${new URLSearchParams({ search, page: String(page), sort, desc: String(desc) })}`)
 export const getPlayer = (id: string) => get<PlayerDetail>(`/players/${id}`)
 export const ban = (id: string, reason: string) => post(`/players/${id}/ban`, { reason: reason || null })
 export const unban = (id: string) => post(`/players/${id}/unban`)

@@ -1,72 +1,118 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { confirm } from '../confirm'
+import { askText, confirm } from '../confirm'
 import { tr } from '../i18n/tr'
-import { ban, getPlayer, getPlayers, signOutPlayer, unban, type Player } from './api'
+import { ban, getPlayer, getPlayers, signOutPlayer, unban, type Player, type PlayerSort } from './api'
 import { dateTime, useCommand, useLive } from './hooks'
 import { Badge, PageHead, Pager } from './shared'
 import { VillageCard } from './VillageCard'
 
+type IconName = 'logout' | 'ban' | 'unban'
+
+const iconPaths: Record<IconName, string> = {
+  // A door with an arrow leaving it.
+  logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  // A circle crossed through.
+  ban: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8',
+  // An arrow turning back.
+  unban: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5',
+}
+
+/** A small round button that says what it does in a tooltip; on a page with room it carries the words as well. */
+function IconButton({
+  icon,
+  label,
+  tone,
+  wide,
+  disabled,
+  onClick,
+}: {
+  icon: IconName
+  label: string
+  tone?: 'bad'
+  wide?: boolean
+  disabled?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className={`admin-icon${tone ? ` ${tone}` : ''}${wide ? ' wide' : ''}`}
+      title={label}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={iconPaths[icon]} />
+      </svg>
+      {wide && <span>{label}</span>}
+    </button>
+  )
+}
+
 /** Ends the player's sessions; they sign in again, and nothing else changes. */
-function SignOutControl({ player, reload = () => {} }: { player: Player; reload?: () => void }) {
+function SignOutControl({ player, reload = () => {}, wide }: { player: Player; reload?: () => void; wide?: boolean }) {
   const { error, busy, run } = useCommand(reload)
 
   return (
     <>
-      <button
-        type="button"
+      <IconButton
+        icon="logout"
+        label={tr.admin.forceLogout}
+        wide={wide}
         disabled={busy}
         onClick={async () => {
           if (await confirm(tr.admin.confirmForceLogout.replace('{name}', player.userName))) {
             await run(() => signOutPlayer(player.id))
           }
         }}
-      >
-        {tr.admin.forceLogout}
-      </button>
+      />
       {error && <span className="error">{error}</span>}
     </>
   )
 }
 
-function BanControl({ player, reload }: { player: Player; reload: () => void }) {
+/** The ban or, for one who is banned, the way back, with the reason asked for in a window of its own. */
+function BanControl({ player, reload, wide }: { player: Player; reload: () => void; wide?: boolean }) {
   const { error, busy, run } = useCommand(reload)
-  const [reason, setReason] = useState('')
-
-  if (player.banned)
-    return (
-      <div className="admin-ban">
-        <span>
-          <Badge tone="bad">{tr.admin.banned}</Badge>
-          {player.banReason && <small> {player.banReason}</small>}
-        </span>
-        <button type="button" disabled={busy} onClick={() => run(() => unban(player.id))}>
-          {tr.admin.unban}
-        </button>
-        {error && <span className="error">{error}</span>}
-      </div>
-    )
 
   return (
-    <form
-      className="admin-row"
-      onSubmit={async (event) => {
-        event.preventDefault()
-        if (!(await confirm(tr.admin.confirmBan.replace('{name}', player.userName)))) return
-        if (await run(() => ban(player.id, reason.trim()))) setReason('')
-      }}
-    >
-      <input
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder={tr.admin.banReason}
-        aria-label={tr.admin.banReason}
-      />
-      <button type="submit" disabled={busy}>
-        {tr.admin.ban}
-      </button>
+    <>
+      {player.banned ? (
+        <IconButton
+          icon="unban"
+          label={tr.admin.unban}
+          wide={wide}
+          disabled={busy}
+          onClick={() => run(() => unban(player.id))}
+        />
+      ) : (
+        <IconButton
+          icon="ban"
+          tone="bad"
+          label={tr.admin.ban}
+          wide={wide}
+          disabled={busy}
+          onClick={async () => {
+            const reason = await askText(tr.admin.banReasonAsk.replace('{name}', player.userName), tr.admin.banReason)
+            if (reason !== null) await run(() => ban(player.id, reason))
+          }}
+        />
+      )}
       {error && <span className="error">{error}</span>}
-    </form>
+    </>
+  )
+}
+
+/** What the player's standing is: banned with the reason, or nothing at all. */
+function BanState({ player }: { player: Player }) {
+  if (!player.banned) return null
+  return (
+    <span className="admin-ban-state">
+      <Badge tone="bad">{tr.admin.banned}</Badge>
+      {player.banReason && <small>{player.banReason}</small>}
+    </span>
   )
 }
 
@@ -87,7 +133,30 @@ function LastLogin({ player }: { player: Player }) {
 export function PlayerList() {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const { data, error, reload } = useLive(() => getPlayers(search, page), `players ${page} ${search}`)
+  const [sort, setSort] = useState<PlayerSort>('name')
+  const [desc, setDesc] = useState(false)
+  const { data, error, reload } = useLive(
+    () => getPlayers(search, page, sort, desc),
+    `players ${page} ${search} ${sort} ${desc}`,
+  )
+
+  /** A heading picked again turns the order round; a new one starts with the most natural way for it. */
+  const order = (value: PlayerSort) => {
+    if (value === sort) setDesc(!desc)
+    else {
+      setSort(value)
+      setDesc(value === 'online' || value === 'registered' || value === 'lastLogin' || value === 'villages')
+    }
+    setPage(1)
+  }
+  const heading = (value: PlayerSort, label: string) => (
+    <th aria-sort={sort === value ? (desc ? 'descending' : 'ascending') : 'none'}>
+      <button type="button" className={`admin-sort${sort === value ? ' on' : ''}`} onClick={() => order(value)}>
+        {label}
+        <i aria-hidden="true">{sort === value ? (desc ? '▼' : '▲') : ''}</i>
+      </button>
+    </th>
+  )
 
   return (
     <>
@@ -103,6 +172,38 @@ export function PlayerList() {
         placeholder={tr.admin.searchPlayers}
         aria-label={tr.admin.searchPlayers}
       />
+      <div className="admin-sorter">
+        <label>
+          {tr.admin.sortBy}
+          <select
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value as PlayerSort)
+              setPage(1)
+            }}
+          >
+            {(Object.keys(tr.admin.sortNames) as PlayerSort[]).map((value) => (
+              <option key={value} value={value}>
+                {tr.admin.sortNames[value]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="admin-icon"
+          title={`${tr.admin.sortOrder}: ${desc ? tr.admin.descending : tr.admin.ascending}`}
+          aria-label={`${tr.admin.sortOrder}: ${desc ? tr.admin.descending : tr.admin.ascending}`}
+          onClick={() => {
+            setDesc(!desc)
+            setPage(1)
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={desc ? 'M12 4v16M6 14l6 6 6-6' : 'M12 20V4M6 10l6-6 6 6'} />
+          </svg>
+        </button>
+      </div>
       {error && <p className="error">{error}</p>}
       {data && (
         <>
@@ -110,12 +211,12 @@ export function PlayerList() {
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>{tr.player}</th>
-                  <th>{tr.email}</th>
-                  <th>{tr.admin.registeredAt}</th>
-                  <th>{tr.villageCount}</th>
-                  <th>{tr.admin.lastLogin}</th>
-                  <th>{tr.admin.banStatus}</th>
+                  {heading('name', tr.player)}
+                  {heading('email', tr.email)}
+                  {heading('registered', tr.admin.registeredAt)}
+                  {heading('villages', tr.villageCount)}
+                  {heading('lastLogin', tr.admin.lastLogin)}
+                  {heading('banned', tr.admin.banStatus)}
                 </tr>
               </thead>
               <tbody>
@@ -148,8 +249,11 @@ export function PlayerList() {
                       <LastLogin player={player} />
                     </td>
                     <td data-label={tr.admin.banStatus}>
-                      {player.online && <SignOutControl player={player} reload={reload} />}
-                      <BanControl player={player} reload={reload} />
+                      <div className="admin-actions">
+                        <BanState player={player} />
+                        {player.online && <SignOutControl player={player} reload={reload} />}
+                        <BanControl player={player} reload={reload} />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -199,8 +303,11 @@ export function PlayerPage() {
         </div>
       </header>
       <div className="admin-card admin-ban-card">
-        {player.online && <SignOutControl player={player} reload={reload} />}
-        <BanControl player={player} reload={reload} />
+        <BanState player={player} />
+        <div className="admin-actions">
+          {player.online && <SignOutControl player={player} reload={reload} wide />}
+          <BanControl player={player} reload={reload} wide />
+        </div>
       </div>
 
       <p className="admin-lastline">

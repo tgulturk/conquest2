@@ -1883,6 +1883,17 @@
     padding: 0.3em 0.5em;
   }
 
+  /* A unit in training: its picture and how many are left. */
+  .drawer-row.training .drawer-icon {
+    background: radial-gradient(circle at 50% 42%, #cdb98d 0%, #a48a5e 60%, #745c38 100%);
+    border: 1px solid rgb(214 170 105 / 0.5);
+    box-shadow: inset 0 0 0.4em rgb(50 32 12 / 0.4);
+  }
+
+  .drawer-row.training .drawer-name small {
+    color: #d8caa5;
+  }
+
   .drawer-row.alarm .drawer-time {
     color: #f87171;
   }
@@ -3271,6 +3282,7 @@
   }
 
   .pop-body .subtabs button {
+    position: relative;
     flex: 1 1 0;
     min-width: 0;
     min-height: 2.4rem;
@@ -3292,6 +3304,98 @@
     background: linear-gradient(180deg, #77562c, #4d3519);
     border-color: #c8a05a;
     box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.2);
+  }
+
+  /* The number of unread reports, in the corner of the tab. */
+  .tab-count {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.2rem;
+    min-width: 1.25rem;
+    padding: 0.05rem 0.35rem;
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-align: center;
+    color: #1d1304;
+    background: #f0c75e;
+    border: 1px solid #fff1c4;
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Unread reports stand out from the read ones: a thick bar, a bright wash, a label. Read ones fall back. */
+  .reports .mail-item.unread {
+    background: linear-gradient(90deg, rgb(240 199 94 / 0.28), rgb(240 199 94 / 0.06) 70%);
+    border-color: #e6c073;
+    box-shadow: inset 5px 0 0 #f0c75e;
+  }
+
+  .reports .mail-item:not(.unread) {
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  .reports .mail-item:not(.unread) .mail-head b {
+    color: var(--color-muted);
+  }
+
+  .reports .mail-item:not(.unread) .report-mark {
+    opacity: 0.55;
+  }
+
+  .report-archive {
+    margin-top: 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.6rem;
+    background: rgb(0 0 0 / 0.16);
+  }
+
+  .report-archive > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-height: 2.6rem;
+    padding: 0 0.8rem;
+    list-style: none;
+    cursor: pointer;
+    color: var(--color-muted);
+  }
+
+  .report-archive > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .report-archive > summary::before {
+    content: '▸';
+    margin-right: 0.5rem;
+  }
+
+  .report-archive[open] > summary::before {
+    content: '▾';
+  }
+
+  .report-archive > .mail-list {
+    padding: 0.2rem 0.6rem 0.6rem;
+  }
+
+  .report-archive .archive-more {
+    display: block;
+    margin: 0 auto 0.7rem;
+  }
+
+  .new-pill {
+    flex: none;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.65rem;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #1d1304;
+    background: #f0c75e;
+    border-radius: 999px;
   }
 
   .report-mark {

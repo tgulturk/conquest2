@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   deleteReports,
   getReports,
@@ -20,12 +20,16 @@ interface Props {
   reload: () => Promise<void>
 }
 
+const ArchivePage = 20
+
 const place = (village: Report['attacker']) => `${village.name} (${village.x}|${village.y})`
 const when = (at: string) => new Date(at).toLocaleString('tr-TR')
 
 export default function Reports({ loadedAt, reload }: Props) {
   const [tab, setTab] = useState<Tab>('attack')
   const [picked, setPicked] = useState<number[]>([])
+  const [archiveOpen, setArchiveOpen] = useState(false)
+  const [archiveShown, setArchiveShown] = useState(ArchivePage)
   const battles = useData(getReports, 'reports', loadedAt)
   const trades = useData(getTradeReports, 'trades', loadedAt)
   const { error, busy, run } = useAction(reload)
@@ -39,8 +43,67 @@ export default function Reports({ loadedAt, reload }: Props) {
   const act = (action: (kind: ReportKind, ids: number[]) => Promise<void>) =>
     run(() => action(kind, chosen).then(() => setPicked([])))
 
+  // Counted for every tab, so the ones not shown tell what is waiting in them too.
+  const unread: Record<Tab, number> = {
+    attack: battles.data?.filter((r) => r.attacking && !r.read).length ?? 0,
+    defence: battles.data?.filter((r) => !r.attacking && !r.read).length ?? 0,
+    trade: trades.data?.filter((r) => !r.read).length ?? 0,
+  }
+
   const items = shown ?? []
+  // What came in the last hour stays on top; the rest waits in the archive, which fills a page at a time.
+  // The clock is read again whenever the reports are, so a report ages into the archive on the next refresh.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const limit = useMemo(() => Date.now() - 60 * 60 * 1000, [battles.data, trades.data])
+  const recent = items.filter((r) => Date.parse(r.at) >= limit)
+  const old = items.filter((r) => Date.parse(r.at) < limit)
+  const oldUnread = old.filter((r) => !r.read).length
   const all = items.length > 0 && chosen.length === items.length
+
+  const row = (report: Report | TradeReport) => {
+    const id = Number(report.id)
+    const good = 'goods' in report || report.attacking === report.attackerWon
+    const [from, to] = 'goods' in report ? [report.sender, report.receiver] : [report.attacker, report.defender]
+    return (
+      <li key={`${kind}:${id}`} className={report.read ? 'mail-item' : 'mail-item unread'}>
+        <input
+          type="checkbox"
+          aria-label={tr.select}
+          checked={picked.includes(id)}
+          onChange={(e) => setPicked(e.target.checked ? [...picked, id] : picked.filter((other) => other !== id))}
+        />
+        <details
+          onToggle={(e) => {
+            if (e.currentTarget.open && !report.read) void run(() => readReports(kind, [id]))
+          }}
+        >
+          <summary>
+            <span className={`report-mark ${'goods' in report ? 'trade' : good ? 'good' : 'bad'}`}>
+              <img src={`/assets/panel/${'goods' in report ? 'building-12' : tab === 'attack' ? 'icon-troops' : 'unit-2'}.webp`} alt="" />
+            </span>
+            <span className="mail-head">
+              <b>
+                {place(from)} → {place(to)}
+              </b>
+              <small>
+                {!('goods' in report) && (
+                  <span className={good ? 'report-won' : 'report-lost'}>
+                    {report.attackerWon ? tr.attackerWon : tr.defenderWon}
+                    {' · '}
+                  </span>
+                )}
+                {when(report.at)}
+              </small>
+            </span>
+            {!report.read && <em className="new-pill">{tr.newReport}</em>}
+          </summary>
+          <div className="report-body">
+            {'goods' in report ? <Goods title={tr.resourcesTitle} value={report.goods} /> : <Battle report={report} />}
+          </div>
+        </details>
+      </li>
+    )
+  }
 
   return (
     <section className="reports">
@@ -53,9 +116,16 @@ export default function Reports({ loadedAt, reload }: Props) {
             onClick={() => {
               setTab(value)
               setPicked([])
+              setArchiveOpen(false)
+              setArchiveShown(ArchivePage)
             }}
           >
             {tr.reportTabs[value]}
+            {unread[value] > 0 && (
+              <i className="tab-count" aria-label={tr.unreadCount.replace('{count}', String(unread[value]))}>
+                {unread[value] > 99 ? '99+' : unread[value]}
+              </i>
+            )}
           </button>
         ))}
       </div>
@@ -91,51 +161,31 @@ export default function Reports({ loadedAt, reload }: Props) {
               </>
             )}
           </div>
-          <ul className="mail-list">
-            {items.map((report) => {
-              const id = Number(report.id)
-              const good = 'goods' in report || report.attacking === report.attackerWon
-              const [from, to] = 'goods' in report ? [report.sender, report.receiver] : [report.attacker, report.defender]
-              return (
-                <li key={`${kind}:${id}`} className={report.read ? 'mail-item' : 'mail-item unread'}>
-                  <input
-                    type="checkbox"
-                    aria-label={tr.select}
-                    checked={picked.includes(id)}
-                    onChange={(e) => setPicked(e.target.checked ? [...picked, id] : picked.filter((other) => other !== id))}
-                  />
-                  <details
-                    onToggle={(e) => {
-                      if (e.currentTarget.open && !report.read) void run(() => readReports(kind, [id]))
-                    }}
-                  >
-                    <summary>
-                      <span className={`report-mark ${'goods' in report ? 'trade' : good ? 'good' : 'bad'}`}>
-                        <img src={`/assets/panel/${'goods' in report ? 'building-12' : tab === 'attack' ? 'icon-troops' : 'unit-2'}.webp`} alt="" />
-                      </span>
-                      <span className="mail-head">
-                        <b>
-                          {place(from)} → {place(to)}
-                        </b>
-                        <small>
-                          {!('goods' in report) && (
-                            <span className={good ? 'report-won' : 'report-lost'}>
-                              {report.attackerWon ? tr.attackerWon : tr.defenderWon}
-                              {' · '}
-                            </span>
-                          )}
-                          {when(report.at)}
-                        </small>
-                      </span>
-                    </summary>
-                    <div className="report-body">
-                      {'goods' in report ? <Goods title={tr.resourcesTitle} value={report.goods} /> : <Battle report={report} />}
-                    </div>
-                  </details>
-                </li>
-              )
-            })}
-          </ul>
+          {recent.length > 0 && <ul className="mail-list">{recent.map(row)}</ul>}
+          {old.length > 0 && (
+            <details
+              className="report-archive"
+              open={archiveOpen}
+              onToggle={(e) => setArchiveOpen(e.currentTarget.open)}
+            >
+              <summary>
+                <span>
+                  {tr.archive} <b>({old.length})</b>
+                </span>
+                {oldUnread > 0 && <em className="new-pill">{tr.unreadCount.replace('{count}', String(oldUnread))}</em>}
+              </summary>
+              {archiveOpen && (
+                <>
+                  <ul className="mail-list">{old.slice(0, archiveShown).map(row)}</ul>
+                  {old.length > archiveShown && (
+                    <button type="button" className="archive-more" onClick={() => setArchiveShown(archiveShown + ArchivePage)}>
+                      {tr.showMore} ({old.length - archiveShown})
+                    </button>
+                  )}
+                </>
+              )}
+            </details>
+          )}
         </>
       )}
     </section>

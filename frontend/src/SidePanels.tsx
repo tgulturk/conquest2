@@ -239,10 +239,11 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
             <h4 className="drawer-sub">{tr.trainingTitle}</h4>
             <ul className="drawer-list">
               {village.training.map((order) => (
-                <li key={order.id} className="drawer-row march">
+                <li key={order.id} className="drawer-row troop training">
+                  <img className="drawer-icon" src={`/assets/panel/unit-${Number(order.unitId)}.webp`} alt="" />
                   <button type="button" className="drawer-name" onClick={() => onSelect(unitBuilding[Number(order.unitId)])}>
                     {tr.unitNames[Number(order.unitId)]}
-                    <small>{Number(order.remaining).toLocaleString('tr-TR')}</small>
+                    <small>{tr.trainingLeft.replace('{count}', Number(order.remaining).toLocaleString('tr-TR'))}</small>
                   </button>
                   <span className="drawer-time">{duration(Math.max(0, Number(order.secondsLeft) - elapsed))}</span>
                 </li>

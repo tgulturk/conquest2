@@ -60,6 +60,7 @@ export const tr = {
   capacityShort: 'Kapasite',
   troops: 'Birlikler',
   inTraining: 'yetişiyor',
+  trainingLeft: '{count} birim kaldı',
   trainingTitle: 'Eğitimdeki birlikler',
   clan: 'Klan',
   clanRoles: ['Üye', 'Yönetici', 'Lider'] as readonly string[],
@@ -342,6 +343,10 @@ export const tr = {
 
   reports: 'Raporlar',
   noReports: 'Henüz rapor yok.',
+  unreadCount: '{count} okunmamış',
+  newReport: 'YENİ',
+  archive: 'Arşiv',
+  showMore: 'Daha fazla göster',
   attackerWon: 'Saldıran kazandı',
   defenderWon: 'Savunan kazandı',
   luck: 'Şans',

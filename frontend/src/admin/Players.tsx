@@ -8,8 +8,8 @@ import { Badge, PageHead, Pager } from './shared'
 import { VillageCard } from './VillageCard'
 
 /** Ends the player's sessions; they sign in again, and nothing else changes. */
-function SignOutControl({ player }: { player: Player }) {
-  const { error, busy, run } = useCommand(() => {})
+function SignOutControl({ player, reload = () => {} }: { player: Player; reload?: () => void }) {
+  const { error, busy, run } = useCommand(reload)
 
   return (
     <>
@@ -148,7 +148,7 @@ export function PlayerList() {
                       <LastLogin player={player} />
                     </td>
                     <td data-label={tr.admin.banStatus}>
-                      <SignOutControl player={player} />
+                      {player.online && <SignOutControl player={player} reload={reload} />}
                       <BanControl player={player} reload={reload} />
                     </td>
                   </tr>
@@ -199,7 +199,7 @@ export function PlayerPage() {
         </div>
       </header>
       <div className="admin-card admin-ban-card">
-        <SignOutControl player={player} />
+        {player.online && <SignOutControl player={player} reload={reload} />}
                       <BanControl player={player} reload={reload} />
       </div>
 

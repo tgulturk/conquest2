@@ -155,7 +155,7 @@ Klanlar (106. dünya) simülatöründe ölçülerek çıkarıldı; ölçümler `
 
 Eski veritabanının süreleri Klanlar'a göre çok kısaydı (1x'te Mızrakçı 45 sn, Klanlar'da 1020 sn). Bina yapım ve asker yetiştirme süreleri Klanlar'ın 1x değerlerinin kaynak üretimimizin Klanlar'a oranına (4,35) bölünmüşü yapıldı; böylece üretim ile süreler Klanlar'daki dengede kalır.
 
-- Bina: `Klanlar taban süresi × 1,2^(seviye-1) / 4,35` (Ana Bina 900 sn, Kışla 1800 sn, Ahır, Demirci ve Atölye 6000 sn). Saray (28800 sn) ve Misyoner (14400 sn) değişmedi.
+- Bina: `Klanlar taban süresi × 1,2^(seviye-1) / 4,35` değerinin yarısı. Ahır ve Atölye bunun da yarısı, Demirci %70'i, Saray 28800 sn (yarılanmamış). Örnekler: Ana Bina sv1 104 sn, sv20 3307 sn; Kışla sv10 1068 sn; Ahır ve Atölye sv10 1780 sn; Demirci sv20 15431 sn; Pazar sv10 1602 sn.
 - Asker (sn): Mızrakçı 235, Kılıç 345, Baltacı 304, Casus 207, Hafif Atlı 414, Ağır Atlı 828, Şahmerdan 1104, Mancınık 1656.
 - Yürüme hızı ve maden üretimi değişmedi.
 

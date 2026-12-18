@@ -20,7 +20,7 @@ public class GameDataTests
     [MemberData(nameof(LegacyTables))]
     public void Table_matches_the_legacy_database(string table)
     {
-        // Build and training times follow Klanlar, scaled to the resource income (see Times_follow_Klanlar).
+        // Build and training times differ from the old database on purpose (see Building_times_follow_the_chosen_pace).
         if (table == "BuildTime")
         {
             return;
@@ -91,14 +91,19 @@ public class GameDataTests
         static (double, double, double) Cost(ResearchType research) => (research.Cost.Wood, research.Cost.Clay, research.Cost.Iron);
     }
 
-    // Klanlar's times at world speed 1, divided by how much faster than Klanlar our resource income is
-    // (4.35, from 130 wood an hour at level 1 against its 30), so that income and times stay in Klanlar's balance.
+    // Building times are Klanlar's 1x value divided by 4.35 (how much faster than Klanlar our resource income is)
+    // and then halved. The Stable and the Workshop take half of that again, the Smithy 70% of it, and the
+    // Palace keeps the unhalved value.
     [Theory]
-    [InlineData(1, 1, 207)]
-    [InlineData(1, 20, 6613)]
-    [InlineData(10, 20, 44088)]
-    [InlineData(8, 10, 2136)]
-    public void Building_times_follow_Klanlar(int buildingId, int level, int seconds) =>
+    [InlineData(1, 1, 104)]
+    [InlineData(1, 20, 3307)]
+    [InlineData(8, 10, 1068)]
+    [InlineData(9, 10, 1780)]
+    [InlineData(14, 10, 1780)]
+    [InlineData(10, 20, 15431)]
+    [InlineData(12, 10, 1602)]
+    [InlineData(13, 1, 28800)]
+    public void Building_times_follow_the_chosen_pace(int buildingId, int level, int seconds) =>
         Assert.Equal(seconds, GameRules.BaseBuildSeconds(buildingId, level));
 
     [Theory]

@@ -24,6 +24,12 @@ internal sealed class VillageService(
     public async Task<VillageState?> StateOfAsync(Guid villageId, CancellationToken cancellationToken) =>
         (await StatesAsync(v => v.Id == villageId, cancellationToken)).SingleOrDefault();
 
+    private static bool IsScoutOnly(int[] units)
+    {
+        var spy = UnitIds.Spy - 1;
+        return units.Where((count, i) => i != spy && count > 0).Any() is false;
+    }
+
     private async Task<IReadOnlyList<VillageState>> StatesAsync(
         Expression<Func<Village, bool>> which, CancellationToken cancellationToken)
     {
@@ -60,6 +66,8 @@ internal sealed class VillageService(
                 .Where(m => m.VillageId == village.Id || (m.TargetVillageId == village.Id && !m.Returning))
                 .OrderBy(m => m.DueAt).ThenBy(m => m.Id)
                 .ToListAsync(cancellationToken);
+            // A scouting-only attack is not seen coming; the defender hears of it only if a spy is caught.
+            movements.RemoveAll(m => m.VillageId != village.Id && !m.Support && IsScoutOnly(m.Units));
             // Own merchants, and goods on the way here.
             var trades = await db.Trades
                 .AsNoTracking()

@@ -208,6 +208,24 @@ export default function Reports({ villages, loadedAt, reload }: Props) {
   )
 }
 
+const buildingFiles: Record<number, string> = {
+  1: 'headquarters',
+  2: 'woodcutter',
+  3: 'clay-pit',
+  4: 'iron-mine',
+  5: 'farm',
+  6: 'rally-point',
+  7: 'warehouse',
+  8: 'barracks',
+  9: 'stable',
+  10: 'smithy',
+  11: 'wall',
+  12: 'market',
+  13: 'palace',
+  14: 'workshop',
+  15: 'hidden-stash',
+}
+
 type Amounts = TradeReport['goods']
 
 function Goods({ title, value }: { title: string; value: Amounts }) {
@@ -257,12 +275,21 @@ function Battle({ report }: { report: Report }) {
       )}
       {report.seenResources && <Goods title={tr.seenResources} value={report.seenResources} />}
       {report.seenBuildings && (
-        <Line title={tr.seenBuildings}>
-          {report.seenBuildings
-            .map((level, i) => (Number(level) > 0 ? `${tr.buildingNames[i + 1]} ${level}` : ''))
-            .filter(Boolean)
-            .join(', ')}
-        </Line>
+        <div className="report-side">
+          <h4>{tr.seenBuildings}</h4>
+          <ul className="report-buildings">
+            {report.seenBuildings
+              .map((level, i) => [i + 1, Number(level)] as const)
+              .filter(([, level]) => level > 0)
+              .map(([id, level]) => (
+                <li key={id}>
+                  <img src={`/assets/buildings/${buildingFiles[id]}.webp`} alt="" />
+                  <span>{tr.buildingNames[id]}</span>
+                  <b>{level}</b>
+                </li>
+              ))}
+          </ul>
+        </div>
       )}
       {report.seenOutsideUnits && (
         <div className="report-side">

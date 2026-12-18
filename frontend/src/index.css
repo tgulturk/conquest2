@@ -550,7 +550,8 @@
     border: 1px solid var(--color-line);
   }
 
-  .admin-detail .report-side h4 {
+  .admin-detail .report-side h4,
+  .admin-detail .report-line > span:first-child {
     color: var(--color-gold);
   }
 
@@ -3694,6 +3695,45 @@
     color: #f08a7d;
   }
 
+  .report-buildings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .report-buildings li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.45rem 0.2rem 0.2rem;
+    background: rgb(0 0 0 / 0.25);
+    border-radius: 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .report-buildings img {
+    flex: none;
+    width: 1.7rem;
+    height: 1.7rem;
+    object-fit: cover;
+    border-radius: 0.3rem;
+  }
+
+  .report-buildings span {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    color: var(--color-muted);
+  }
+
+  .report-buildings b {
+    color: #ecd397;
+  }
+
   .report-line {
     display: flex;
     justify-content: space-between;
@@ -3705,7 +3745,11 @@
   }
 
   .report-line > span:first-child {
-    color: var(--color-muted);
+    font-family: var(--font-title);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #ecd397;
   }
 
   .report-line > span:last-child {

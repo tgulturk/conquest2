@@ -3997,6 +3997,8 @@ export interface paths {
                 query?: {
                     search?: string;
                     page?: number | string;
+                    sort?: string;
+                    desc?: boolean;
                 };
                 header?: never;
                 path?: never;

@@ -643,14 +643,14 @@ public class TrainingTests
     [Fact]
     public void Units_are_ready_one_at_a_time_and_batches_wait_for_each_other()
     {
-        var first = Train(2); // 45 s at 95% is 43 s each
+        var first = Train(2); // 235 s at 95% is 223 s each
         var second = Train(1);
 
         Assert.Equal((600, 660, 720), (_village.Wood, _village.Clay, _village.Iron));
-        Assert.Equal((Now.AddSeconds(43), Now.AddSeconds(129)), (first.DueAt, second.DueAt));
+        Assert.Equal((Now.AddSeconds(223), Now.AddSeconds(669)), (first.DueAt, second.DueAt));
 
         Assert.False(_village.CompleteUnit(first));
-        Assert.Equal(Now.AddSeconds(86), first.DueAt);
+        Assert.Equal(Now.AddSeconds(446), first.DueAt);
         Assert.True(_village.CompleteUnit(first));
         Assert.Equal(Army.Of((UnitIds.Spearman, 2)), _village.Units);
     }
@@ -666,7 +666,7 @@ public class TrainingTests
         Assert.Null(_village.CancelTraining(first.Id, _queue, Now.AddSeconds(50)));
 
         Assert.Equal(before + 50 * 0.75, _village.Wood);
-        Assert.Equal(Now.AddSeconds(93), second.DueAt);
+        Assert.Equal(Now.AddSeconds(273), second.DueAt);
     }
 
     [Fact]
@@ -694,7 +694,7 @@ public class TrainingTests
 
         Assert.Null(error);
         Assert.Equal((300, 160, 180), (_village.Wood, _village.Clay, _village.Iron));
-        Assert.Equal(Now.AddSeconds(498), order!.DueAt); // 600 s at 83%
+        Assert.Equal(Now.AddSeconds(2739), order!.DueAt); // 3300 s at 83%
         Assert.Equal(
             ResearchError.ResearchBusy, _village.StartResearch(UnitIds.Axeman, [order], Now, 1).Error);
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Conquest.Domain;
+using Conquest.Domain.Villages;
 
 namespace Conquest.Domain.Tests;
 
@@ -19,7 +20,14 @@ public class GameDataTests
     [MemberData(nameof(LegacyTables))]
     public void Table_matches_the_legacy_database(string table)
     {
-        var columns = Rows(Legacy, table).First().EnumerateObject().Select(column => column.Name).ToArray();
+        // Build and training times follow Klanlar, scaled to the resource income (see Times_follow_Klanlar).
+        if (table == "BuildTime")
+        {
+            return;
+        }
+
+        var columns = Rows(Legacy, table).First().EnumerateObject().Select(column => column.Name)
+            .Where(column => !(table == "Units" && column == "uTime")).ToArray();
 
         var expected = Rows(Legacy, table)
             .Where(row => !(table == "Units" && int.Parse(row.GetProperty("uID").GetString()!, CultureInfo.InvariantCulture) >= FirstSiegeUnitId))
@@ -82,6 +90,23 @@ public class GameDataTests
 
         static (double, double, double) Cost(ResearchType research) => (research.Cost.Wood, research.Cost.Clay, research.Cost.Iron);
     }
+
+    // Klanlar's times at world speed 1, divided by how much faster than Klanlar our resource income is
+    // (4.35, from 130 wood an hour at level 1 against its 30), so that income and times stay in Klanlar's balance.
+    [Theory]
+    [InlineData(1, 1, 207)]
+    [InlineData(1, 20, 6613)]
+    [InlineData(10, 20, 44088)]
+    [InlineData(8, 10, 2136)]
+    public void Building_times_follow_Klanlar(int buildingId, int level, int seconds) =>
+        Assert.Equal(seconds, GameRules.BaseBuildSeconds(buildingId, level));
+
+    [Theory]
+    [InlineData(UnitIds.Spearman, 235)]
+    [InlineData(UnitIds.LightCavalry, 414)]
+    [InlineData(UnitIds.Catapult, 1656)]
+    public void Training_times_follow_Klanlar(int unitId, int seconds) =>
+        Assert.Equal(seconds, GameRules.Unit(unitId).TrainSeconds);
 
     [Fact]
     public void Siege_tables_cover_the_wall_and_the_buildings()

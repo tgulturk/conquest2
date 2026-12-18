@@ -80,8 +80,8 @@ public sealed partial class Village
 {
     public const int MerchantCapacity = 1000;
 
-    /// <summary>The legacy rate for every merchant: 90 seconds a field.</summary>
-    public const int MerchantSecondsPerField = 90;
+    /// <summary>Every merchant walks a field in 30 seconds (the legacy rate was 90, slower than the spearman).</summary>
+    public const int MerchantSecondsPerField = 30;
 
     public int Merchants => GameRules.Merchants(LevelOf(BuildingIds.Market));
 

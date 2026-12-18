@@ -51,14 +51,14 @@ public sealed class TradeTests : ConstructionTest
         var sent = await VillageOf(deniz);
         Assert.Equal(1, sent.Merchants.Free);
         Assert.Equal(("Outgoing", 2), (sent.Trades.Single().Kind, sent.Trades.Single().Merchants));
-        Assert.Equal(900, sent.Trades.Single().SecondsLeft, 0);
+        Assert.Equal(300, sent.Trades.Single().SecondsLeft, 0);
         var incoming = Assert.Single((await VillageOf(other)).Trades);
         Assert.Equal(("Incoming", 500d), (incoming.Kind, incoming.Cargo.Wood));
 
-        Clock.Advance(TimeSpan.FromSeconds(901));
+        Clock.Advance(TimeSpan.FromSeconds(301));
         await ProcessEvents();
 
-        // A quarter of an hour of production on top of the delivery.
+        // Five minutes of production on top of the delivery.
         var received = await VillageOf(other);
         Assert.True(received.Resources.Wood >= away.Resources.Wood + 500);
         Assert.Empty(received.Trades);
@@ -69,7 +69,7 @@ public sealed class TradeTests : ConstructionTest
         var report = Assert.Single(await TradeReports(other));
         Assert.Equal((false, 500d, 400d, 200d), (report.Sent, report.Goods.Wood, report.Goods.Clay, report.Goods.Iron));
 
-        Clock.Advance(TimeSpan.FromSeconds(900));
+        Clock.Advance(TimeSpan.FromSeconds(300));
         var home2 = await VillageOf(deniz);
         Assert.Empty(home2.Trades);
         Assert.Equal(3, home2.Merchants.Free);
@@ -83,14 +83,14 @@ public sealed class TradeTests : ConstructionTest
         await Stock(away, away.Capacity - 100);
 
         await Succeeds(Goods(deniz, home, away, 700));
-        Clock.Advance(TimeSpan.FromSeconds(901));
+        Clock.Advance(TimeSpan.FromSeconds(301));
         await ProcessEvents();
 
         Assert.Equal(away.Capacity, (await VillageOf(other)).Resources.Wood);
     }
 
     [Fact]
-    public async Task A_trip_can_be_recalled_by_its_owner_within_ten_minutes()
+    public async Task A_trip_can_be_recalled_by_its_owner_within_the_first_half_of_the_way()
     {
         var (deniz, home, other, away) = await Neighbours();
         await Succeeds(Goods(deniz, home, away, 700));
@@ -99,16 +99,16 @@ public sealed class TradeTests : ConstructionTest
 
         await Fails(Send(other, HttpMethod.Delete, url), HttpStatusCode.NotFound, "NotFound");
 
-        Clock.Advance(TimeSpan.FromMinutes(5));
+        Clock.Advance(TimeSpan.FromSeconds(100));
         var before = (await VillageOf(deniz)).Resources.Wood;
         await Succeeds(Send(deniz, HttpMethod.Delete, url));
         var turned = (await VillageOf(deniz)).Trades.Single();
         Assert.Equal(("Returning", 700d), (turned.Kind, turned.Cargo.Wood));
-        Assert.Equal(300, turned.SecondsLeft, 0);
+        Assert.Equal(100, turned.SecondsLeft, 0);
         Assert.Empty((await VillageOf(other)).Trades);
         await Fails(Send(deniz, HttpMethod.Delete, url), HttpStatusCode.NotFound, "NotFound");
 
-        Clock.Advance(TimeSpan.FromSeconds(301));
+        Clock.Advance(TimeSpan.FromSeconds(101));
         var back = await VillageOf(deniz);
         Assert.Empty(back.Trades);
         Assert.True(back.Resources.Wood >= before + 700);
@@ -122,10 +122,10 @@ public sealed class TradeTests : ConstructionTest
         await Succeeds(Goods(deniz, home, away, 100));
         var url = $"/api/villages/{home.Id}/trades/{(await VillageOf(deniz)).Trades.Single().Id}";
 
-        Clock.Advance(TimeSpan.FromMinutes(11));
+        Clock.Advance(TimeSpan.FromSeconds(200));
         await Fails(Send(deniz, HttpMethod.Delete, url), HttpStatusCode.BadRequest, "TooLate");
 
-        Clock.Advance(TimeSpan.FromMinutes(5));
+        Clock.Advance(TimeSpan.FromSeconds(200));
         await Fails(Send(deniz, HttpMethod.Delete, url), HttpStatusCode.NotFound, "NotFound");
     }
 
@@ -182,7 +182,7 @@ public sealed class TradeTests : ConstructionTest
         var (deniz, home, _, _) = await Neighbours();
         await Stock(home, 200);
         Assert.True(home.Merchants.Exchange!.Enabled);
-        Assert.Equal((1.5, 100, 450), (home.Merchants.Exchange.Rate, home.Merchants.Exchange.Minimum, home.Merchants.Exchange.Seconds));
+        Assert.Equal((1.5, 100, 150), (home.Merchants.Exchange.Rate, home.Merchants.Exchange.Minimum, home.Merchants.Exchange.Seconds));
 
         // 100 iron costs 150 wood.
         await Succeeds(Swap(deniz, home, "Wood", "Iron", 100));
@@ -191,19 +191,19 @@ public sealed class TradeTests : ConstructionTest
         Assert.Equal(50, sent.Resources.Wood, 0.5);
         Assert.Equal(2, sent.Merchants.Free);
         var trip = Assert.Single(sent.Trades);
-        Assert.Equal(("Outgoing", true, 150d, 450d), (trip.Kind, trip.Exchange, trip.Cargo.Wood, Math.Round(trip.SecondsLeft)));
+        Assert.Equal(("Outgoing", true, 150d, 150d), (trip.Kind, trip.Exchange, trip.Cargo.Wood, Math.Round(trip.SecondsLeft)));
         Assert.Equal(0, trip.RecallSecondsLeft);
         await Fails(Send(deniz, HttpMethod.Delete, $"/api/villages/{home.Id}/trades/{trip.Id}"),
             HttpStatusCode.NotFound, "NotFound");
 
-        Clock.Advance(TimeSpan.FromSeconds(451));
+        Clock.Advance(TimeSpan.FromSeconds(151));
         await ProcessEvents();
         var back = Assert.Single((await VillageOf(deniz)).Trades);
         Assert.Equal(("Returning", 100d, 0d), (back.Kind, back.Cargo.Iron, back.Cargo.Wood));
         Assert.Equal(2, (await VillageOf(deniz)).Merchants.Free);
         Assert.Empty(await TradeReports(deniz));
 
-        Clock.Advance(TimeSpan.FromSeconds(450));
+        Clock.Advance(TimeSpan.FromSeconds(150));
         var home2 = await VillageOf(deniz);
         Assert.Empty(home2.Trades);
         Assert.Equal(3, home2.Merchants.Free);

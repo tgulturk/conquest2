@@ -69,7 +69,7 @@ public sealed class TradeOfferTests : ConstructionTest
         var mine = Assert.Single(await Listed(deniz, home));
         Assert.Equal((true, true, 0), (mine.Own, mine.Here, mine.TravelSeconds));
         var seen = Assert.Single(await Listed(other, away));
-        Assert.Equal((false, false, "Deniz", 900), (seen.Own, seen.Here, seen.Player, seen.TravelSeconds));
+        Assert.Equal((false, false, "Deniz", 300), (seen.Own, seen.Here, seen.Player, seen.TravelSeconds));
         Assert.Equal(("Iron", 1200, "Clay", 1500), (seen.Give, seen.GiveAmount, seen.Want, seen.WantAmount));
     }
 
@@ -125,7 +125,7 @@ public sealed class TradeOfferTests : ConstructionTest
         Assert.Equal(1000d, taker.Trades.Single(t => t.Kind == "Incoming").Cargo.Iron);
         Assert.Contains(home.Id, Notifier.Villages);
 
-        Clock.Advance(TimeSpan.FromSeconds(901));
+        Clock.Advance(TimeSpan.FromSeconds(301));
         await ProcessEvents();
 
         maker = await VillageOf(deniz);
@@ -134,7 +134,7 @@ public sealed class TradeOfferTests : ConstructionTest
         Assert.InRange(taker.Resources.Iron, 6000, 6100);
         Assert.Equal(2, (await deniz.GetFromJsonAsync<List<TradeReportResponse>>("/api/trade-reports"))!.Count);
 
-        Clock.Advance(TimeSpan.FromSeconds(900));
+        Clock.Advance(TimeSpan.FromSeconds(300));
         Assert.Equal(3, (await VillageOf(deniz)).Merchants.Free);
         Assert.Equal(3, (await VillageOf(other)).Merchants.Free);
     }

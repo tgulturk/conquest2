@@ -139,7 +139,7 @@ Klanlar (106. dünya) simülatöründe ölçülerek çıkarıldı; ölçümler `
 
 - Yalnızca kaynak gönderme vardır; teklif ve takas yoktur.
 - Tüccar sayısı Pazar seviyesine göre `MarketMerchants` tablosundadır; her tüccar 1000 kaynak taşır.
-- Yol her alan için 90 saniyedir, yukarı yuvarlanır. Tüccarlar aynı sürede geri döner ve dönene kadar meşguldür.
+- Yol her alan için 30 saniyedir (eskide 90; Mızrakçıdan yavaştı), yukarı yuvarlanır. Tüccarlar aynı sürede geri döner ve dönene kadar meşguldür.
 - Kendi diğer köylerine ve haydut köylerine gönderilebilir; aynı köye gönderilemez.
 - Teslimatta gönderene ve alana ticaret raporu düşer. Gelen tüccarın yükü alıcıya görünür.
 - Geri çağrılan tüccar, o ana kadar yürüdüğü sürede yüküyle döner.

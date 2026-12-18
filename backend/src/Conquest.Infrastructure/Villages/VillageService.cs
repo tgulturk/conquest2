@@ -11,7 +11,7 @@ namespace Conquest.Infrastructure.Villages;
 
 internal sealed class VillageService(
     ConquestDbContext db, TimeProvider time, IEventProcessor events, IVillageNotifier notifier, Push.PushQueue push,
-    ILogger<VillageService> logger)
+    IRuntimeSettings settings, ILogger<VillageService> logger)
     : IVillageService
 {
     private const string NotFound = "NotFound";
@@ -105,7 +105,7 @@ internal sealed class VillageService(
             var completed = village.Settle(queue, now, speed);
             states.Add(new VillageState(
                 village, queue.Except(completed).ToList(), training, research, movements, abroad, hosting, trades,
-                offers, others, speed, now));
+                offers, others, speed, now, settings.Exchange));
         }
 
         return states;
@@ -502,6 +502,21 @@ internal sealed class VillageService(
 
         return error;
     }
+
+    public Task<string?> ExchangeAsync(
+        Guid userId, Guid villageId, ResourceKind give, ResourceKind want, int wantAmount,
+        CancellationToken cancellationToken) =>
+        ChangeAsync(userId, villageId, context =>
+        {
+            var (trip, refused) = context.Village.Swap(
+                give, want, wantAmount, settings.Exchange, context.Trading, context.Offers, context.Now, context.Speed);
+            if (trip is not null)
+            {
+                db.Trades.Add(trip);
+            }
+
+            return refused?.ToString();
+        }, cancellationToken);
 
     public async Task<string?> SendAsync(
         Guid userId, Guid villageId, int x, int y, int wood, int clay, int iron, CancellationToken cancellationToken)

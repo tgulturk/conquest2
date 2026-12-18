@@ -1492,6 +1492,69 @@
         }
       }
     },
+    "/api/villages/{villageId}/exchange": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/villages/{villageId}/trades/{tripId}": {
       "delete": {
         "tags": [
@@ -3787,6 +3850,41 @@
         }
       }
     },
+    "/api/catalkopru/world/exchange": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/catalkopru/players/{id}/ban": {
       "post": {
         "tags": [
@@ -4471,7 +4569,8 @@
           "villages",
           "banned",
           "banReason",
-          "logins"
+          "logins",
+          "online"
         ],
         "type": "object",
         "properties": {
@@ -4514,6 +4613,9 @@
             "items": {
               "$ref": "#/components/schemas/LoginEntry"
             }
+          },
+          "online": {
+            "type": "boolean"
           }
         }
       },
@@ -5276,7 +5378,8 @@
       },
       "AdminWorld": {
         "required": [
-          "speed"
+          "speed",
+          "exchange"
         ],
         "type": "object",
         "properties": {
@@ -5287,6 +5390,9 @@
               "string"
             ],
             "format": "double"
+          },
+          "exchange": {
+            "$ref": "#/components/schemas/ExchangeSettings"
           }
         }
       },
@@ -6019,6 +6125,123 @@
           }
         }
       },
+      "ExchangeRequest": {
+        "required": [
+          "enabled",
+          "distance",
+          "rate",
+          "minimum"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "distance": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "minimum": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ExchangeResponse": {
+        "required": [
+          "enabled",
+          "rate",
+          "minimum",
+          "seconds"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "rate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "minimum": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "ExchangeSettings": {
+        "required": [
+          "enabled",
+          "distance",
+          "rate",
+          "minimum"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "distance": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "minimum": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isValid": {
+            "type": "boolean"
+          }
+        }
+      },
       "FeedbackRequest": {
         "required": [
           "kind",
@@ -6334,6 +6557,16 @@
               "string"
             ],
             "format": "double"
+          },
+          "exchange": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExchangeResponse"
+              }
+            ]
           }
         }
       },
@@ -7552,6 +7785,30 @@
           }
         }
       },
+      "SwapRequest": {
+        "required": [
+          "give",
+          "want",
+          "wantAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "give": {
+            "type": "string"
+          },
+          "want": {
+            "type": "string"
+          },
+          "wantAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "TradeOfferRequest": {
         "required": [
           "give",
@@ -7833,6 +8090,10 @@
               "string"
             ],
             "format": "double"
+          },
+          "exchange": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

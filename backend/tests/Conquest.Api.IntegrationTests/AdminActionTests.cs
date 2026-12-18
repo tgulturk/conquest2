@@ -437,4 +437,32 @@ public sealed class AdminActionTests : ConstructionTest
         await Fails(Act(await Admin(), "world/speed", new SetSpeedRequest(speed)),
             HttpStatusCode.BadRequest, "InvalidSpeed");
     }
+
+    [Fact]
+    public async Task The_trade_ministry_starts_from_the_defaults_and_follows_what_the_admin_sets()
+    {
+        var admin = await Admin();
+        Assert.Equal(
+            ExchangeSettings.Default,
+            (await admin.GetFromJsonAsync<AdminWorld>("/api/catalkopru/world"))!.Exchange);
+
+        await Succeeds(Act(admin, "world/exchange", new ExchangeRequest(false, 8, 2, 250)));
+
+        Assert.Equal(
+            new ExchangeSettings(false, 8, 2, 250),
+            (await admin.GetFromJsonAsync<AdminWorld>("/api/catalkopru/world"))!.Exchange);
+    }
+
+    [Theory]
+    [InlineData(0, 1.5, 100)]
+    [InlineData(101, 1.5, 100)]
+    [InlineData(5, 0.5, 100)]
+    [InlineData(5, 11, 100)]
+    [InlineData(5, 1.5, 0)]
+    [InlineData(5, 1.5, 10_001)]
+    public async Task A_trade_ministry_setting_that_makes_no_sense_is_refused(int distance, double rate, int minimum)
+    {
+        await Fails(Act(await Admin(), "world/exchange", new ExchangeRequest(true, distance, rate, minimum)),
+            HttpStatusCode.BadRequest, "InvalidExchange");
+    }
 }

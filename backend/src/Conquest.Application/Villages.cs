@@ -21,7 +21,8 @@ public sealed record VillageState(
     IReadOnlyList<TradeOffer> Offers,
     IReadOnlyDictionary<Guid, Village> Others,
     double Speed,
-    DateTimeOffset Now);
+    DateTimeOffset Now,
+    ExchangeSettings Exchange);
 
 /// <summary>A village as everyone sees it on the map. A null owner is a bandit village. <c>Relation</c> is the owner's to the viewer: Own, Clan, Ally, Enemy, Neutral or Bandit. The owner's points and villages are all they have in the world.</summary>
 public sealed record MapVillage(
@@ -101,6 +102,11 @@ public interface IVillageService
 
     Task<string?> SendAsync(
         Guid userId, Guid villageId, int x, int y, int wood, int clay, int iron, CancellationToken cancellationToken);
+
+    /// <summary>Pays one resource to the trade ministry for another, at the rate the admin set.</summary>
+    Task<string?> ExchangeAsync(
+        Guid userId, Guid villageId, ResourceKind give, ResourceKind want, int wantAmount,
+        CancellationToken cancellationToken);
 
     Task<string?> RecallTradeAsync(Guid userId, Guid villageId, long tripId, CancellationToken cancellationToken);
 

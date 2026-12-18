@@ -1264,6 +1264,24 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("ArmyMovement_Clay");
 
+                    b.Property<bool>("Exchange")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("Exchange");
+
+                    b.Property<int>("ExchangeAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("ExchangeAmount");
+
+                    b.Property<int>("ExchangeKind")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("ExchangeKind");
+
                     b.Property<double>("Iron")
                         .ValueGeneratedOnUpdateSometimes()
                         .HasColumnType("double precision")

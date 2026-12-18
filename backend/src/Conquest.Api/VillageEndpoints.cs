@@ -86,7 +86,8 @@ public sealed record TradeResponse(
     ResourcesResponse Cargo,
     int Merchants,
     double SecondsLeft,
-    double RecallSecondsLeft);
+    double RecallSecondsLeft,
+    bool Exchange = false);
 
 /// <summary>
 /// An open trade offer. Resources are named Wood, Clay or Iron. <paramref name="Here"/> marks the offers made
@@ -106,7 +107,13 @@ public sealed record TradeOfferResponse(
     int WantAmount,
     int TravelSeconds);
 
-public sealed record MerchantsResponse(int Free, int Total, int Capacity, double SecondsPerField);
+/// <summary>
+/// What the trade ministry asks: <paramref name="Rate"/> given for one asked for, <paramref name="Seconds"/> each way.
+/// </summary>
+public sealed record ExchangeResponse(bool Enabled, double Rate, int Minimum, double Seconds);
+
+public sealed record MerchantsResponse(
+    int Free, int Total, int Capacity, double SecondsPerField, ExchangeResponse? Exchange = null);
 
 public sealed record VillageResponse(
     Guid Id,
@@ -179,6 +186,7 @@ public sealed record ResearchRequest(int UnitId);
 public sealed record AttackRequest(int X, int Y, int[] Units, int? TargetBuildingId = null);
 public sealed record SupportRequest(int X, int Y, int[] Units);
 public sealed record TradeRequest(int X, int Y, int Wood, int Clay, int Iron);
+public sealed record SwapRequest(string Give, string Want, int WantAmount);
 public sealed record TradeOfferRequest(string Give, int GiveAmount, string Want, int WantAmount);
 
 /// <summary>The catapult target and its level come together or not at all.</summary>
@@ -256,6 +264,14 @@ public static class VillageEndpoints
             Guid villageId, TradeRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.SendAsync(
                 UserId(user), villageId, request.X, request.Y, request.Wood, request.Clay, request.Iron, ct)))
+            .AddEndpointFilter<ChallengeFilter>();
+
+        villages.MapPost("/{villageId:guid}/exchange", async (
+            Guid villageId, SwapRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(Enum.TryParse<ResourceKind>(request.Give, out var give)
+                && Enum.TryParse<ResourceKind>(request.Want, out var want)
+                ? await service.ExchangeAsync(UserId(user), villageId, give, want, request.WantAmount, ct)
+                : nameof(TradeError.InvalidAmount)))
             .AddEndpointFilter<ChallengeFilter>();
 
         villages.MapDelete("/{villageId:guid}/trades/{tripId:long}", async (
@@ -411,6 +427,7 @@ public static class VillageEndpoints
         var village = state.Village;
         var queue = state.Queue;
         var speed = state.Speed;
+        var exchange = state.Exchange;
 
         return new VillageResponse(
             village.Id,
@@ -479,7 +496,9 @@ public static class VillageEndpoints
                 village.FreeMerchants(state.Trades, state.Offers),
                 village.Merchants,
                 Village.MerchantCapacity,
-                Village.MerchantSecondsPerField / speed),
+                Village.MerchantSecondsPerField / speed,
+                new ExchangeResponse(
+                    exchange.Enabled, exchange.Rate, exchange.Minimum, Village.ExchangeSeconds(exchange, speed))),
             state.Trades.Select(trip => ToResponse(trip, state)).ToList());
     }
 
@@ -511,7 +530,8 @@ public static class VillageEndpoints
             new ResourcesResponse(trip.Wood, trip.Clay, trip.Iron),
             trip.Merchants,
             SecondsUntil(trip.DueAt, state.Now),
-            kind == MovementKind.Outgoing && !trip.Bound ? SecondsUntil(trip.SentAt + Village.RecallWindow(trip.TravelSeconds), state.Now) : 0);
+            kind == MovementKind.Outgoing && !trip.Bound ? SecondsUntil(trip.SentAt + Village.RecallWindow(trip.TravelSeconds), state.Now) : 0,
+            trip.Exchange);
     }
 
     private static MovementResponse ToResponse(ArmyMovement movement, VillageState state)

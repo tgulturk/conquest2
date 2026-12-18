@@ -1,4 +1,5 @@
 using Conquest.Domain;
+using Conquest.Domain.Villages;
 
 namespace Conquest.Application;
 
@@ -10,6 +11,9 @@ public interface IRuntimeSettings
 
     /// <summary>Bait in the village list.</summary>
     bool DecoysEnabled { get; }
+
+    /// <summary>The trade ministry, where resources are swapped at a fixed rate.</summary>
+    ExchangeSettings Exchange { get; }
 }
 
 public sealed record AdminBotSettings(bool Challenge, bool Decoys);

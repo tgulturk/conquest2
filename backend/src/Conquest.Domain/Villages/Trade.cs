@@ -21,6 +21,15 @@ public sealed class MerchantTrip : GameEvent
 
     /// <summary>One side of an accepted offer. The other side is already under way, so it cannot be recalled.</summary>
     public bool Bound { get; set; }
+
+    /// <summary>
+    /// Sent to the trade ministry, which is <see cref="GameEvent.VillageId"/> as far as the map goes: the target is
+    /// the village itself. The merchants swap what they carry for <see cref="ExchangeAmount"/> of
+    /// <see cref="ExchangeKind"/> on arrival and bring it home.
+    /// </summary>
+    public bool Exchange { get; set; }
+    public ResourceKind ExchangeKind { get; set; }
+    public int ExchangeAmount { get; set; }
 }
 
 /// <summary>Told to the sender and the receiver once the goods arrive.</summary>
@@ -64,6 +73,7 @@ public enum TradeError
     NotEnoughMerchants,
     SameResource,
     OwnOffer,
+    ExchangeClosed,
 }
 
 public sealed partial class Village
@@ -145,6 +155,82 @@ public sealed partial class Village
             Clay = clay,
             Iron = iron,
         };
+    }
+
+    /// <summary>What the ministry takes for the amount asked for, rounded up.</summary>
+    public static int ExchangeCost(int wantAmount, double rate) => (int)Math.Ceiling(wantAmount * rate - 1e-9);
+
+    /// <summary>Seconds one way to the ministry, the same from every village.</summary>
+    public static int ExchangeSeconds(ExchangeSettings settings, double speed) =>
+        Math.Max(1, (int)Math.Ceiling(settings.Distance * MerchantSecondsPerField / speed));
+
+    /// <summary>
+    /// Pays <paramref name="give"/> to the trade ministry for <paramref name="wantAmount"/> of <paramref name="want"/>.
+    /// The merchants are away for the whole round trip and bring the goods home. It cannot be recalled.
+    /// </summary>
+    public (MerchantTrip? Trip, TradeError? Error) Swap(
+        ResourceKind give, ResourceKind want, int wantAmount, ExchangeSettings settings,
+        IReadOnlyCollection<MerchantTrip> trips, IReadOnlyCollection<TradeOffer> offers,
+        DateTimeOffset now, double speed)
+    {
+        if (!settings.Enabled)
+        {
+            return (null, TradeError.ExchangeClosed);
+        }
+
+        if (!Enum.IsDefined(give) || !Enum.IsDefined(want)
+            || wantAmount < settings.Minimum || wantAmount > TradeOffer.MaxWantAmount)
+        {
+            return (null, TradeError.InvalidAmount);
+        }
+
+        if (give == want)
+        {
+            return (null, TradeError.SameResource);
+        }
+
+        var cost = ExchangeCost(wantAmount, settings.Rate);
+        if (cost > AmountOf(give))
+        {
+            return (null, TradeError.NotEnoughResources);
+        }
+
+        if (MerchantsFor(cost) > FreeMerchants(trips, offers))
+        {
+            return (null, TradeError.NotEnoughMerchants);
+        }
+
+        var (wood, clay, iron) = give.Split(cost);
+        Wood -= wood;
+        Clay -= clay;
+        Iron -= iron;
+
+        var seconds = ExchangeSeconds(settings, speed);
+        return (new MerchantTrip
+        {
+            VillageId = Id,
+            TargetVillageId = Id,
+            Merchants = MerchantsFor(cost),
+            SentAt = now,
+            TravelSeconds = seconds,
+            DueAt = now.AddSeconds(seconds),
+            Wood = wood,
+            Clay = clay,
+            Iron = iron,
+            Bound = true,
+            Exchange = true,
+            ExchangeKind = want,
+            ExchangeAmount = wantAmount,
+        }, null);
+    }
+
+    /// <summary>The ministry takes what the merchants brought and loads what was asked for. They start home.</summary>
+    public static void Exchanged(MerchantTrip trip)
+    {
+        var (wood, clay, iron) = trip.ExchangeKind.Split(trip.ExchangeAmount);
+        (trip.Wood, trip.Clay, trip.Iron) = (wood, clay, iron);
+        trip.Returning = true;
+        trip.DueAt = trip.DueAt.AddSeconds(trip.TravelSeconds);
     }
 
     /// <summary>Puts goods and the merchants to carry them aside, until someone accepts or the offer is withdrawn.</summary>

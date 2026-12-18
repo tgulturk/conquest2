@@ -109,3 +109,6 @@ export const setBotSettings = (settings: BotSettings) => post('/bot-settings', s
 
 export const getWorld = () => get<World>('/world')
 export const setSpeed = (speed: number) => post('/world/speed', { speed })
+
+export type Exchange = Schemas['ExchangeSettings']
+export const setExchange = (exchange: Exchange) => post('/world/exchange', exchange)

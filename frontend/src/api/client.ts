@@ -181,6 +181,8 @@ export const withdrawTradeOffer = (villageId: string, offerId: number) =>
   send('DELETE', `/api/villages/${villageId}/trade-offers/${offerId}`)
 export const acceptTradeOffer = (villageId: string, offerId: number) =>
   post(`/api/villages/${villageId}/trade-offers/${offerId}/acceptances`)
+export const exchangeResources = (villageId: string, request: Schemas['SwapRequest']) =>
+  post(`/api/villages/${villageId}/exchange`, request)
 export const recallTrade = (villageId: string, tripId: number) =>
   send('DELETE', `/api/villages/${villageId}/trades/${tripId}`)
 

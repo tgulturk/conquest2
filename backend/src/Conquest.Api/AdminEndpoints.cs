@@ -1,3 +1,4 @@
+using Conquest.Domain.Villages;
 using Conquest.Application;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
@@ -12,6 +13,7 @@ public sealed record SetUnitsRequest(int[] Units);
 public sealed record SetBuildingsRequest(AdminBuilding[] Buildings);
 public sealed record SetSpeedRequest(double Speed);
 public sealed record BotSettingsRequest(bool Challenge, bool Decoys);
+public sealed record ExchangeRequest(bool Enabled, int Distance, double Rate, int Minimum);
 
 public static class AdminEndpoints
 {
@@ -41,8 +43,15 @@ public static class AdminEndpoints
             return TypedResults.NoContent();
         });
 
-        admin.MapGet("/players", async (IAdminService players, CancellationToken ct, string? search, int page = 1) =>
-            TypedResults.Ok(await players.PlayersAsync(search, page, ct)));
+        admin.MapGet("/players", async (
+            IAdminService players, PlayerConnections connections, CancellationToken ct, string? search, int page = 1) =>
+        {
+            var found = await players.PlayersAsync(search, page, ct);
+            return TypedResults.Ok(found with
+            {
+                Players = found.Players.Select(p => p with { Online = connections.IsConnected(p.Id) }).ToList(),
+            });
+        });
 
         admin.MapGet("/bot-settings", async (IAdminService settings) => TypedResults.Ok(await settings.BotSettingsAsync()));
 
@@ -65,8 +74,10 @@ public static class AdminEndpoints
             await bots.BotAsync(id, ct) is { } bot ? TypedResults.Ok(bot) : TypedResults.NotFound());
 
         admin.MapGet("/players/{id:guid}", async Task<Results<Ok<AdminPlayerDetail>, NotFound>> (
-            Guid id, IAdminService players, CancellationToken ct) =>
-            await players.PlayerAsync(id, ct) is { } player ? TypedResults.Ok(player) : TypedResults.NotFound());
+            Guid id, IAdminService players, PlayerConnections connections, CancellationToken ct) =>
+            await players.PlayerAsync(id, ct) is { } player
+                ? TypedResults.Ok(player with { Player = player.Player with { Online = connections.IsConnected(id) } })
+                : TypedResults.NotFound());
 
         admin.MapGet("/villages/{id:guid}", async Task<Results<Ok<AdminVillage>, NotFound>> (
             Guid id, IAdminService villages, CancellationToken ct) =>
@@ -242,6 +253,23 @@ public static class AdminEndpoints
             logger.LogInformation(
                 "Admin at {IpAddress} set the world speed from {Old} to {New}",
                 Address(context), old!.Speed, request.Speed);
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/world/exchange", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            ExchangeRequest request, IAdminService world,
+            HttpContext context, ILogger<AdminLog> logger, CancellationToken ct) =>
+        {
+            var error = await world.SetExchangeAsync(
+                new ExchangeSettings(request.Enabled, request.Distance, request.Rate, request.Minimum), ct);
+            if (error is not null)
+            {
+                return Refused(error);
+            }
+
+            logger.LogInformation(
+                "Admin at {IpAddress} set the trade ministry to enabled {Enabled}, {Distance} fields, rate {Rate}, minimum {Minimum}",
+                Address(context), request.Enabled, request.Distance, request.Rate, request.Minimum);
             return TypedResults.NoContent();
         });
 

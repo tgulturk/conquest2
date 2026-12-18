@@ -171,4 +171,69 @@ public sealed class TradeTests : ConstructionTest
         Assert.Equal((home.Id, "Deniz", home.Points), (own.Id, own.Owner, own.Points));
         Assert.Equal((away.Id, "Other"), (map.Villages.Single(v => !v.Own).Id, map.Villages.Single(v => !v.Own).Owner));
     }
+
+    private static Task<HttpResponseMessage> Swap(
+        HttpClient client, VillageResponse from, string give, string want, int amount) =>
+        Post(client, $"/api/villages/{from.Id}/exchange", new SwapRequest(give, want, amount));
+
+    [Fact]
+    public async Task The_ministry_swaps_at_its_rate_and_keeps_the_merchants_for_the_round_trip()
+    {
+        var (deniz, home, _, _) = await Neighbours();
+        await Stock(home, 200);
+        Assert.True(home.Merchants.Exchange!.Enabled);
+        Assert.Equal((1.5, 100, 450), (home.Merchants.Exchange.Rate, home.Merchants.Exchange.Minimum, home.Merchants.Exchange.Seconds));
+
+        // 100 iron costs 150 wood.
+        await Succeeds(Swap(deniz, home, "Wood", "Iron", 100));
+
+        var sent = await VillageOf(deniz);
+        Assert.Equal(50, sent.Resources.Wood, 0.5);
+        Assert.Equal(2, sent.Merchants.Free);
+        var trip = Assert.Single(sent.Trades);
+        Assert.Equal(("Outgoing", true, 150d, 450d), (trip.Kind, trip.Exchange, trip.Cargo.Wood, Math.Round(trip.SecondsLeft)));
+        Assert.Equal(0, trip.RecallSecondsLeft);
+        await Fails(Send(deniz, HttpMethod.Delete, $"/api/villages/{home.Id}/trades/{trip.Id}"),
+            HttpStatusCode.NotFound, "NotFound");
+
+        Clock.Advance(TimeSpan.FromSeconds(451));
+        await ProcessEvents();
+        var back = Assert.Single((await VillageOf(deniz)).Trades);
+        Assert.Equal(("Returning", 100d, 0d), (back.Kind, back.Cargo.Iron, back.Cargo.Wood));
+        Assert.Equal(2, (await VillageOf(deniz)).Merchants.Free);
+        Assert.Empty(await TradeReports(deniz));
+
+        Clock.Advance(TimeSpan.FromSeconds(450));
+        var home2 = await VillageOf(deniz);
+        Assert.Empty(home2.Trades);
+        Assert.Equal(3, home2.Merchants.Free);
+        Assert.True(home2.Resources.Iron >= 300);
+        await Db(async db => Assert.Empty(await db.Events.ToListAsync()));
+    }
+
+    [Fact]
+    public async Task The_ministry_refuses_what_makes_no_sense()
+    {
+        var (deniz, home, _, _) = await Neighbours();
+        await Stock(home, 200);
+
+        await Fails(Swap(deniz, home, "Wood", "Iron", 99), HttpStatusCode.BadRequest, "InvalidAmount");
+        await Fails(Swap(deniz, home, "Wood", "Wood", 100), HttpStatusCode.BadRequest, "SameResource");
+        await Fails(Swap(deniz, home, "Wood", "Stone", 100), HttpStatusCode.BadRequest, "InvalidAmount");
+        // 150 iron costs 225 wood.
+        await Fails(Swap(deniz, home, "Wood", "Iron", 150), HttpStatusCode.BadRequest, "NotEnoughResources");
+        Assert.Empty((await VillageOf(deniz)).Trades);
+    }
+
+    [Fact]
+    public async Task The_ministry_needs_merchants_to_carry_what_is_paid()
+    {
+        var (deniz, home, _, _) = await Neighbours();
+        await Stock(home, 900);
+        await Market(home, 1);
+        home = await VillageOf(deniz);
+
+        await Succeeds(Swap(deniz, home, "Wood", "Clay", 200));
+        await Fails(Swap(deniz, home, "Iron", "Clay", 200), HttpStatusCode.BadRequest, "NotEnoughMerchants");
+    }
 }

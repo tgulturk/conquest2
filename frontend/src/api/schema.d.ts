@@ -1915,6 +1915,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/villages/{villageId}/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SwapRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/villages/{villageId}/trades/{tripId}": {
         parameters: {
             query?: never;
@@ -4775,6 +4841,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalkopru/world/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExchangeRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalkopru/players/{id}/ban": {
         parameters: {
             query?: never;
@@ -5078,6 +5197,7 @@ export interface components {
             banned: boolean;
             banReason: null | string;
             logins: components["schemas"]["LoginEntry"][];
+            online: boolean;
         };
         AdminPlayerDetail: {
             player: components["schemas"]["AdminPlayer"];
@@ -5229,6 +5349,7 @@ export interface components {
         AdminWorld: {
             /** Format: double */
             speed: number | string;
+            exchange: components["schemas"]["ExchangeSettings"];
         };
         AttackRequest: {
             /** Format: int32 */
@@ -5408,6 +5529,34 @@ export interface components {
         ErrorResponse: {
             errors: string[];
         };
+        ExchangeRequest: {
+            enabled: boolean;
+            /** Format: int32 */
+            distance: number | string;
+            /** Format: double */
+            rate: number | string;
+            /** Format: int32 */
+            minimum: number | string;
+        };
+        ExchangeResponse: {
+            enabled: boolean;
+            /** Format: double */
+            rate: number | string;
+            /** Format: int32 */
+            minimum: number | string;
+            /** Format: double */
+            seconds: number | string;
+        };
+        ExchangeSettings: {
+            enabled: boolean;
+            /** Format: int32 */
+            distance: number | string;
+            /** Format: double */
+            rate: number | string;
+            /** Format: int32 */
+            minimum: number | string;
+            isValid?: boolean;
+        };
         FeedbackRequest: {
             kind: string;
             body: string;
@@ -5485,6 +5634,7 @@ export interface components {
             capacity: number | string;
             /** Format: double */
             secondsPerField: number | string;
+            exchange?: null | components["schemas"]["ExchangeResponse"];
         };
         MeResponse: {
             userName: string;
@@ -5742,6 +5892,12 @@ export interface components {
             y: number | string;
             units: (number | string)[];
         };
+        SwapRequest: {
+            give: string;
+            want: string;
+            /** Format: int32 */
+            wantAmount: number | string;
+        };
         TradeOfferRequest: {
             give: string;
             /** Format: int32 */
@@ -5809,6 +5965,8 @@ export interface components {
             secondsLeft: number | string;
             /** Format: double */
             recallSecondsLeft: number | string;
+            /** @default false */
+            exchange: boolean;
         };
         TrainingResponse: {
             /** Format: int64 */

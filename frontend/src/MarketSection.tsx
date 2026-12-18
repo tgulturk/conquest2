@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { recallTrade, type Village } from './api/client'
-import { amounts, duration } from './format'
+import { duration, resources } from './format'
 import { tr } from './i18n/tr'
+import ExchangeForm from './ExchangeForm'
 import TradeForm from './TradeForm'
 import TradeOffers from './TradeOffers'
 import { useAction } from './useAction'
@@ -19,14 +20,31 @@ const kinds: Record<string, string> = {
   Incoming: tr.tradeIncoming,
 }
 
+/** What the merchants carry, one picture and number for each resource that is on board. */
+function Cargo({ cargo }: { cargo: Village['trades'][number]['cargo'] }) {
+  const loaded = resources.filter(([key]) => Math.floor(Number(cargo[key])) > 0)
+  if (loaded.length === 0) return null
+  return (
+    <small className="trip-cargo">
+      {loaded.map(([key, label]) => (
+        <span key={key}>
+          <img src={`/assets/hud/icon-${key}.webp`} alt={label} title={label} />
+          <b>{Math.floor(Number(cargo[key]))}</b>
+        </span>
+      ))}
+    </small>
+  )
+}
+
 export default function MarketSection({ village, others, elapsed, reload }: Props) {
   const { error, busy, run } = useAction(reload)
   const total = Number(village.merchants.total)
-  const [tab, setTab] = useState<'send' | 'offers' | 'offer'>('send')
+  const [tab, setTab] = useState<'send' | 'offers' | 'offer' | 'ministry'>('send')
   const tabs = [
     ['send', tr.sendTab],
     ['offers', tr.offersTab],
     ['offer', tr.offerTab],
+    ['ministry', tr.ministryTab],
   ] as const
 
   return (
@@ -56,8 +74,8 @@ export default function MarketSection({ village, others, elapsed, reload }: Prop
             {village.trades.map((trip) => (
               <li key={trip.id}>
                 <span>
-                  {kinds[trip.kind]} · {trip.villageName} ({trip.x}|{trip.y})
-                  {Object.values(trip.cargo).some((amount) => Number(amount) > 0) && <small>{amounts(trip.cargo)}</small>}
+                  {kinds[trip.kind]} · {trip.exchange ? tr.ministry : `${trip.villageName} (${trip.x}|${trip.y})`}
+                  <Cargo cargo={trip.cargo} />
                 </span>
                 <time>{duration(Math.max(0, Number(trip.secondsLeft) - elapsed))}</time>
                 {Number(trip.recallSecondsLeft) > elapsed && (
@@ -84,6 +102,8 @@ export default function MarketSection({ village, others, elapsed, reload }: Prop
           </div>
           {tab === 'send' ? (
             <TradeForm village={village} others={others} reload={reload} />
+          ) : tab === 'ministry' ? (
+            <ExchangeForm village={village} reload={reload} />
           ) : (
             <TradeOffers key={tab} village={village} reload={reload} making={tab === 'offer'} onMake={() => setTab('offer')} />
           )}

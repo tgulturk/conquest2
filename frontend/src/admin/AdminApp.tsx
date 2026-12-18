@@ -5,7 +5,7 @@ import { confirm } from '../confirm'
 import { errorText } from '../errorText'
 import { tr } from '../i18n/tr'
 import Splash from '../Splash'
-import { getWorld, hasSession, login, logout, onSignedOut, setSpeed } from './api'
+import { getWorld, hasSession, login, logout, onSignedOut, setExchange, setSpeed, type Exchange } from './api'
 import { BotList, BotPage } from './Bots'
 import Feedback from './Feedback'
 import Movements from './Movements'
@@ -29,6 +29,70 @@ function Icon({ name }: { name: keyof typeof icons }) {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d={icons[name]} />
     </svg>
+  )
+}
+
+function ExchangeForm({ current, reload }: { current: Exchange; reload: () => void }) {
+  const { error, busy, run } = useCommand(reload)
+  const [draft, setDraft] = useState({
+    enabled: current.enabled,
+    distance: String(current.distance),
+    rate: String(current.rate),
+    minimum: String(current.minimum),
+  })
+  const field = (name: 'distance' | 'rate' | 'minimum', label: string, hint?: string) => (
+    <label>
+      {label}
+      <input
+        type="number"
+        step="any"
+        required
+        value={draft[name]}
+        onChange={(event) => setDraft({ ...draft, [name]: event.target.value })}
+      />
+      {hint && <small>{hint}</small>}
+    </label>
+  )
+
+  return (
+    <form
+      className="admin-narrow"
+      onSubmit={async (event) => {
+        event.preventDefault()
+        if (!(await confirm(tr.admin.confirmExchange))) return
+        await run(() =>
+          setExchange({
+            enabled: draft.enabled,
+            distance: Number(draft.distance),
+            rate: Number(draft.rate),
+            minimum: Number(draft.minimum),
+          }),
+        )
+      }}
+    >
+      <h3>{tr.admin.exchange}</h3>
+      <label>
+        <input
+          type="checkbox"
+          checked={draft.enabled}
+          onChange={(event) => setDraft({ ...draft, enabled: event.target.checked })}
+        />{' '}
+        {tr.admin.exchangeEnabled}
+      </label>
+      {field('distance', tr.admin.exchangeDistance, tr.admin.exchangeDistanceHint)}
+      {field('rate', tr.admin.exchangeRate, tr.admin.exchangeRateHint)}
+      {field('minimum', tr.admin.exchangeMinimum)}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <div>
+        <button type="submit" disabled={busy}>
+          {tr.save}
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -77,6 +141,7 @@ function World() {
           </button>
         </div>
       </form>
+      {data && <ExchangeForm key={JSON.stringify(data.exchange)} current={data.exchange} reload={reload} />}
     </>
   )
 }

@@ -115,6 +115,13 @@ internal sealed class EventProcessor(
                 return [Changed(home)];
             }
 
+            case MerchantTrip { Exchange: true } trip:
+            {
+                // At the ministry: swapped on the spot, and the merchants head home with the goods.
+                Village.Exchanged(trip);
+                return [Changed(await db.Villages.AsNoTracking().SingleAsync(v => v.Id == trip.VillageId, cancellationToken))];
+            }
+
             case MerchantTrip trip:
             {
                 var target = await SettleAsync(trip.TargetVillageId, trip.DueAt, cancellationToken);

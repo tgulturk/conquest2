@@ -138,6 +138,9 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             trip.Property(t => t.TargetVillageId).HasColumnName("TargetVillageId");
             trip.Property(t => t.Returning).HasColumnName("Returning");
             trip.Property(t => t.Bound).HasColumnName("Bound").HasDefaultValue(false);
+            trip.Property(t => t.Exchange).HasColumnName("Exchange").HasDefaultValue(false);
+            trip.Property(t => t.ExchangeKind).HasColumnName("ExchangeKind").HasDefaultValue(ResourceKind.Wood);
+            trip.Property(t => t.ExchangeAmount).HasColumnName("ExchangeAmount").HasDefaultValue(0);
             trip.Property(t => t.SentAt).HasColumnName("SentAt");
             trip.Property(t => t.TravelSeconds).HasColumnName("TravelSeconds");
             trip.Property(t => t.Wood).HasColumnName("ArmyMovement_Wood");

@@ -1,7 +1,9 @@
+using Conquest.Domain.Villages;
 using Conquest.Application;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using System.Globalization;
 
 namespace Conquest.Infrastructure.Accounts;
 
@@ -13,12 +15,19 @@ internal sealed class RuntimeSettings(IConfiguration configuration) : IRuntimeSe
 {
     internal const string Challenge = "Challenge:Enabled";
     internal const string Decoys = "Decoys:Enabled";
+    internal const string ExchangeEnabled = "Exchange:Enabled";
+    internal const string ExchangeDistance = "Exchange:Distance";
+    internal const string ExchangeRate = "Exchange:Rate";
+    internal const string ExchangeMinimum = "Exchange:Minimum";
 
     private volatile bool _challenge = configuration.GetValue(Challenge, true);
     private volatile bool _decoys = configuration.GetValue(Decoys, false);
 
+    private volatile ExchangeSettings _exchange = ExchangeSettings.Default;
+
     public bool ChallengeEnabled => _challenge;
     public bool DecoysEnabled => _decoys;
+    public ExchangeSettings Exchange => _exchange;
 
     internal async Task RefreshAsync(ConquestDbContext db, CancellationToken cancellationToken)
     {
@@ -36,6 +45,36 @@ internal sealed class RuntimeSettings(IConfiguration configuration) : IRuntimeSe
         if (rows.TryGetValue(Decoys, out var decoys) && bool.TryParse(decoys, out var d))
         {
             _decoys = d;
+        }
+
+        var exchange = _exchange;
+        if (rows.TryGetValue(ExchangeEnabled, out var enabled) && bool.TryParse(enabled, out var e))
+        {
+            exchange = exchange with { Enabled = e };
+        }
+
+        if (rows.TryGetValue(ExchangeDistance, out var distance)
+            && int.TryParse(distance, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dist))
+        {
+            exchange = exchange with { Distance = dist };
+        }
+
+        if (rows.TryGetValue(ExchangeRate, out var rate)
+            && double.TryParse(rate, NumberStyles.Float, CultureInfo.InvariantCulture, out var r))
+        {
+            exchange = exchange with { Rate = r };
+        }
+
+        if (rows.TryGetValue(ExchangeMinimum, out var minimum)
+            && int.TryParse(minimum, NumberStyles.Integer, CultureInfo.InvariantCulture, out var min))
+        {
+            exchange = exchange with { Minimum = min };
+        }
+
+        // A bad row in the table must not break trading.
+        if (exchange.IsValid)
+        {
+            _exchange = exchange;
         }
     }
 }

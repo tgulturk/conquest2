@@ -622,6 +622,21 @@
     border-radius: 50%;
   }
 
+  .admin-dot {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+  }
+
+  .admin-dot.on {
+    background: #22c55e;
+  }
+
+  .admin-dot.off {
+    background: #ef4444;
+  }
+
   .badge {
     display: inline-block;
     padding: 0.15rem 0.65rem;
@@ -4395,6 +4410,20 @@
     min-height: 0;
   }
 
+  /* A figure the server works out, so it is shown as text and not as a field to type in. */
+  .offer-computed {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    height: 2.4rem;
+    padding-inline: 0.2rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-gold);
+  }
+
   .market-summary {
     display: flex;
     flex-wrap: wrap;
@@ -4492,6 +4521,28 @@
     flex-direction: column;
     gap: 0.1rem;
     min-width: 0;
+  }
+
+  .merchant-trips .trip-cargo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.7rem;
+  }
+
+  .trip-cargo span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .trip-cargo img {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .trip-cargo b {
+    font-weight: 600;
+    color: #f3ead2;
   }
 
   .merchant-trips time {

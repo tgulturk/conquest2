@@ -1,3 +1,4 @@
+using System.Globalization;
 using Conquest.Application;
 using Conquest.Domain;
 using Conquest.Domain.Combat;
@@ -85,14 +86,15 @@ internal sealed class AdminService(
 
     public async Task<AdminBotSettings> BotSettingsAsync() => new(settings.ChallengeEnabled, settings.DecoysEnabled);
 
-    public async Task SetBotSettingsAsync(AdminBotSettings wanted, CancellationToken cancellationToken)
-    {
-        var values = new Dictionary<string, string>
+    public Task SetBotSettingsAsync(AdminBotSettings wanted, CancellationToken cancellationToken) =>
+        StoreAsync(new Dictionary<string, string>
         {
             [RuntimeSettings.Challenge] = wanted.Challenge.ToString(),
             [RuntimeSettings.Decoys] = wanted.Decoys.ToString(),
-        };
+        }, cancellationToken);
 
+    private async Task StoreAsync(Dictionary<string, string> values, CancellationToken cancellationToken)
+    {
         foreach (var (key, value) in values)
         {
             var row = await db.AppSettings.SingleOrDefaultAsync(s => s.Key == key, cancellationToken);
@@ -111,7 +113,26 @@ internal sealed class AdminService(
     }
 
     public async Task<AdminWorld> WorldAsync(CancellationToken cancellationToken) =>
-        new(await db.Worlds.Where(w => w.Id == World.DefaultId).Select(w => w.Speed).SingleAsync(cancellationToken));
+        new(
+            await db.Worlds.Where(w => w.Id == World.DefaultId).Select(w => w.Speed).SingleAsync(cancellationToken),
+            settings.Exchange);
+
+    public async Task<string?> SetExchangeAsync(ExchangeSettings wanted, CancellationToken cancellationToken)
+    {
+        if (!wanted.IsValid)
+        {
+            return "InvalidExchange";
+        }
+
+        await StoreAsync(new Dictionary<string, string>
+        {
+            [RuntimeSettings.ExchangeEnabled] = wanted.Enabled.ToString(),
+            [RuntimeSettings.ExchangeDistance] = wanted.Distance.ToString(CultureInfo.InvariantCulture),
+            [RuntimeSettings.ExchangeRate] = wanted.Rate.ToString(CultureInfo.InvariantCulture),
+            [RuntimeSettings.ExchangeMinimum] = wanted.Minimum.ToString(CultureInfo.InvariantCulture),
+        }, cancellationToken);
+        return null;
+    }
 
     public async Task<(string? Error, AdminWorld? Old)> SetSpeedAsync(
         double speed, CancellationToken cancellationToken)
@@ -128,7 +149,7 @@ internal sealed class AdminService(
             db.ChangeTracker.Clear();
 
             var world = await db.Worlds.SingleAsync(w => w.Id == World.DefaultId, cancellationToken);
-            var old = new AdminWorld(world.Speed);
+            var old = new AdminWorld(world.Speed, settings.Exchange);
             var all = await db.Villages
                 .Include(v => v.Buildings)
                 .Where(v => v.WorldId == world.Id)
@@ -214,7 +235,8 @@ internal sealed class AdminService(
                     .OrderByDescending(r => r.At).ThenByDescending(r => r.Id)
                     .Take(5)
                     .Select(r => new LoginEntry(r.At, r.IpAddress, r.Succeeded))
-                    .ToList()));
+                    .ToList(),
+                false));
     }
 
     public async Task<AdminPlayerDetail?> PlayerAsync(Guid userId, CancellationToken cancellationToken)

@@ -124,6 +124,12 @@ export function PlayerList() {
                     <td data-label={tr.player}>
                       <Link className="admin-user" to={`/oyuncular/${player.id}`}>
                         <span className="admin-avatar">{player.userName.slice(0, 1).toUpperCase()}</span>
+                        <span
+                          className={`admin-dot ${player.online ? 'on' : 'off'}`}
+                          role="img"
+                          aria-label={player.online ? tr.admin.online : tr.admin.offline}
+                          title={player.online ? tr.admin.online : tr.admin.offline}
+                        />
                         {player.userName}
                       </Link>
                     </td>

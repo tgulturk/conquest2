@@ -13,7 +13,7 @@ import { duration } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 
-type Kind = 'Wood' | 'Clay' | 'Iron'
+export type Kind = 'Wood' | 'Clay' | 'Iron'
 
 const names: Record<string, string> = { Wood: tr.wood, Clay: tr.clay, Iron: tr.iron }
 
@@ -60,7 +60,7 @@ const sorts: Record<Sort, { label: string; compare: (a: TradeOffer, b: TradeOffe
 }
 
 /** One resource to filter by, or none: pressing the chosen one again lets everything through. */
-function Filter({ label, value, onChange }: { label: string; value: Kind | null; onChange: (kind: Kind | null) => void }) {
+export function Filter({ label, value, onChange }: { label: string; value: Kind | null; onChange: (kind: Kind | null) => void }) {
   return (
     <div className="offer-filter" role="group" aria-label={label}>
       <small>{label}</small>

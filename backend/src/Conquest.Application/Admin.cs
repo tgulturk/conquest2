@@ -1,3 +1,4 @@
+using Conquest.Domain.Villages;
 namespace Conquest.Application;
 
 public interface IAdminService
@@ -49,6 +50,9 @@ public interface IAdminService
 
     Task<AdminWorld> WorldAsync(CancellationToken cancellationToken);
 
+    /// <summary>Takes hold at once on this server and within seconds on any other. Fails with InvalidExchange.</summary>
+    Task<string?> SetExchangeAsync(ExchangeSettings settings, CancellationToken cancellationToken);
+
     /// <summary>
     /// What the villages produced and recovered until now is counted at the old speed. What is already
     /// queued or on the road keeps its times. Fails with InvalidSpeed or TryAgain.
@@ -56,7 +60,7 @@ public interface IAdminService
     Task<(string? Error, AdminWorld? Old)> SetSpeedAsync(double speed, CancellationToken cancellationToken);
 }
 
-public sealed record AdminWorld(double Speed);
+public sealed record AdminWorld(double Speed, ExchangeSettings Exchange);
 
 public sealed record AdminFeedbackPage(int Total, int PageSize, IReadOnlyList<AdminFeedback> Items);
 
@@ -201,4 +205,5 @@ public sealed record AdminPlayer(
     int Villages,
     bool Banned,
     string? BanReason,
-    IReadOnlyList<LoginEntry> Logins);
+    IReadOnlyList<LoginEntry> Logins,
+    bool Online);

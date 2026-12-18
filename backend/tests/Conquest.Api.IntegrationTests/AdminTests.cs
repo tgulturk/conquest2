@@ -162,6 +162,34 @@ public sealed class AdminTests : ApiTest
     }
 
     [Fact]
+    public async Task The_player_list_tells_who_has_a_live_connection()
+    {
+        var response = await JoinAndLogin("Deniz");
+        await JoinAndLogin("Toprak");
+        var cookie = response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("conquest_auth=")).Split(';')[0];
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+
+        var sockets = _factory.Server.CreateWebSocketClient();
+        sockets.ConfigureRequest = request => request.Headers.Cookie = cookie;
+        using var socket = await sockets.ConnectAsync(new Uri($"ws://localhost{GameHub.Path}"), timeout.Token);
+        await socket.SendAsync(
+            Encoding.UTF8.GetBytes("{\"protocol\":\"json\",\"version\":1}\u001e"),
+            WebSocketMessageType.Text, true, timeout.Token);
+        await socket.ReceiveAsync(new byte[1024], timeout.Token);
+        var connections = _factory.Services.GetRequiredService<PlayerConnections>();
+        while (!connections.IsConnected(await IdOf("Deniz")))
+        {
+            await Task.Delay(20, timeout.Token);
+        }
+
+        var admin = _factory.CreateClient();
+        await SignIn(admin);
+        var listed = (await admin.GetFromJsonAsync<AdminPlayerPage>(Players))!.Players;
+        Assert.True(listed.Single(p => p.UserName == "Deniz").Online);
+        Assert.False(listed.Single(p => p.UserName == "Toprak").Online);
+    }
+
+    [Fact]
     public async Task A_ban_closes_the_live_connection()
     {
         var response = await JoinAndLogin("Deniz");

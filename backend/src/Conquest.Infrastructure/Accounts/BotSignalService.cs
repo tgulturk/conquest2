@@ -106,7 +106,7 @@ internal sealed class BotSignalService(
             .ToListAsync(cancellationToken);
         var attacks = (await AttacksAsync(since, userId, cancellationToken)).GetValueOrDefault(userId) ?? [];
 
-        return BotScoring.Assess(samples, attacks).Score;
+        return settings.TrustedPlayers.Contains(userId) ? 0 : BotScoring.Assess(samples, attacks).Score;
     }
 
     public async Task<AdminBotDetail?> BotAsync(Guid userId, CancellationToken cancellationToken)
@@ -155,14 +155,42 @@ internal sealed class BotSignalService(
             .ToDictionary(g => g.Key, g => g.Select(r => new Attack(r.At, r.DefenderX, r.DefenderY)).ToList());
     }
 
-    private static AdminBot Describe(Guid userId, string name, List<Sample> samples, List<Attack> attacks)
+    private AdminBot Describe(Guid userId, string name, List<Sample> samples, List<Attack> attacks)
     {
         var assessment = BotScoring.Assess(samples, attacks);
+        var trusted = settings.TrustedPlayers.Contains(userId);
         return new AdminBot(
-            userId, name, assessment.Score, assessment.Reasons,
+            userId, name, trusted ? 0 : assessment.Score, assessment.Reasons,
             assessment.Commands, assessment.Beats, assessment.ActiveHours, samples[^1].At,
             Math.Round(assessment.Commands / Window.TotalHours, 1), assessment.Hourly.Max(),
-            assessment.Attacks, assessment.Targets);
+            assessment.Attacks, assessment.Targets, trusted);
+    }
+
+    public async Task SetTrustedAsync(Guid userId, bool trusted, CancellationToken cancellationToken)
+    {
+        var ids = settings.TrustedPlayers.ToHashSet();
+        if (trusted)
+        {
+            ids.Add(userId);
+        }
+        else
+        {
+            ids.Remove(userId);
+        }
+
+        var value = string.Join(',', ids);
+        var row = await db.AppSettings.SingleOrDefaultAsync(s => s.Key == RuntimeSettings.Trusted, cancellationToken);
+        if (row is null)
+        {
+            db.AppSettings.Add(new AppSetting { Key = RuntimeSettings.Trusted, Value = value });
+        }
+        else
+        {
+            row.Value = value;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        settings.Apply(new Dictionary<string, string> { [RuntimeSettings.Trusted] = value });
     }
 
     private static List<AdminBotValue> Counted(IEnumerable<string?> values) =>

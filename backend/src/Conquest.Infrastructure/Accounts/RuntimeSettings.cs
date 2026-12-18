@@ -15,6 +15,7 @@ internal sealed class RuntimeSettings(IConfiguration configuration) : IRuntimeSe
 {
     internal const string Challenge = "Challenge:Enabled";
     internal const string Decoys = "Decoys:Enabled";
+    internal const string Trusted = "Bots:Trusted";
     internal const string ExchangeEnabled = "Exchange:Enabled";
     internal const string ExchangeDistance = "Exchange:Distance";
     internal const string ExchangeRate = "Exchange:Rate";
@@ -23,11 +24,15 @@ internal sealed class RuntimeSettings(IConfiguration configuration) : IRuntimeSe
     private volatile bool _challenge = configuration.GetValue(Challenge, true);
     private volatile bool _decoys = configuration.GetValue(Decoys, false);
 
+    private volatile IReadOnlySet<Guid> _trusted = new HashSet<Guid>();
     private volatile ExchangeSettings _exchange = ExchangeSettings.Default;
 
     public bool ChallengeEnabled => _challenge;
     public bool DecoysEnabled => _decoys;
     public ExchangeSettings Exchange => _exchange;
+
+    /// <summary>Players the admin vouches for: the bot score does not count against them.</summary>
+    internal IReadOnlySet<Guid> TrustedPlayers => _trusted;
 
     internal async Task RefreshAsync(ConquestDbContext db, CancellationToken cancellationToken)
     {
@@ -45,6 +50,14 @@ internal sealed class RuntimeSettings(IConfiguration configuration) : IRuntimeSe
         if (rows.TryGetValue(Decoys, out var decoys) && bool.TryParse(decoys, out var d))
         {
             _decoys = d;
+        }
+
+        if (rows.TryGetValue(Trusted, out var trusted))
+        {
+            _trusted = trusted.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(id => Guid.TryParse(id, out var parsed) ? parsed : Guid.Empty)
+                .Where(id => id != Guid.Empty)
+                .ToHashSet();
         }
 
         var exchange = _exchange;

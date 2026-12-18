@@ -102,6 +102,7 @@ export const getFeedback = (page: number) => get<FeedbackPage>(`/feedback?page=$
 
 export const getBots = (page: number) => get<BotPage>(`/bots?page=${page}`)
 export const getBot = (id: string) => get<BotDetail>(`/bots/${id}`)
+export const setTrusted = (id: string, trusted: boolean) => post(`/bots/${id}/trusted`, { trusted })
 
 export type BotSettings = Schemas['AdminBotSettings']
 export const getBotSettings = () => get<BotSettings>('/bot-settings')

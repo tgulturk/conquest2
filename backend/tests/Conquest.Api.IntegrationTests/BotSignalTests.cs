@@ -79,4 +79,28 @@ public sealed class BotSignalTests : ConstructionTest
         var page = (await (await Admin()).GetFromJsonAsync<AdminBotPage>("/api/catalkopru/bots"))!;
         Assert.Empty(page.Items);
     }
+
+    [Fact]
+    public async Task A_trusted_player_scores_zero_until_the_admin_takes_that_back()
+    {
+        var (kaya, _) = await Player("Kaya");
+        Assert.Equal(HttpStatusCode.NotFound, (await kaya.GetAsync("/api/villages/all")).StatusCode);
+        await Flush();
+        var admin = await Admin();
+        var id = (await admin.GetFromJsonAsync<AdminBotPage>("/api/catalkopru/bots"))!.Items.Single().PlayerId;
+        var token = (await admin.GetFromJsonAsync<CsrfResponse>("/api/catalkopru/csrf"))!.Token;
+
+        async Task<AdminBot> Bot() => (await admin.GetFromJsonAsync<AdminBotDetail>($"/api/catalkopru/bots/{id}"))!.Bot;
+        Task<HttpResponseMessage> Trust(bool trusted) =>
+            Send(admin, HttpMethod.Post, $"/api/catalkopru/bots/{id}/trusted", JsonContent.Create(new TrustedRequest(trusted)), token);
+
+        Assert.Equal((100, false), ((await Bot()).Score, (await Bot()).Trusted));
+
+        await Succeeds(Trust(true));
+        Assert.Equal((0, true), ((await Bot()).Score, (await Bot()).Trusted));
+        Assert.Equal(0, (await admin.GetFromJsonAsync<AdminBotPage>("/api/catalkopru/bots"))!.Items.Single().Score);
+
+        await Succeeds(Trust(false));
+        Assert.Equal((100, false), ((await Bot()).Score, (await Bot()).Trusted));
+    }
 }

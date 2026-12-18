@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import Empty from '../Empty'
 import { tr } from '../i18n/tr'
 import { confirm } from '../confirm'
-import { getBot, getBots, getBotSettings, setBotSettings, type BotSettings } from './api'
+import { getBot, getBots, getBotSettings, setBotSettings, setTrusted, type BotSettings } from './api'
 import { dateTime, useCommand, useLive } from './hooks'
 import { Badge, PageHead, Pager } from './shared'
 
@@ -153,7 +153,8 @@ function trapName(kind: string, path: string) {
 
 export function BotPage() {
   const { id = '' } = useParams()
-  const { data, error } = useLive(() => getBot(id), `bot ${id}`)
+  const { data, error, reload } = useLive(() => getBot(id), `bot ${id}`)
+  const { error: trustError, busy, run } = useCommand(reload)
 
   return (
     <>
@@ -167,8 +168,18 @@ export function BotPage() {
         <>
           <p>
             <Badge tone={tone(data.bot.score)}>{data.bot.score}</Badge>{' '}
-            <Link to={`/oyuncular/${data.bot.playerId}`}>{tr.admin.openPlayer}</Link>
+            {data.bot.trusted && <Badge tone="neutral">{tr.admin.botTrusted}</Badge>}{' '}
+            <Link to={`/oyuncular/${data.bot.playerId}`}>{tr.admin.openPlayer}</Link>{' '}
+            <button type="button" disabled={busy} onClick={() => run(() => setTrusted(id, !data.bot.trusted))}>
+              {data.bot.trusted ? tr.admin.botUntrust : tr.admin.botTrust}
+            </button>
           </p>
+          <small>{tr.admin.botTrustHint}</small>
+          {trustError && (
+            <p className="error" role="alert">
+              {trustError}
+            </p>
+          )}
           <Reasons codes={data.bot.reasons} />
           <h3>{tr.admin.botHourly}</h3>
           <Hourly utc={data.hourly.map(Number)} />

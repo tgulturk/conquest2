@@ -13,6 +13,7 @@ public sealed record SetUnitsRequest(int[] Units);
 public sealed record SetBuildingsRequest(AdminBuilding[] Buildings);
 public sealed record SetSpeedRequest(double Speed);
 public sealed record BotSettingsRequest(bool Challenge, bool Decoys);
+public sealed record TrustedRequest(bool Trusted);
 public sealed record ExchangeRequest(bool Enabled, int Distance, double Rate, int Minimum);
 
 public static class AdminEndpoints
@@ -68,6 +69,21 @@ public static class AdminEndpoints
 
         admin.MapGet("/bots", async (IBotSignalService bots, CancellationToken ct, int page = 1) =>
             TypedResults.Ok(await bots.BotsAsync(page, ct)));
+
+        admin.MapPost("/bots/{id:guid}/trusted", async Task<Results<NoContent, NotFound>> (
+            Guid id, TrustedRequest request, IBotSignalService bots, HttpContext context, ILogger<AdminLog> logger,
+            CancellationToken ct) =>
+        {
+            if (await bots.BotAsync(id, ct) is null)
+            {
+                return TypedResults.NotFound();
+            }
+
+            await bots.SetTrustedAsync(id, request.Trusted, ct);
+            logger.LogInformation(
+                "Admin at {IpAddress} set player {PlayerId} trusted to {Trusted}", Address(context), id, request.Trusted);
+            return TypedResults.NoContent();
+        });
 
         admin.MapGet("/bots/{id:guid}", async Task<Results<Ok<AdminBotDetail>, NotFound>> (
             Guid id, IBotSignalService bots, CancellationToken ct) =>

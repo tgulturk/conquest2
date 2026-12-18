@@ -46,6 +46,12 @@ public interface IBotSignalService
     /// <summary>The score of one player over the last day; 0 with nothing on record.</summary>
     Task<int> ScoreAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// A trusted player, such as the admin's own account, scores 0 whatever the notes say.
+    /// Takes hold at once on this server and within seconds on any other.
+    /// </summary>
+    Task SetTrustedAsync(Guid userId, bool trusted, CancellationToken cancellationToken);
+
     /// <summary>Null when there is no such player.</summary>
     Task<AdminBotDetail?> BotAsync(Guid userId, CancellationToken cancellationToken);
 }
@@ -64,7 +70,8 @@ public sealed record AdminBot(
     double CommandsPerHour,
     int PeakPerHour,
     int Attacks,
-    int Targets);
+    int Targets,
+    bool Trusted = false);
 
 /// <summary>The addresses and user agents a player was seen with in the last day, the most used first.</summary>
 /// <param name="Hourly">Commands by hour of the day, UTC, from 0.</param>

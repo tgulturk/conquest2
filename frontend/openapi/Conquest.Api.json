@@ -3234,6 +3234,42 @@
         }
       }
     },
+    "/api/catalkopru/bots/{id}/trusted": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrustedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/catalkopru/bots/{id}": {
       "get": {
         "tags": [
@@ -4136,6 +4172,10 @@
               "string"
             ],
             "format": "int32"
+          },
+          "trusted": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -8192,6 +8232,17 @@
           "userId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "TrustedRequest": {
+        "required": [
+          "trusted"
+        ],
+        "type": "object",
+        "properties": {
+          "trusted": {
+            "type": "boolean"
           }
         }
       },

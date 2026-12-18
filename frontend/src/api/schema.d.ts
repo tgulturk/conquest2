@@ -4116,6 +4116,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalkopru/bots/{id}/trusted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TrustedRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalkopru/bots/{id}": {
         parameters: {
             query?: never;
@@ -5086,6 +5132,8 @@ export interface components {
             attacks: number | string;
             /** Format: int32 */
             targets: number | string;
+            /** @default false */
+            trusted: boolean;
         };
         AdminBotDetail: {
             bot: components["schemas"]["AdminBot"];
@@ -5991,6 +6039,9 @@ export interface components {
         TransferRequest: {
             /** Format: uuid */
             userId: string;
+        };
+        TrustedRequest: {
+            trusted: boolean;
         };
         TurnstileResponse: {
             siteKey: null | string;

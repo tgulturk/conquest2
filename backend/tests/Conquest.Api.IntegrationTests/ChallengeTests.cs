@@ -100,6 +100,41 @@ public sealed class ChallengeTests : ConstructionTest
         Assert.NotEqual(HttpStatusCode.PreconditionRequired, (await sending).StatusCode);
 
     [Fact]
+    public async Task A_pass_gives_a_cookie_and_a_program_without_it_is_asked_again()
+    {
+        var (client, village) = await Challenged();
+        await Play(client, TimeSpan.FromMinutes(35));
+
+        var proof = await Prove(client);
+        Assert.Contains(proof.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith("challenge_pass=") && cookie.Contains("httponly", StringComparison.OrdinalIgnoreCase));
+
+        // The same sign-in, sent without the pass cookie.
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/villages/{village.Id}/constructions")
+        {
+            Content = JsonContent.Create(new BuildRequest(1)),
+        };
+        request.Headers.Add(CookieSecurity.CsrfHeader, await CsrfToken(client));
+        var cookies = proof.RequestMessage!.Headers.TryGetValues("Cookie", out var sent) ? string.Join("; ", sent) : "";
+        var bare = _factory.CreateClient(new() { HandleCookies = false });
+        request.Headers.Add("Cookie", cookies);
+        await Required(bare.SendAsync(request));
+    }
+
+    [Fact]
+    public async Task Building_training_and_trading_ask_just_as_attacks_do()
+    {
+        var (client, village) = await Challenged();
+        await Play(client, TimeSpan.FromMinutes(35));
+
+        await Required(Post(client, $"/api/villages/{village.Id}/constructions", new BuildRequest(1)));
+        await Required(Post(client, $"/api/villages/{village.Id}/trainings", new TrainRequest(0, 1)));
+        await Required(Post(client, $"/api/villages/{village.Id}/trades", new TradeRequest(0, 0, 1, 0, 0)));
+
+        await Succeeds(Prove(client));
+        await NotRequired(Post(client, $"/api/villages/{village.Id}/constructions", new BuildRequest(1)));
+    }
+
+    [Fact]
     public async Task A_player_who_has_just_begun_and_looks_like_a_person_is_not_asked()
     {
         var (client, village) = await Challenged();

@@ -201,7 +201,8 @@ public static class VillageEndpoints
 
         villages.MapPost("/{villageId:guid}/constructions", async (
             Guid villageId, BuildRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
-            ToResult(await service.BuildAsync(UserId(user), villageId, request.BuildingId, ct)));
+            ToResult(await service.BuildAsync(UserId(user), villageId, request.BuildingId, ct)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         villages.MapDelete("/{villageId:guid}/constructions/{orderId:long}", async (
             Guid villageId, long orderId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -209,7 +210,8 @@ public static class VillageEndpoints
 
         villages.MapPost("/{villageId:guid}/trainings", async (
             Guid villageId, TrainRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
-            ToResult(await service.TrainAsync(UserId(user), villageId, request.UnitId, request.Count, ct)));
+            ToResult(await service.TrainAsync(UserId(user), villageId, request.UnitId, request.Count, ct)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         villages.MapDelete("/{villageId:guid}/trainings/{orderId:long}", async (
             Guid villageId, long orderId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -218,7 +220,8 @@ public static class VillageEndpoints
         villages.MapPost("/{villageId:guid}/researches", async (
             Guid villageId, ResearchRequest request, ClaimsPrincipal user, IVillageService service,
             CancellationToken ct) =>
-            ToResult(await service.ResearchAsync(UserId(user), villageId, request.UnitId, ct)));
+            ToResult(await service.ResearchAsync(UserId(user), villageId, request.UnitId, ct)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         villages.MapDelete("/{villageId:guid}/researches/{orderId:long}", async (
             Guid villageId, long orderId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -236,7 +239,8 @@ public static class VillageEndpoints
 
         villages.MapPost("/{villageId:guid}/supports", async (
             Guid villageId, SupportRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
-            ToResult(await service.SupportAsync(UserId(user), villageId, request.X, request.Y, request.Units ?? [], ct)));
+            ToResult(await service.SupportAsync(UserId(user), villageId, request.X, request.Y, request.Units ?? [], ct)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         // The home village calls its troops back.
         villages.MapDelete("/{villageId:guid}/stationed/{stationedId:long}", async (
@@ -251,7 +255,8 @@ public static class VillageEndpoints
         villages.MapPost("/{villageId:guid}/trades", async (
             Guid villageId, TradeRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.SendAsync(
-                UserId(user), villageId, request.X, request.Y, request.Wood, request.Clay, request.Iron, ct)));
+                UserId(user), villageId, request.X, request.Y, request.Wood, request.Clay, request.Iron, ct)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         villages.MapDelete("/{villageId:guid}/trades/{tripId:long}", async (
             Guid villageId, long tripId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -280,7 +285,8 @@ public static class VillageEndpoints
             CancellationToken ct) =>
             ToResult(Resource(request.Give) is { } give && Resource(request.Want) is { } want
                 ? await service.OfferAsync(UserId(user), villageId, give, request.GiveAmount, want, request.WantAmount, ct)
-                : nameof(TradeError.InvalidAmount)));
+                : nameof(TradeError.InvalidAmount)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         villages.MapDelete("/{villageId:guid}/trade-offers/{offerId:long}", async (
             Guid villageId, long offerId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
@@ -288,7 +294,8 @@ public static class VillageEndpoints
 
         villages.MapPost("/{villageId:guid}/trade-offers/{offerId:long}/acceptances", async (
             Guid villageId, long offerId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
-            ToResult(await service.AcceptOfferAsync(UserId(user), villageId, offerId, ct)));
+            ToResult(await service.AcceptOfferAsync(UserId(user), villageId, offerId, ct)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         // Reads nothing of any village: the player types both sides in.
         app.MapPost("/api/simulations", Results<Ok<SimulationResponse>, BadRequest<ErrorResponse>> (

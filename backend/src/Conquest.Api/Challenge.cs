@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Claims;
 using Conquest.Application;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace Conquest.Api;
 
@@ -69,7 +70,9 @@ public sealed class ChallengeGate(
         }
     }
 
-    public async Task<bool> NeededAsync(Guid player, CancellationToken cancellationToken)
+    /// <param name="proved">Whether the request carries the cookie the last pass gave. Without it the pass does not count,
+    /// so that a program that only has the sign-in cookie cannot ride on a pass the player made in the browser.</param>
+    public async Task<bool> NeededAsync(Guid player, bool proved, CancellationToken cancellationToken)
     {
         if (!Enabled)
         {
@@ -101,7 +104,7 @@ public sealed class ChallengeGate(
 
         lock (state)
         {
-            var sincePass = now - state.LastPassed;
+            var sincePass = proved ? now - state.LastPassed : TimeSpan.MaxValue;
             if (state.Score >= _suspicious && sincePass > _suspectEvery)
             {
                 return true;
@@ -116,14 +119,14 @@ public sealed class ChallengeGate(
 }
 
 /// <summary>Holds an attack back with ChallengeRequired until the player has passed the challenge.</summary>
-public sealed class ChallengeFilter(ChallengeGate gate) : IEndpointFilter
+public sealed class ChallengeFilter(ChallengeGate gate, IDataProtectionProvider protection) : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var http = context.HttpContext;
 
         if (Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var player)
-            && await gate.NeededAsync(player, http.RequestAborted))
+            && await gate.NeededAsync(player, ChallengeEndpoints.HoldsPass(http, protection, player), http.RequestAborted))
         {
             return TypedResults.Json(
                 new ErrorResponse([ChallengeGate.Required]), statusCode: StatusCodes.Status428PreconditionRequired);
@@ -135,10 +138,32 @@ public sealed class ChallengeFilter(ChallengeGate gate) : IEndpointFilter
 
 public static class ChallengeEndpoints
 {
+    private const string PassCookie = "challenge_pass";
+    private const string Purpose = "Conquest.ChallengePass";
+
+    /// <summary>The cookie given at a pass: the player it was given to, signed and sealed by the server.</summary>
+    internal static bool HoldsPass(HttpContext http, IDataProtectionProvider protection, Guid player)
+    {
+        if (!http.Request.Cookies.TryGetValue(PassCookie, out var value) || string.IsNullOrEmpty(value))
+        {
+            return false;
+        }
+
+        try
+        {
+            return protection.CreateProtector(Purpose).Unprotect(value) == player.ToString();
+        }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            return false;
+        }
+    }
+
     public static IEndpointRouteBuilder MapChallenge(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/challenge", async (
-            HttpContext context, TurnstileVerifier turnstile, ChallengeGate gate, CancellationToken ct) =>
+            HttpContext context, TurnstileVerifier turnstile, ChallengeGate gate, IDataProtectionProvider protection,
+            CancellationToken ct) =>
         {
             var token = context.Request.Headers[TurnstileVerifier.Header].ToString();
             if (!await turnstile.VerifyAsync(token, context.Connection.RemoteIpAddress?.ToString(), ct))
@@ -146,7 +171,15 @@ public static class ChallengeEndpoints
                 return Results.Json(new ErrorResponse(["TurnstileFailed"]), statusCode: StatusCodes.Status400BadRequest);
             }
 
-            gate.Passed(Guid.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+            var player = Guid.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            gate.Passed(player);
+            context.Response.Cookies.Append(PassCookie, protection.CreateProtector(Purpose).Protect(player.ToString()), new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = context.Request.IsHttps,
+                SameSite = SameSiteMode.Strict,
+                MaxAge = TimeSpan.FromDays(1),
+            });
             return Results.NoContent();
         }).RequireAuthorization().RequireRateLimiting(RateLimiting.AuthPolicy);
 

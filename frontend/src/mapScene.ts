@@ -12,6 +12,8 @@ const HOLD_MS = 450
 /** The strip along the top and the left edge that carries the coordinates. */
 const AXIS = 22
 /** A village picture is this many cells wide; its meadow fades out, so it blends into the map. */
+// 1: the first 50x50 picture. 2: the 4096 px picture of four generated quadrants.
+const MAP_PICTURE_VERSION = 2
 const VILLAGE_CELLS = 4.5
 /** How close to a clearing a tap must land to pick it, in cells. */
 const TAP_REACH = 1.1
@@ -90,7 +92,8 @@ export async function createMapScene(
     return texture
   }
   const [ground, ...villageTextures] = await Promise.all([
-    load(pictureSrc('/map/world.webp')),
+    // The picture keeps its name between versions and the browser holds it for a day: bump this when it changes.
+    load(`${pictureSrc('/map/world.webp')}?v=${MAP_PICTURE_VERSION}`),
     ...[1, 2, 3, 4].map((tier) => load(pictureSrc(`/map/village_t${tier}.webp`))),
   ])
 

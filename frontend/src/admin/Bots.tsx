@@ -23,6 +23,26 @@ function Reasons({ codes }: { codes: string[] }) {
   )
 }
 
+type Trap = NonNullable<Awaited<ReturnType<typeof getBots>>['items'][number]['traps']>[number]
+
+/** One line per trap the player fell into: what it was, how often and when last. */
+function Traps({ traps }: { traps?: Trap[] | null }) {
+  if (!traps || traps.length === 0) return <>{tr.admin.botNone}</>
+  return (
+    <ul className="admin-list">
+      {traps.map((trap) => (
+        <li key={`${trap.kind}${trap.path}`}>
+          <strong>{trapName(trap.kind, trap.path)}</strong>
+          <br />
+          <small>
+            {Number(trap.count)} {tr.admin.botTimes} · {dateTime(trap.lastAt)}
+          </small>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Switches() {
   const { data, error: loadError, reload } = useLive(getBotSettings, 'bot-settings')
   const { error, busy, run } = useCommand(reload)
@@ -87,6 +107,7 @@ export function BotList() {
                   <th>{tr.player}</th>
                   <th>{tr.admin.botScore}</th>
                   <th>{tr.admin.botReasons}</th>
+                  <th>{tr.admin.botFellInto}</th>
                   <th>{tr.admin.botCommands}</th>
                   <th>{tr.admin.botPerHour}</th>
                   <th>{tr.admin.botAttacks}</th>
@@ -106,6 +127,9 @@ export function BotList() {
                     </td>
                     <td data-label={tr.admin.botReasons}>
                       <Reasons codes={bot.reasons} />
+                    </td>
+                    <td data-label={tr.admin.botFellInto}>
+                      <Traps traps={bot.traps} />
                     </td>
                     <td data-label={tr.admin.botCommands}>{bot.commands}</td>
                     <td data-label={tr.admin.botPerHour}>
@@ -180,7 +204,33 @@ export function BotPage() {
               {trustError}
             </p>
           )}
-          <Reasons codes={data.bot.reasons} />
+          <h3>{tr.admin.botFindings}</h3>
+          {data.findings.length === 0 ? (
+            <p>{tr.admin.botNone}</p>
+          ) : (
+            <div className="admin-scroll">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>{tr.admin.botWhen}</th>
+                    <th>{tr.admin.botReasonCol}</th>
+                    <th>{tr.admin.botPoints}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.findings.map((finding) => (
+                    <tr key={finding.reason}>
+                      <td data-label={tr.admin.botWhen}>
+                        {finding.at ? dateTime(finding.at) : tr.admin.botWholeDay}
+                      </td>
+                      <td data-label={tr.admin.botReasonCol}>{tr.admin.botReason[finding.reason] ?? finding.reason}</td>
+                      <td data-label={tr.admin.botPoints}>+{Number(finding.points)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <h3>{tr.admin.botHourly}</h3>
           <Hourly utc={data.hourly.map(Number)} />
           <h3>{tr.admin.botEvents}</h3>

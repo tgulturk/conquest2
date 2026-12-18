@@ -36,7 +36,11 @@ public readonly record struct Attack(DateTimeOffset At, int X, int Y);
 public readonly record struct Sample(DateTimeOffset At, SampleKind Kind, bool BrowserHeaders, bool ScriptAgent);
 
 /// <summary>Reasons are codes the admin panel turns into text.</summary>
+/// <summary>One reason a score holds, with its points and when it happened. The time is empty for what is only seen over the whole day, like a rhythm.</summary>
+public readonly record struct Finding(string Reason, int Points, DateTimeOffset? At);
+
 /// <param name="Hourly">Commands by hour of the day, UTC, from 0.</param>
+/// <param name="Findings">The reasons in the order they were found, each with its points, and its time when it has one.</param>
 public sealed record BotAssessment(
     int Score,
     IReadOnlyList<string> Reasons,
@@ -45,7 +49,8 @@ public sealed record BotAssessment(
     int ActiveHours,
     int[] Hourly,
     int Attacks,
-    int Targets);
+    int Targets,
+    IReadOnlyList<Finding> Findings);
 
 /// <summary>
 /// Scores a day of a player's requests from 0 (plays like a person) to 100 (a program). No single signal
@@ -111,30 +116,36 @@ public static class BotScoring
         var score = 0;
         var reasons = new List<string>();
 
-        void Add(int points, string reason)
+        var findings = new List<Finding>();
+
+        void Add(int points, string reason, DateTimeOffset? at = null)
         {
             score += points;
             reasons.Add(reason);
+            findings.Add(new Finding(reason, points, at));
         }
 
-        if (samples.Any(s => s.Kind == SampleKind.Honeypot))
+        DateTimeOffset? Last(SampleKind kind) =>
+            samples.Where(s => s.Kind == kind).Select(s => (DateTimeOffset?)s.At).LastOrDefault();
+
+        if (Last(SampleKind.Honeypot) is { } honeypot)
         {
-            Add(100, Honeypot);
+            Add(100, Honeypot, honeypot);
         }
 
-        if (samples.Any(s => s.Kind == SampleKind.DecoyTargeted))
+        if (Last(SampleKind.DecoyTargeted) is { } targeted)
         {
-            Add(80, DecoyTargeted);
+            Add(80, DecoyTargeted, targeted);
         }
 
-        if (samples.Any(s => s.Kind == SampleKind.DecoyResources))
+        if (Last(SampleKind.DecoyResources) is { } paid)
         {
-            Add(40, DecoyResources);
+            Add(40, DecoyResources, paid);
         }
 
-        if (AnsweredDecoy(samples))
+        if (LastAnswer(samples) is { } answered)
         {
-            Add(20, ReactedToDecoy);
+            Add(20, ReactedToDecoy, answered);
         }
 
         var enough = commands >= MinCommands;
@@ -186,22 +197,28 @@ public static class BotScoring
             }
         }
 
-        return new BotAssessment(Math.Min(score, 100), reasons, commands, beats, hours, hourly, attacks.Count, targets);
+        return new BotAssessment(Math.Min(score, 100), reasons, commands, beats, hours, hourly, attacks.Count, targets, findings);
     }
 
     /// <summary>
     /// The made-up attack shows to anyone who reads the API and to nobody on the page. A command within
     /// moments of it, while no mouse or key has been touched for minutes, is the program answering it.
     /// </summary>
-    private static bool AnsweredDecoy(IReadOnlyList<Sample> samples) =>
-        samples
+    private static DateTimeOffset? LastAnswer(IReadOnlyList<Sample> samples)
+    {
+        var answers = samples
             .Where(s => s.Kind == SampleKind.DecoyShown)
-            .Count(shown => samples.Any(command =>
+            .Select(shown => samples.FirstOrDefault(command =>
                 command.Kind == SampleKind.Command
                 && command.At > shown.At
                 && command.At - shown.At <= ReactionTime
                 && !samples.Any(b => b.Kind == SampleKind.Beat && b.At <= command.At && command.At - b.At <= BeatMemory)))
-        >= MinReactions;
+            .Where(command => command.At != default)
+            .Select(command => command.At)
+            .ToList();
+
+        return answers.Count >= MinReactions ? answers[^1] : null;
+    }
 
     /// <summary>
     /// A program that wakes every minute or two keeps near the same time between rounds. People's visits come

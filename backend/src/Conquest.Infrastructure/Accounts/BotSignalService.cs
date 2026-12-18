@@ -74,7 +74,7 @@ internal sealed class BotSignalService(
             .Where(r => r.At >= since)
             .OrderBy(r => r.At)
             .Take(MaxRows)
-            .Select(r => new { r.UserId, Sample = new Sample(r.At, r.Kind, r.BrowserHeaders, r.ScriptAgent) })
+            .Select(r => new { r.UserId, Sample = new Sample(r.At, r.Kind, r.BrowserHeaders, r.ScriptAgent), r.Path })
             .ToListAsync(cancellationToken);
 
         var attacks = await AttacksAsync(since, null, cancellationToken);
@@ -88,7 +88,8 @@ internal sealed class BotSignalService(
         var bots = grouped
             .Select(g => Describe(
                 g.Key, names.GetValueOrDefault(g.Key, ""), g.Select(r => r.Sample).ToList(),
-                attacks.GetValueOrDefault(g.Key) ?? []))
+                attacks.GetValueOrDefault(g.Key) ?? [],
+                Traps(g.Where(r => IsTrap(r.Sample.Kind)).Select(r => (r.Sample.Kind, r.Path, r.Sample.At)))))
             .OrderByDescending(b => b.Score).ThenByDescending(b => b.Commands).ThenBy(b => b.Player)
             .ToList();
 
@@ -127,19 +128,36 @@ internal sealed class BotSignalService(
 
         var attacks = (await AttacksAsync(since, userId, cancellationToken)).GetValueOrDefault(userId) ?? [];
         var samples = rows.Select(r => new Sample(r.At, r.Kind, r.BrowserHeaders, r.ScriptAgent)).ToList();
-        var bot = Describe(userId, name, samples, attacks);
+        var assessment = BotScoring.Assess(samples, attacks);
+        var bot = Describe(
+            userId, name, samples, attacks,
+            Traps(rows.Where(r => IsTrap(r.Kind)).Select(r => (r.Kind, r.Path, r.At))));
 
         return new AdminBotDetail(
             bot,
             Counted(rows.Select(r => r.Address)),
             Counted(rows.Select(r => r.UserAgent)),
-            BotScoring.Assess(samples, attacks).Hourly,
+            assessment.Hourly,
             rows.Where(r => r.Kind >= SampleKind.Honeypot)
                 .OrderByDescending(r => r.At)
                 .Take(50)
                 .Select(r => new AdminBotEvent(r.At, r.Kind.ToString(), r.Path))
+                .ToList(),
+            assessment.Findings
+                .OrderByDescending(f => f.At.HasValue).ThenByDescending(f => f.At).ThenByDescending(f => f.Points)
+                .Select(f => new AdminBotFinding(f.Reason, f.Points, f.At))
                 .ToList());
     }
+
+    /// <summary>The traps a player took, not the bait that was only shown to them, which everybody gets.</summary>
+    private static bool IsTrap(SampleKind kind) =>
+        kind is SampleKind.Honeypot or SampleKind.DecoyTargeted or SampleKind.DecoyResources;
+
+    private static List<AdminBotTrap> Traps(IEnumerable<(SampleKind Kind, string Path, DateTimeOffset At)> rows) =>
+        rows.GroupBy(r => (r.Kind, r.Path))
+            .Select(g => new AdminBotTrap(g.Key.Kind.ToString(), g.Key.Path, g.Count(), g.Max(r => r.At)))
+            .OrderByDescending(t => t.LastAt)
+            .ToList();
 
     /// <summary>Attacks that reached their target, by the player who sent them, oldest first. Bandit villages count.</summary>
     private async Task<Dictionary<Guid, List<Attack>>> AttacksAsync(
@@ -155,7 +173,8 @@ internal sealed class BotSignalService(
             .ToDictionary(g => g.Key, g => g.Select(r => new Attack(r.At, r.DefenderX, r.DefenderY)).ToList());
     }
 
-    private AdminBot Describe(Guid userId, string name, List<Sample> samples, List<Attack> attacks)
+    private AdminBot Describe(
+        Guid userId, string name, List<Sample> samples, List<Attack> attacks, IReadOnlyList<AdminBotTrap> traps)
     {
         var assessment = BotScoring.Assess(samples, attacks);
         var trusted = settings.TrustedPlayers.Contains(userId);
@@ -163,7 +182,7 @@ internal sealed class BotSignalService(
             userId, name, trusted ? 0 : assessment.Score, assessment.Reasons,
             assessment.Commands, assessment.Beats, assessment.ActiveHours, samples[^1].At,
             Math.Round(assessment.Commands / Window.TotalHours, 1), assessment.Hourly.Max(),
-            assessment.Attacks, assessment.Targets, trusted);
+            assessment.Attacks, assessment.Targets, trusted, traps);
     }
 
     public async Task SetTrustedAsync(Guid userId, bool trusted, CancellationToken cancellationToken)

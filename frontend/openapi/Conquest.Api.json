@@ -4254,6 +4254,15 @@
           "trusted": {
             "type": "boolean",
             "default": false
+          },
+          "traps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AdminBotTrap"
+            }
           }
         }
       },
@@ -4263,7 +4272,8 @@
           "addresses",
           "userAgents",
           "hourly",
-          "events"
+          "events",
+          "findings"
         ],
         "type": "object",
         "properties": {
@@ -4298,6 +4308,12 @@
             "items": {
               "$ref": "#/components/schemas/AdminBotEvent"
             }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBotFinding"
+            }
           }
         }
       },
@@ -4318,6 +4334,34 @@
           },
           "path": {
             "type": "string"
+          }
+        }
+      },
+      "AdminBotFinding": {
+        "required": [
+          "reason",
+          "points",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -4365,6 +4409,35 @@
           },
           "decoys": {
             "type": "boolean"
+          }
+        }
+      },
+      "AdminBotTrap": {
+        "required": [
+          "kind",
+          "path",
+          "count",
+          "lastAt"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

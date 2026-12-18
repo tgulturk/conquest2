@@ -5202,6 +5202,7 @@ export interface components {
             targets: number | string;
             /** @default false */
             trusted: boolean;
+            traps?: null | components["schemas"]["AdminBotTrap"][];
         };
         AdminBotDetail: {
             bot: components["schemas"]["AdminBot"];
@@ -5209,12 +5210,20 @@ export interface components {
             userAgents: components["schemas"]["AdminBotValue"][];
             hourly: (number | string)[];
             events: components["schemas"]["AdminBotEvent"][];
+            findings: components["schemas"]["AdminBotFinding"][];
         };
         AdminBotEvent: {
             /** Format: date-time */
             at: string;
             kind: string;
             path: string;
+        };
+        AdminBotFinding: {
+            reason: string;
+            /** Format: int32 */
+            points: number | string;
+            /** Format: date-time */
+            at: null | string;
         };
         AdminBotPage: {
             /** Format: int32 */
@@ -5226,6 +5235,14 @@ export interface components {
         AdminBotSettings: {
             challenge: boolean;
             decoys: boolean;
+        };
+        AdminBotTrap: {
+            kind: string;
+            path: string;
+            /** Format: int32 */
+            count: number | string;
+            /** Format: date-time */
+            lastAt: string;
         };
         AdminBotValue: {
             value: string;

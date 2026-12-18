@@ -7007,3 +7007,12 @@ main.card.countdown {
     font-size: 1.6rem;
   }
 }
+
+.admin-list {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.admin-list li {
+  margin-bottom: 0.4em;
+}

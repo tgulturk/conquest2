@@ -71,7 +71,15 @@ public sealed record AdminBot(
     int PeakPerHour,
     int Attacks,
     int Targets,
-    bool Trusted = false);
+    bool Trusted = false,
+    IReadOnlyList<AdminBotTrap>? Traps = null);
+
+/// <summary>A trap the player fell into: a honeypot address, or a place or stock only the bait told. Counted over the last day.</summary>
+/// <param name="Kind">Honeypot, DecoyTargeted or DecoyResources.</param>
+public sealed record AdminBotTrap(string Kind, string Path, int Count, DateTimeOffset LastAt);
+
+/// <summary>One reason of a score, with its points. It has a time when it happened at a moment, and none when it shows over the whole day.</summary>
+public sealed record AdminBotFinding(string Reason, int Points, DateTimeOffset? At);
 
 /// <summary>The addresses and user agents a player was seen with in the last day, the most used first.</summary>
 /// <param name="Hourly">Commands by hour of the day, UTC, from 0.</param>
@@ -81,7 +89,8 @@ public sealed record AdminBotDetail(
     IReadOnlyList<AdminBotValue> Addresses,
     IReadOnlyList<AdminBotValue> UserAgents,
     int[] Hourly,
-    IReadOnlyList<AdminBotEvent> Events);
+    IReadOnlyList<AdminBotEvent> Events,
+    IReadOnlyList<AdminBotFinding> Findings);
 
 /// <param name="Kind">A name of <c>SampleKind</c>: Honeypot, DecoyShown, DecoyOffered, DecoyTargeted or DecoyResources.</param>
 public sealed record AdminBotEvent(DateTimeOffset At, string Kind, string Path);

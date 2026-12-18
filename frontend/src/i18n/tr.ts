@@ -601,7 +601,7 @@ export const tr = {
       NoBrowserHeaders: 'Tarayıcıların gönderdiği başlıklar yok',
       DecoyTargeted: 'Sahte saldırının geldiği yere asker ya da mal gönderdi (ekranda hiç görünmeyen yer)',
       DecoyResources: 'Ekranda görünmeyen sahte yüksek kaynakla, gerçekte karşılayamadığı bir şeyi almaya çalıştı',
-      ReactedToDecoy: 'Ekranda görünmeyen sahte saldırıdan hemen sonra, ekrana dokunulmadan komut verdi',
+      ReactedToDecoy: 'Ekranda görünmeyen sahte saldırıdan hemen sonra, ekrana dokunulmadan komut verdi (en az iki ayrı sahte saldırıda)',
       RepeatedTargets: 'Saldırıların çoğu aynı köylere tekrar tekrar',
       RegularAttacks: 'Saldırılar düzenli aralıklarla gönderiliyor',
       AttackAroundTheClock: 'Saldırılar günün neredeyse her saatine yayılmış',

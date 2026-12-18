@@ -153,16 +153,31 @@ public sealed class DecoyTests
     }
 
     [Fact]
-    public void A_command_right_after_the_made_up_attack_with_no_beat_is_a_reaction()
+    public void Commands_right_after_two_made_up_attacks_with_no_beat_are_reactions()
     {
-        var shown = Start;
+        var later = Start.AddHours(2);
         Sample[] samples =
         [
-            new(shown, SampleKind.DecoyShown, true, false),
-            new(shown.AddSeconds(10), SampleKind.Command, true, false),
+            new(Start, SampleKind.DecoyShown, true, false),
+            new(Start.AddSeconds(10), SampleKind.Command, true, false),
+            new(later, SampleKind.DecoyShown, true, false),
+            new(later.AddSeconds(10), SampleKind.Command, true, false),
         ];
 
         Assert.Contains(BotScoring.ReactedToDecoy, BotScoring.Assess(samples).Reasons);
+    }
+
+    [Fact]
+    public void One_reaction_alone_can_be_chance()
+    {
+        Sample[] samples =
+        [
+            new(Start, SampleKind.DecoyShown, true, false),
+            new(Start.AddSeconds(10), SampleKind.Command, true, false),
+            new(Start.AddHours(2), SampleKind.DecoyShown, true, false),
+        ];
+
+        Assert.DoesNotContain(BotScoring.ReactedToDecoy, BotScoring.Assess(samples).Reasons);
     }
 
     [Fact]

@@ -74,6 +74,12 @@ public static class BotScoring
 
     public static readonly TimeSpan BeatMemory = TimeSpan.FromMinutes(3);
 
+    /// <summary>
+    /// A person can answer one made-up attack by chance: from a hidden tab, another device or a window the page
+    /// gets no mouse from. Twice, in two windows hours apart, is the program.
+    /// </summary>
+    public const int MinReactions = 2;
+
     public const string Honeypot = "Honeypot";
     public const string DecoyTargeted = "DecoyTargeted";
     public const string DecoyResources = "DecoyResources";
@@ -187,22 +193,15 @@ public static class BotScoring
     /// The made-up attack shows to anyone who reads the API and to nobody on the page. A command within
     /// moments of it, while no mouse or key has been touched for minutes, is the program answering it.
     /// </summary>
-    private static bool AnsweredDecoy(IReadOnlyList<Sample> samples)
-    {
-        foreach (var shown in samples.Where(s => s.Kind == SampleKind.DecoyShown))
-        {
-            foreach (var command in samples.Where(s =>
-                         s.Kind == SampleKind.Command && s.At > shown.At && s.At - shown.At <= ReactionTime))
-            {
-                if (!samples.Any(b => b.Kind == SampleKind.Beat && b.At <= command.At && command.At - b.At <= BeatMemory))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
+    private static bool AnsweredDecoy(IReadOnlyList<Sample> samples) =>
+        samples
+            .Where(s => s.Kind == SampleKind.DecoyShown)
+            .Count(shown => samples.Any(command =>
+                command.Kind == SampleKind.Command
+                && command.At > shown.At
+                && command.At - shown.At <= ReactionTime
+                && !samples.Any(b => b.Kind == SampleKind.Beat && b.At <= command.At && command.At - b.At <= BeatMemory)))
+        >= MinReactions;
 
     /// <summary>
     /// A program that wakes every minute or two keeps near the same time between rounds. People's visits come

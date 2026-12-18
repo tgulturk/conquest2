@@ -69,13 +69,16 @@ public sealed class DecoyBaitTests : ConstructionTest
     public async Task Nothing_is_added_outside_the_windows()
     {
         var (client, village, id) = await Bait("Deniz");
+        var started = Clock.GetUtcNow();
         Wait(now => Decoys.ActiveAttack(id, now) is null && !Decoys.ResourcesInflated(id, now));
+        var waited = Clock.GetUtcNow() - started;
 
         var told = (await client.GetFromJsonAsync<List<VillageResponse>>("/api/villages"))![0];
 
         Assert.Empty(told.Movements);
         Assert.Null(told.Stock);
-        Assert.Equal(village.Resources.Wood, told.Resources.Wood, 0);
+        // The wood is only what the village made while the clock ran on, not a made-up amount.
+        Assert.Equal(village.Resources.Wood + village.PerHour.Wood * waited.TotalHours, told.Resources.Wood, 0);
     }
 
     [Fact]

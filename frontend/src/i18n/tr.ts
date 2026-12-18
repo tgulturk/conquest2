@@ -518,6 +518,20 @@ export const tr = {
       DecoyTargeted: 'Sahte saldırının geldiği yere gönderdi',
       DecoyResources: 'Sahte kaynakla alım denedi',
     } as Record<string, string>,
+    botTrap: 'Tuzak',
+    botWhen: 'Zaman',
+    botKind: 'Tür',
+    botPath: 'Adres veya yer',
+    botTraps: {
+      '/api/players/export': 'Oyuncu listesi (dışa aktarma) adresi',
+      '/api/villages/all': 'Tüm köyler adresi',
+      '/api/map/full': 'Tüm harita adresi',
+      '/api/accounts/list': 'Hesap listesi adresi',
+      shown: 'Sahte gelen saldırı',
+      offered: 'Şişirilmiş kaynak ve depo',
+      aimed: 'Sahte saldırının geldiği köy',
+      resources: 'Sahte kaynakla ödeme',
+    } as Record<string, string>,
     botHint:
       'Sadece işaret verir, kimseyi banlamaz. Skor yüksekse hareketleri ve raporları elle kontrol et.',
     botReason: {

@@ -129,6 +129,28 @@ export function BotList() {
   )
 }
 
+/** Which trap a sample is: the address for a honeypot, the made-up place for the bait. */
+function trapName(kind: string, path: string) {
+  const names = tr.admin.botTraps
+  const place = path.match(/(\d+)\|(\d+)/)?.slice(1, 3).join(', ')
+  const withPlace = (name: string) => (place ? `${name} (${place})` : name)
+
+  switch (kind) {
+    case 'Honeypot':
+      return names[path.toLowerCase()] ?? path
+    case 'DecoyShown':
+      return withPlace(names.shown)
+    case 'DecoyOffered':
+      return names.offered
+    case 'DecoyTargeted':
+      return withPlace(names.aimed)
+    case 'DecoyResources':
+      return names.resources
+    default:
+      return ''
+  }
+}
+
 export function BotPage() {
   const { id = '' } = useParams()
   const { data, error } = useLive(() => getBot(id), `bot ${id}`)
@@ -156,11 +178,20 @@ export function BotPage() {
           ) : (
             <div className="admin-scroll">
               <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>{tr.admin.botWhen}</th>
+                    <th>{tr.admin.botKind}</th>
+                    <th>{tr.admin.botTrap}</th>
+                    <th>{tr.admin.botPath}</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {data.events.map((event, index) => (
                     <tr key={index}>
                       <td>{dateTime(event.at)}</td>
                       <td>{tr.admin.botEventKinds[event.kind] ?? event.kind}</td>
+                      <td>{trapName(event.kind, event.path)}</td>
                       <td>{event.path}</td>
                     </tr>
                   ))}

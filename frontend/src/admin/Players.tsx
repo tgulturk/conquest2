@@ -200,7 +200,7 @@ export function PlayerPage() {
       </header>
       <div className="admin-card admin-ban-card">
         {player.online && <SignOutControl player={player} reload={reload} />}
-                      <BanControl player={player} reload={reload} />
+        <BanControl player={player} reload={reload} />
       </div>
 
       <p className="admin-lastline">

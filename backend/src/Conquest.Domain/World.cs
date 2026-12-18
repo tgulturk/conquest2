@@ -8,5 +8,5 @@ public sealed class World
     public int Id { get; set; }
     public required string Name { get; set; }
     public double Speed { get; set; } = 1;
-    public int MapSize { get; set; } = 50;
+    public int MapSize { get; set; } = 100;
 }

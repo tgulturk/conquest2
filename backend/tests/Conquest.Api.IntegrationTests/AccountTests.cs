@@ -25,8 +25,8 @@ public sealed class AccountTests : ApiTest
             (750, 750, 750),
             ((int)village.Resources.Wood, (int)village.Resources.Clay, (int)village.Resources.Iron));
         Assert.Equal((100, 39, 1000), (village.Loyalty, village.Points, village.Capacity));
-        Assert.InRange(village.X, 0, 49);
-        Assert.InRange(village.Y, 0, 49);
+        Assert.InRange(village.X, 0, 99);
+        Assert.InRange(village.Y, 0, 99);
         Assert.All(village.Buildings, b => Assert.Equal(b.Id <= 7 ? 1 : 0, b.Level));
 
         await Db(async db =>
@@ -97,7 +97,7 @@ public sealed class AccountTests : ApiTest
         });
 
         // The link still works once there is room.
-        await Db(db => db.Worlds.ExecuteUpdateAsync(set => set.SetProperty(w => w.MapSize, 50)));
+        await Db(db => db.Worlds.ExecuteUpdateAsync(set => set.SetProperty(w => w.MapSize, 100)));
         await Succeeds(Confirm(links[^1]));
     }
 

@@ -24,7 +24,7 @@ internal sealed class VillageFounder(ConquestDbContext db, TimeProvider time)
     }
 
     /// <summary>
-    /// Places a village on a free clearing of the map, as far as it can from the villages already there.
+    /// Places a village on a free clearing of the map, from the middle outwards.
     /// Returns false when every clearing is taken.
     /// </summary>
     public async Task<bool> FoundAsync(Guid ownerId, string ownerName, CancellationToken cancellationToken)
@@ -33,13 +33,12 @@ internal sealed class VillageFounder(ConquestDbContext db, TimeProvider time)
 
         for (var attempt = 1; ; attempt++)
         {
-            var existing = (await db.Villages
+            var taken = (await db.Villages
                     .Where(v => v.WorldId == world.Id)
                     .Select(v => new { v.X, v.Y })
                     .ToListAsync(cancellationToken))
                 .Select(v => (v.X, v.Y))
-                .ToList();
-            var taken = existing.ToHashSet();
+                .ToHashSet();
 
             var free = MapSlots.Cells
                 .Where(cell => cell.X < world.MapSize && cell.Y < world.MapSize && !taken.Contains(cell))
@@ -50,7 +49,7 @@ internal sealed class VillageFounder(ConquestDbContext db, TimeProvider time)
                 return false;
             }
 
-            var (cellX, cellY) = ChooseSlot(free, existing);
+            var (cellX, cellY) = ChooseSlot(free, world.MapSize);
             db.Villages.Add(Village.Found(world.Id, ownerId, $"{ownerName} köyü", cellX, cellY, time.GetUtcNow()));
 
             try
@@ -71,22 +70,34 @@ internal sealed class VillageFounder(ConquestDbContext db, TimeProvider time)
         }
     }
 
+    /// <summary>Clearings nearest the map centre that nobody settles: the very middle stays empty.</summary>
+    private const int SkipCentre = 3;
+
+    /// <summary>Clearings farthest from the centre that newcomers do not get until the rest are full: the rim is for bandits.</summary>
+    private const int SkipRim = 10;
+
     /// <summary>
-    /// One of the few free clearings farthest from every village already on the map, so that newcomers
-    /// do not start next to each other. The pick among them is random.
+    /// The map fills from the middle outwards. A newcomer takes one of the three free clearings nearest the
+    /// centre, leaving out the innermost few and the outer rim. Only when those are all taken does the rim open.
     /// </summary>
-    private static (int X, int Y) ChooseSlot(List<(int X, int Y)> free, List<(int X, int Y)> existing)
+    private static (int X, int Y) ChooseSlot(List<(int X, int Y)> free, int mapSize)
     {
-        if (existing.Count == 0)
+        var centre = (mapSize - 1) / 2.0;
+        double Distance((int X, int Y) cell) => Math.Pow(cell.X - centre, 2) + Math.Pow(cell.Y - centre, 2);
+
+        var ranked = MapSlots.Cells
+            .Where(cell => cell.X < mapSize && cell.Y < mapSize)
+            .OrderBy(Distance)
+            .ToList();
+        var band = ranked.Skip(SkipCentre).Take(Math.Max(0, ranked.Count - SkipCentre - SkipRim)).ToHashSet();
+
+        var candidates = free.Where(band.Contains).ToList();
+        if (candidates.Count == 0)
         {
-            return free[Random.Shared.Next(free.Count)];
+            candidates = free;
         }
 
-        var best = free
-            .OrderByDescending(cell => existing.Min(other =>
-                (cell.X - other.X) * (cell.X - other.X) + (cell.Y - other.Y) * (cell.Y - other.Y)))
-            .Take(Math.Min(4, free.Count))
-            .ToList();
-        return best[Random.Shared.Next(best.Count)];
+        var nearest = candidates.OrderBy(Distance).Take(Math.Min(3, candidates.Count)).ToList();
+        return nearest[Random.Shared.Next(nearest.Count)];
     }
 }

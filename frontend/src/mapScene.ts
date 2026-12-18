@@ -12,7 +12,7 @@ const HOLD_MS = 450
 /** The strip along the top and the left edge that carries the coordinates. */
 const AXIS = 22
 /** A village picture is this many cells wide; its meadow fades out, so it blends into the map. */
-const VILLAGE_CELLS = 3
+const VILLAGE_CELLS = 4.5
 /** How close to a clearing a tap must land to pick it, in cells. */
 const TAP_REACH = 1.1
 

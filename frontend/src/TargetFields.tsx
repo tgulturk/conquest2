@@ -1,3 +1,5 @@
+import { MAP_CELLS } from './mapTiles'
+
 export interface Target {
   x: number
   y: number
@@ -15,11 +17,11 @@ export default function TargetFields({ x, y, onX, onY }: Props) {
     <div className="target">
       <label>
         X
-        <input type="number" min="0" max="49" required value={x} onChange={(e) => onX(e.target.value)} />
+        <input type="number" min="0" max={MAP_CELLS - 1} required value={x} onChange={(e) => onX(e.target.value)} />
       </label>
       <label>
         Y
-        <input type="number" min="0" max="49" required value={y} onChange={(e) => onY(e.target.value)} />
+        <input type="number" min="0" max={MAP_CELLS - 1} required value={y} onChange={(e) => onY(e.target.value)} />
       </label>
     </div>
   )

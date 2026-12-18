@@ -40,7 +40,7 @@ Bu dosyalara dokunulmadı.
 - **1.1** Eski kurallar küçük düzeltmelerle taşınacak. Liste: [ESKI-KURAL-DUZELTMELERI.md](ESKI-KURAL-DUZELTMELERI.md). A ve B maddeleri düzeltilecek; C maddeleri karara bağlandı.
 - **1.2** İlk sürümde eski özelliklerin tamamı olacak.
 - **1.3** Tek dünya; veri modelinde `WorldId` baştan bulunacak.
-- **1.4** Dünya hızı ayarlanabilir (varsayılan 1x), harita boyutu eskisiyle aynı (50×50, koordinat 0–49), hedef birkaç yüz oyuncu.
+- **1.4** Dünya hızı ayarlanabilir (varsayılan 1x), harita boyutu 100×100 (koordinat 0–99); harita resmi dört adet 2048 px resmin (docs/art) yan yana birleşimi, köy yerleri resimdeki çitli toprak alanlardan bulunur (~59), hedef birkaç yüz oyuncu.
 - **1.5** İlk sürümden sonra: klan / ittifak ve görevler.
 
 ## 2. Eski veriler

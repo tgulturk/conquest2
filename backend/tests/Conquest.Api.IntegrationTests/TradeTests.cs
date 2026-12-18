@@ -165,7 +165,7 @@ public sealed class TradeTests : ConstructionTest
 
         var map = (await deniz.GetFromJsonAsync<MapState>("/api/map"))!;
 
-        Assert.Equal(50, map.Size);
+        Assert.Equal(100, map.Size);
         Assert.Equal(2, map.Villages.Count);
         var own = map.Villages.Single(v => v.Own);
         Assert.Equal((home.Id, "Deniz", home.Points), (own.Id, own.Owner, own.Points));

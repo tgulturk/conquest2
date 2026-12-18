@@ -1,6 +1,6 @@
 """Prepares the map pictures for the browser.
 
-- public/map/world.webp: the 2048 px map, recompressed.
+- public/map/world.webp: the 4096 px map (four 2048 px pictures from docs/art side by side), recompressed.
 - public/map/village_t1..t4.webp: the village pictures with the meadow around them faded to transparent,
   so they sit on the map's own ground. Run: python scripts/make-map-assets.py
 """
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public/map"
 OUT.mkdir(exist_ok=True)
 
-Image.open(ROOT / "public/assets/map.webp").convert("RGB").save(OUT / "world.webp", quality=90, method=6)
+Image.open(ROOT / "public/assets/map.webp").convert("RGB").save(OUT / "world.webp", quality=82, method=6)
 
 SIZE = 512
 yy, xx = np.mgrid[0:SIZE, 0:SIZE]

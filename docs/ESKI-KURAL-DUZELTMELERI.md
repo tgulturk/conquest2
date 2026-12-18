@@ -155,11 +155,11 @@ Klanlar (106. dünya) simülatöründe ölçülerek çıkarıldı; ölçümler `
 
 Eski oyunda Demirci sayfası boştu; kural Klanlar (106. dünya) Demirci ekranından alındı.
 
-- Mızrakçı ve Kılıç Ustası araştırma istemez. Baltacı, Casus, Hafif ve Ağır Atlı her köyde bir kez araştırılmadan yetiştirilemez.
-- Gereksinim: birimin kendi bina koşulları ve en az 1. seviye Demirci.
-- Maliyet (odun / kil / demir): Baltacı 700/840/820, Casus 560/480/480, Hafif Atlı 2200/2400/2000, Ağır Atlı 3000/2400/2000.
+- Mızrakçı ve Kılıç Ustası araştırma istemez. Baltacı, Casus, Hafif ve Ağır Atlı, Şahmerdan ve Mancınık her köyde bir kez araştırılmadan yetiştirilemez.
+- Gereksinim: birimin kendi bina koşulları ve en az 1. seviye Demirci. Şahmerdan için 1. seviye Atölye; Mancınık için 2. seviye Atölye ve 12. seviye Demirci (Mancınığın Demirci 12 koşulu yetiştirmeyi de kapsar).
+- Maliyet (odun / kil / demir): Baltacı 700/840/820, Casus 560/480/480, Hafif Atlı 2200/2400/2000, Ağır Atlı 3000/2400/2000, Şahmerdan 1200/1600/800, Mancınık 1600/2000/1200.
 - Süre, Demirci seviyesinin `TimeReduce` oranıyla kısalır ve dünya hızına bölünür.
-- **Geçici değer:** temel süreler ölçülmedi; Baltacı ve Casus 600 sn, Hafif Atlı 1800 sn, Ağır Atlı 3600 sn kabul edildi.
+- **Geçici değer:** temel süreler ölçülmedi; Baltacı ve Casus 600 sn, Hafif Atlı 1800 sn, Ağır Atlı 3600 sn, Şahmerdan 2400 sn, Mancınık 3600 sn kabul edildi.
 - Aynı anda tek araştırma yapılır; iptalde %75 iade edilir (varsayım).
 - Araştırma maliyetleri depo kapasitesini aşabilir (Hafif Atlı için Hammadde Deposu yükseltilmelidir).
 

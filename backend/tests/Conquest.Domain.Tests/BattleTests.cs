@@ -713,6 +713,43 @@ public class TrainingTests
     }
 
     [Fact]
+    public void The_ram_needs_a_workshop_and_the_catapult_a_workshop_2_and_a_smithy_12_before_research()
+    {
+        (_village.Wood, _village.Clay, _village.Iron) = (5000, 5000, 5000);
+        Level(BuildingIds.Smithy, 12);
+        Assert.Equal(ResearchError.MissingRequirement, _village.StartResearch(UnitIds.Ram, [], Now, 1).Error);
+
+        Level(BuildingIds.Workshop, 1);
+        Assert.Null(_village.StartResearch(UnitIds.Ram, [], Now, 1).Error);
+        Assert.Equal((3800, 3400, 4200), (_village.Wood, _village.Clay, _village.Iron));
+        Assert.Equal(ResearchError.MissingRequirement, _village.StartResearch(UnitIds.Catapult, [], Now, 1).Error);
+
+        Level(BuildingIds.Workshop, 2);
+        Level(BuildingIds.Smithy, 11);
+        Assert.Equal(ResearchError.MissingRequirement, _village.StartResearch(UnitIds.Catapult, [], Now, 1).Error);
+
+        Level(BuildingIds.Smithy, 12);
+        Assert.Null(_village.StartResearch(UnitIds.Catapult, [], Now, 1).Error);
+        Assert.Equal((2200, 1400, 3000), (_village.Wood, _village.Clay, _village.Iron));
+    }
+
+    [Fact]
+    public void The_ram_and_the_catapult_cannot_be_trained_before_they_are_researched()
+    {
+        Level(BuildingIds.Workshop, 2);
+        Level(BuildingIds.Smithy, 12);
+        (_village.Wood, _village.Clay, _village.Iron) = (5000, 5000, 5000);
+
+        Assert.Equal(TrainError.NotResearched, Refusal(UnitIds.Ram, 1));
+        Assert.Equal(TrainError.NotResearched, Refusal(UnitIds.Catapult, 1));
+
+        _village.CompleteResearch(new ResearchOrder { UnitId = UnitIds.Ram });
+
+        Assert.Null(Refusal(UnitIds.Ram, 1));
+        Assert.Equal(TrainError.NotResearched, Refusal(UnitIds.Catapult, 1));
+    }
+
+    [Fact]
     public void A_village_may_own_three_missionaries()
     {
         Level(BuildingIds.Palace, 1);

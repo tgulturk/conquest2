@@ -29,7 +29,7 @@ public class GameDataTests
             .ToList();
         var actual = Rows(Current, table)
             .Where(row => !(row.TryGetProperty("bID", out var id) && id.GetInt32() == HiddenStoreBuildingId))
-            .Where(row => !(table == "Units" && row.GetProperty("uID").GetInt32() >= FirstSiegeUnitId))
+            .Where(row => !(table is "Units" or "UnitRequirement" && row.GetProperty("uID").GetInt32() >= FirstSiegeUnitId))
             .Select(row => Describe(row, columns))
             .Order()
             .ToList();
@@ -68,6 +68,19 @@ public class GameDataTests
             unit.GetProperty("u3price").GetInt32(), unit.GetProperty("uPopulation").GetInt32()));
         Assert.Equal(600, unit.GetProperty("uSpeed").GetInt32());
         Assert.Equal(14, unit.GetProperty("bId").GetInt32());
+    }
+
+    // Not in the legacy export either: the smithy has to research the ram and the catapult first.
+    [Fact]
+    public void Siege_units_are_researched_in_the_smithy()
+    {
+        Assert.Equal((1200, 1600, 800), Cost(GameRules.Research(8)!));
+        Assert.Equal((1600, 2000, 1200), Cost(GameRules.Research(9)!));
+        Assert.Equal(
+            [(14, 2), (10, 12)],
+            GameRules.UnitRequirements(9).Select(required => (required.BuildingId, required.Level)).OrderByDescending(r => r.BuildingId));
+
+        static (double, double, double) Cost(ResearchType research) => (research.Cost.Wood, research.Cost.Clay, research.Cost.Iron);
     }
 
     [Fact]

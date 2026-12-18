@@ -414,6 +414,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/telemetry/beat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalkopru/login": {
         parameters: {
             query?: never;
@@ -483,6 +549,41 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["CsrfResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/turnstile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TurnstileResponse"];
                     };
                 };
             };
@@ -3856,6 +3957,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalkopru/bot-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminBotSettings"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BotSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalkopru/bots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminBotPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalkopru/bots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminBotDetail"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalkopru/players/{id}": {
         parameters: {
             query?: never;
@@ -4592,6 +4830,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalkopru/players/{id}/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalkopru/players/{id}/unban": {
         parameters: {
             query?: never;
@@ -4654,6 +4943,59 @@ export interface components {
             userName: string;
             email: string;
             logins: components["schemas"]["LoginEntry"][];
+        };
+        AdminBot: {
+            /** Format: uuid */
+            playerId: string;
+            player: string;
+            /** Format: int32 */
+            score: number | string;
+            reasons: string[];
+            /** Format: int32 */
+            commands: number | string;
+            /** Format: int32 */
+            beats: number | string;
+            /** Format: int32 */
+            activeHours: number | string;
+            /** Format: date-time */
+            lastSeen: string;
+            /** Format: double */
+            commandsPerHour: number | string;
+            /** Format: int32 */
+            peakPerHour: number | string;
+            /** Format: int32 */
+            attacks: number | string;
+            /** Format: int32 */
+            targets: number | string;
+        };
+        AdminBotDetail: {
+            bot: components["schemas"]["AdminBot"];
+            addresses: components["schemas"]["AdminBotValue"][];
+            userAgents: components["schemas"]["AdminBotValue"][];
+            hourly: (number | string)[];
+            events: components["schemas"]["AdminBotEvent"][];
+        };
+        AdminBotEvent: {
+            /** Format: date-time */
+            at: string;
+            kind: string;
+            path: string;
+        };
+        AdminBotPage: {
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            items: components["schemas"]["AdminBot"][];
+        };
+        AdminBotSettings: {
+            challenge: boolean;
+            decoys: boolean;
+        };
+        AdminBotValue: {
+            value: string;
+            /** Format: int32 */
+            count: number | string;
         };
         AdminBuilding: {
             /** Format: int32 */
@@ -4903,6 +5245,10 @@ export interface components {
         };
         BanRequest: {
             reason: null | string;
+        };
+        BotSettingsRequest: {
+            challenge: boolean;
+            decoys: boolean;
         };
         BuildingResponse: {
             /** Format: int32 */
@@ -5488,6 +5834,9 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        TurnstileResponse: {
+            siteKey: null | string;
+        };
         UnitResponse: {
             /** Format: int32 */
             id: number | string;
@@ -5553,6 +5902,7 @@ export interface components {
             research: null | components["schemas"]["ResearchOrderResponse"];
             merchants: components["schemas"]["MerchantsResponse"];
             trades: components["schemas"]["TradeResponse"][];
+            stock?: null | components["schemas"]["ResourcesResponse"];
         };
     };
     responses: never;

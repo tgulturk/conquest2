@@ -130,7 +130,8 @@ public sealed record VillageResponse(
     IReadOnlyList<StationedResponse> Hosting,
     ResearchOrderResponse? Research,
     MerchantsResponse Merchants,
-    IReadOnlyList<TradeResponse> Trades);
+    IReadOnlyList<TradeResponse> Trades,
+    ResourcesResponse? Stock = null);
 
 /// <summary><paramref name="Clan"/> is the tag of the owner's clan now, which a report does not keep.</summary>
 public sealed record ReportVillageResponse(string Name, int X, int Y, string? Clan = null);
@@ -190,12 +191,12 @@ public static class VillageEndpoints
 {
     public static IEndpointRouteBuilder MapVillages(this IEndpointRouteBuilder app)
     {
-        var villages = app.MapGroup("/api/villages").RequireAuthorization();
+        var villages = app.MapGroup("/api/villages").RequireAuthorization().AddEndpointFilter<DecoyFilter>();
 
-        villages.MapGet("", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+        villages.MapGet("", async (ClaimsPrincipal user, IVillageService service, DecoyBait bait, CancellationToken ct) =>
         {
             var states = await service.OwnedByAsync(UserId(user), ct);
-            return TypedResults.Ok(states.Select(ToResponse).ToList());
+            return TypedResults.Ok(bait.Apply(UserId(user), states.Select(ToResponse).ToList()));
         });
 
         villages.MapPost("/{villageId:guid}/constructions", async (
@@ -226,7 +227,8 @@ public static class VillageEndpoints
         villages.MapPost("/{villageId:guid}/attacks", async (
             Guid villageId, AttackRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.AttackAsync(
-                UserId(user), villageId, request.X, request.Y, request.Units ?? [], request.TargetBuildingId, ct)));
+                UserId(user), villageId, request.X, request.Y, request.Units ?? [], request.TargetBuildingId, ct)))
+            .AddEndpointFilter<ChallengeFilter>();
 
         villages.MapDelete("/{villageId:guid}/attacks/{movementId:long}", async (
             Guid villageId, long movementId, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>

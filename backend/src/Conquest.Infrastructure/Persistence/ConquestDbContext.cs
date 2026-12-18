@@ -32,6 +32,8 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
     public DbSet<ClanMessage> ClanMessages => Set<ClanMessage>();
     public DbSet<NewsItem> News => Set<NewsItem>();
     public DbSet<Feedback> Feedback => Set<Feedback>();
+    public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<RequestLog> RequestLogs => Set<RequestLog>();
     public DbSet<LoginRecord> LoginRecords => Set<LoginRecord>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
@@ -181,6 +183,24 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             feedback.HasIndex(f => f.CreatedAt);
             feedback.HasIndex(f => f.UserId);
             feedback.HasOne<User>().WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<AppSetting>(setting =>
+        {
+            setting.HasKey(s => s.Key);
+            setting.Property(s => s.Key).HasMaxLength(AppSetting.MaxKeyLength);
+            setting.Property(s => s.Value).HasMaxLength(AppSetting.MaxValueLength);
+        });
+
+        builder.Entity<RequestLog>(log =>
+        {
+            log.Property(r => r.Method).HasMaxLength(10);
+            log.Property(r => r.Path).HasMaxLength(RequestLog.MaxPathLength);
+            log.Property(r => r.Address).HasMaxLength(45);
+            log.Property(r => r.UserAgent).HasMaxLength(RequestLog.MaxUserAgentLength);
+            log.HasIndex(r => new { r.UserId, r.At });
+            log.HasIndex(r => r.At);
+            log.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<PushSubscription>(subscription =>

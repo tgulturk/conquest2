@@ -51,6 +51,11 @@ public static class DependencyInjection
         services.AddScoped<VillageFounder>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAdminService, AdminService>();
+        services.AddSingleton<RuntimeSettings>();
+        services.AddSingleton<IRuntimeSettings>(provider => provider.GetRequiredService<RuntimeSettings>());
+        services.AddSingleton<RequestSampler>();
+        services.AddSingleton<IRequestSampler>(provider => provider.GetRequiredService<RequestSampler>());
+        services.AddScoped<IBotSignalService, BotSignalService>();
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
         services.AddScoped<IVillageService, VillageService>();
         services.AddScoped<IEventProcessor, EventProcessor>();

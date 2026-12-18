@@ -1,3 +1,4 @@
+import { askForProof } from '../challenge'
 import type { components } from './schema'
 
 type Schemas = components['schemas']
@@ -43,19 +44,47 @@ async function read<T>(response: Response): Promise<T> {
 }
 
 // A fresh token each time: it is tied to who is signed in, which login and logout change.
-async function send<T = void>(method: 'POST' | 'DELETE' | 'PUT' | 'PATCH', url: string, body?: object): Promise<T> {
+async function send<T = void>(
+  method: 'POST' | 'DELETE' | 'PUT' | 'PATCH',
+  url: string,
+  body?: object,
+  headers: Record<string, string> = {},
+  proved = false,
+): Promise<T> {
   const { token } = await read<Schemas['CsrfResponse']>(await fetch('/api/auth/csrf'))
 
-  return read<T>(
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
-      body: body && JSON.stringify(body),
-    }),
-  )
+  try {
+    return await read<T>(
+      await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token, ...headers },
+        body: body && JSON.stringify(body),
+      }),
+    )
+  } catch (caught) {
+    // The server wants proof that somebody is at the screen. Ask once, then send the same thing again.
+    if (!proved && caught instanceof ApiError && caught.codes.includes('ChallengeRequired')) {
+      const siteKey = await getTurnstileKey()
+      if (siteKey) {
+        await send('POST', '/api/challenge', undefined, withToken(await askForProof(siteKey)), true)
+        return send<T>(method, url, body, headers, true)
+      }
+    }
+    throw caught
+  }
 }
 
 const post = (url: string, body: object = {}) => send('POST', url, body)
+
+// Cloudflare Turnstile's answer, when the server asks for one. Sent as a header so the forms stay as they are.
+const withToken = (token?: string) => (token ? { 'X-Turnstile-Token': token } : {})
+
+/** The widget's public key; null while the server has Turnstile off. */
+export const getTurnstileKey = async () =>
+  (await read<Schemas['TurnstileResponse']>(await fetch('/api/auth/turnstile'))).siteKey ?? null
+
+/** Tells the server that somebody is at the screen. A program that plays through the API never sends it. */
+export const beat = () => post('/api/telemetry/beat')
 
 export type Launch = { at: string | null; open: boolean }
 
@@ -70,12 +99,27 @@ export async function getMe(): Promise<Schemas['MeResponse'] | null> {
   return response.status === 401 ? null : read(response)
 }
 
-export const getVillages = async () => read<Village[]>(await fetch('/api/villages'))
+/**
+ * What the server told, with its bait taken out before anything draws it: movements with a negative id are
+ * made-up attacks, and a village that carries a stock was told a made-up one in place of it. Every part of the
+ * page gets its villages from here, so nothing else needs to know.
+ */
+export function withoutBait(villages: Village[]): Village[] {
+  return villages.map(({ stock, ...village }) => ({
+    ...village,
+    resources: stock ?? village.resources,
+    movements: village.movements.filter((march) => Number(march.id) >= 0),
+  }))
+}
 
-export const register = (request: Schemas['RegisterRequest']) => post('/api/auth/register', request)
+export const getVillages = async () => withoutBait(await read<Village[]>(await fetch('/api/villages')))
+
+export const register = (request: Schemas['RegisterRequest'], token?: string) =>
+  send('POST', '/api/auth/register', request, withToken(token))
 export const confirmEmail = (request: Schemas['ConfirmEmailRequest']) => post('/api/auth/confirm-email', request)
 export const resendConfirmation = (email: string) => post('/api/auth/resend-confirmation', { email })
-export const login = (request: Schemas['LoginRequest']) => post('/api/auth/login', request)
+export const login = (request: Schemas['LoginRequest'], token?: string) =>
+  send('POST', '/api/auth/login', request, withToken(token))
 export const logout = () => post('/api/auth/logout')
 export const getPushKey = async () =>
   (await read<Schemas['PushKeyResponse']>(await fetch('/api/push/key'))).publicKey

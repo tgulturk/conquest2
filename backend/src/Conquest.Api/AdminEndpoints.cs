@@ -11,6 +11,7 @@ public sealed record SetResourcesRequest(double Wood, double Clay, double Iron);
 public sealed record SetUnitsRequest(int[] Units);
 public sealed record SetBuildingsRequest(AdminBuilding[] Buildings);
 public sealed record SetSpeedRequest(double Speed);
+public sealed record BotSettingsRequest(bool Challenge, bool Decoys);
 
 public static class AdminEndpoints
 {
@@ -42,6 +43,26 @@ public static class AdminEndpoints
 
         admin.MapGet("/players", async (IAdminService players, CancellationToken ct, string? search, int page = 1) =>
             TypedResults.Ok(await players.PlayersAsync(search, page, ct)));
+
+        admin.MapGet("/bot-settings", async (IAdminService settings) => TypedResults.Ok(await settings.BotSettingsAsync()));
+
+        admin.MapPost("/bot-settings", async (
+            BotSettingsRequest request, IAdminService settings, HttpContext context, ILogger<AdminLog> logger,
+            CancellationToken ct) =>
+        {
+            await settings.SetBotSettingsAsync(new AdminBotSettings(request.Challenge, request.Decoys), ct);
+            logger.LogInformation(
+                "Admin at {IpAddress} set the challenge to {Challenge} and the decoys to {Decoys}",
+                Address(context), request.Challenge, request.Decoys);
+            return TypedResults.NoContent();
+        });
+
+        admin.MapGet("/bots", async (IBotSignalService bots, CancellationToken ct, int page = 1) =>
+            TypedResults.Ok(await bots.BotsAsync(page, ct)));
+
+        admin.MapGet("/bots/{id:guid}", async Task<Results<Ok<AdminBotDetail>, NotFound>> (
+            Guid id, IBotSignalService bots, CancellationToken ct) =>
+            await bots.BotAsync(id, ct) is { } bot ? TypedResults.Ok(bot) : TypedResults.NotFound());
 
         admin.MapGet("/players/{id:guid}", async Task<Results<Ok<AdminPlayerDetail>, NotFound>> (
             Guid id, IAdminService players, CancellationToken ct) =>
@@ -237,6 +258,21 @@ public static class AdminEndpoints
             connections.Disconnect(id);
             logger.LogInformation(
                 "Admin at {IpAddress} banned player {PlayerId}, reason: {Reason}", Address(context), id, request.Reason);
+            return TypedResults.NoContent();
+        });
+
+        admin.MapPost("/players/{id:guid}/logout", async Task<Results<NoContent, NotFound, BadRequest<ErrorResponse>>> (
+            Guid id, IAdminService players, PlayerConnections connections,
+            HttpContext context, ILogger<AdminLog> logger) =>
+        {
+            var result = await players.SignOutAsync(id);
+            if (!result.Succeeded)
+            {
+                return Refused(result);
+            }
+
+            connections.Disconnect(id);
+            logger.LogInformation("Admin at {IpAddress} signed out player {PlayerId}", Address(context), id);
             return TypedResults.NoContent();
         });
 

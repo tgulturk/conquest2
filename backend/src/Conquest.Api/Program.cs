@@ -15,6 +15,12 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCookieSecurity(builder.Environment);
 builder.Services.AddAdminSecurity(builder.Environment);
 builder.Services.AddRateLimits();
+builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(5));
+builder.Services.AddTransient<TurnstileFilter>();
+builder.Services.AddSingleton<DecoyBait>();
+builder.Services.AddTransient<DecoyFilter>();
+builder.Services.AddSingleton<ChallengeGate>();
+builder.Services.AddTransient<ChallengeFilter>();
 builder.Services.AddRealtime();
 
 if (!generatingDocument)
@@ -49,6 +55,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UsePlayerRateLimit();
 app.UseCsrfProtection();
+app.UseBotSignals();
 
 if (app.Environment.IsDevelopment())
 {
@@ -62,6 +69,8 @@ app.MapVillages();
 app.MapPlayers();
 app.MapClans();
 app.MapPush();
+app.MapTelemetry();
+app.MapChallenge();
 app.MapAdmin();
 app.MapHub<GameHub>(GameHub.Path);
 

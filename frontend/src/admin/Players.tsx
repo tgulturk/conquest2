@@ -2,10 +2,32 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { confirm } from '../confirm'
 import { tr } from '../i18n/tr'
-import { ban, getPlayer, getPlayers, unban, type Player } from './api'
+import { ban, getPlayer, getPlayers, signOutPlayer, unban, type Player } from './api'
 import { dateTime, useCommand, useLive } from './hooks'
 import { Badge, PageHead, Pager } from './shared'
 import { VillageCard } from './VillageCard'
+
+/** Ends the player's sessions; they sign in again, and nothing else changes. */
+function SignOutControl({ player }: { player: Player }) {
+  const { error, busy, run } = useCommand(() => {})
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          if (await confirm(tr.admin.confirmForceLogout.replace('{name}', player.userName))) {
+            await run(() => signOutPlayer(player.id))
+          }
+        }}
+      >
+        {tr.admin.forceLogout}
+      </button>
+      {error && <span className="error">{error}</span>}
+    </>
+  )
+}
 
 function BanControl({ player, reload }: { player: Player; reload: () => void }) {
   const { error, busy, run } = useCommand(reload)
@@ -120,6 +142,7 @@ export function PlayerList() {
                       <LastLogin player={player} />
                     </td>
                     <td data-label={tr.admin.banStatus}>
+                      <SignOutControl player={player} />
                       <BanControl player={player} reload={reload} />
                     </td>
                   </tr>
@@ -170,7 +193,8 @@ export function PlayerPage() {
         </div>
       </header>
       <div className="admin-card admin-ban-card">
-        <BanControl player={player} reload={reload} />
+        <SignOutControl player={player} />
+                      <BanControl player={player} reload={reload} />
       </div>
 
       <p className="admin-lastline">

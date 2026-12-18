@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddHostedService<OutboxWorker>();
         services.AddHostedService<PushWorker>();
         services.AddHostedService<AccountCleanupWorker>();
+        services.AddHostedService<RequestSampleWorker>();
         return services;
     }
 }

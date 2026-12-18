@@ -289,6 +289,30 @@
         }
       }
     },
+    "/api/telemetry/beat": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/challenge": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/catalkopru/login": {
       "post": {
         "tags": [
@@ -333,6 +357,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CsrfResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/turnstile": {
+      "get": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnstileResponse"
                 }
               }
             }
@@ -3055,6 +3098,112 @@
         }
       }
     },
+    "/api/catalkopru/bot-settings": {
+      "get": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBotSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BotSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/catalkopru/bots": {
+      "get": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBotPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalkopru/bots/{id}": {
+      "get": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBotDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/catalkopru/players/{id}": {
       "get": {
         "tags": [
@@ -3684,6 +3833,42 @@
         }
       }
     },
+    "/api/catalkopru/players/{id}/logout": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/catalkopru/players/{id}/unban": {
       "post": {
         "tags": [
@@ -3753,6 +3938,237 @@
             "items": {
               "$ref": "#/components/schemas/LoginEntry"
             }
+          }
+        }
+      },
+      "AdminBot": {
+        "required": [
+          "playerId",
+          "player",
+          "score",
+          "reasons",
+          "commands",
+          "beats",
+          "activeHours",
+          "lastSeen",
+          "commandsPerHour",
+          "peakPerHour",
+          "attacks",
+          "targets"
+        ],
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "player": {
+            "type": "string"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "commands": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "beats": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "activeHours": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "commandsPerHour": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "peakPerHour": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "attacks": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "targets": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AdminBotDetail": {
+        "required": [
+          "bot",
+          "addresses",
+          "userAgents",
+          "hourly",
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "bot": {
+            "$ref": "#/components/schemas/AdminBot"
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBotValue"
+            }
+          },
+          "userAgents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBotValue"
+            }
+          },
+          "hourly": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBotEvent"
+            }
+          }
+        }
+      },
+      "AdminBotEvent": {
+        "required": [
+          "at",
+          "kind",
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminBotPage": {
+        "required": [
+          "total",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBot"
+            }
+          }
+        }
+      },
+      "AdminBotSettings": {
+        "required": [
+          "challenge",
+          "decoys"
+        ],
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "boolean"
+          },
+          "decoys": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminBotValue": {
+        "required": [
+          "value",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -4943,6 +5359,21 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "BotSettingsRequest": {
+        "required": [
+          "challenge",
+          "decoys"
+        ],
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "boolean"
+          },
+          "decoys": {
+            "type": "boolean"
           }
         }
       },
@@ -7503,6 +7934,20 @@
           }
         }
       },
+      "TurnstileResponse": {
+        "required": [
+          "siteKey"
+        ],
+        "type": "object",
+        "properties": {
+          "siteKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "UnitResponse": {
         "required": [
           "id",
@@ -7821,6 +8266,16 @@
             "items": {
               "$ref": "#/components/schemas/TradeResponse"
             }
+          },
+          "stock": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ResourcesResponse"
+              }
+            ]
           }
         }
       }

@@ -27,6 +27,8 @@ public static class AuthEndpoints
         auth.MapGet("/csrf", (IAntiforgery antiforgery, HttpContext context) =>
             TypedResults.Ok(new CsrfResponse(antiforgery.GetAndStoreTokens(context).RequestToken!)));
 
+        auth.MapGet("/turnstile", (TurnstileVerifier turnstile) => TypedResults.Ok(new TurnstileResponse(turnstile.SiteKey)));
+
         auth.MapGet("/me", (ClaimsPrincipal user) => TypedResults.Ok(new MeResponse(user.Identity!.Name!)))
             .RequireAuthorization();
 
@@ -40,7 +42,8 @@ public static class AuthEndpoints
 
         limited.MapPost("/register", async (RegisterRequest request, IAccountService accounts, CancellationToken ct) =>
             ToResult(await accounts.RegisterAsync(
-                request.UserName ?? "", request.Email ?? "", request.Password ?? "", ct)));
+                request.UserName ?? "", request.Email ?? "", request.Password ?? "", ct)))
+            .AddEndpointFilter<TurnstileFilter>();
 
         limited.MapPost("/confirm-email", async (ConfirmEmailRequest request, IAccountService accounts) =>
             ToResult(await accounts.ConfirmEmailAsync(request.UserId, request.Token ?? "")));
@@ -61,7 +64,7 @@ public static class AuthEndpoints
             return outcome == SignInOutcome.Success
                 ? TypedResults.NoContent()
                 : TypedResults.Json(new ErrorResponse([outcome.ToString()]), statusCode: StatusCodes.Status401Unauthorized);
-        }).Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
+        }).AddEndpointFilter<TurnstileFilter>().Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
 
         limited.MapPost("/forgot-password", async (
             EmailRequest request, IAccountService accounts, CancellationToken ct) =>

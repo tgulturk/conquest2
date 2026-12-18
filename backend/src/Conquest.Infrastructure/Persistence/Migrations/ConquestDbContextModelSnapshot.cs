@@ -703,10 +703,26 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            MapSize = 50,
+                            MapSize = 100,
                             Name = "Dünya 1",
                             Speed = 1.0
                         });
+                });
+
+            modelBuilder.Entity("Conquest.Infrastructure.Persistence.AppSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("AppSettings");
                 });
 
             modelBuilder.Entity("Conquest.Infrastructure.Persistence.Feedback", b =>
@@ -903,6 +919,56 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("PushSubscriptions");
+                });
+
+            modelBuilder.Entity("Conquest.Infrastructure.Persistence.RequestLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("BrowserHeaders")
+                        .HasColumnType("boolean");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("ScriptAgent")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At");
+
+                    b.HasIndex("UserId", "At");
+
+                    b.ToTable("RequestLogs");
                 });
 
             modelBuilder.Entity("Conquest.Infrastructure.Persistence.User", b =>
@@ -1466,6 +1532,15 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Conquest.Infrastructure.Persistence.PushSubscription", b =>
+                {
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Conquest.Infrastructure.Persistence.RequestLog", b =>
                 {
                     b.HasOne("Conquest.Infrastructure.Persistence.User", null)
                         .WithMany()

@@ -10,7 +10,7 @@ namespace Conquest.Infrastructure.Accounts;
 
 internal sealed class AdminService(
     ConquestDbContext db, UserManager<User> users, TimeProvider time,
-    IVillageService villages, IEventProcessor events, IVillageNotifier notifier) : IAdminService
+    IVillageService villages, IEventProcessor events, IVillageNotifier notifier, RuntimeSettings settings) : IAdminService
 {
     private const int PageSize = 50;
     private const int Attempts = 3;
@@ -81,6 +81,33 @@ internal sealed class AdminService(
             .Select(r => new AdminFeedback(
                 r.Feedback.Id, r.Feedback.UserId, r.Player, r.Feedback.Kind.ToString(), r.Feedback.Body, r.Feedback.CreatedAt))
             .ToList());
+    }
+
+    public async Task<AdminBotSettings> BotSettingsAsync() => new(settings.ChallengeEnabled, settings.DecoysEnabled);
+
+    public async Task SetBotSettingsAsync(AdminBotSettings wanted, CancellationToken cancellationToken)
+    {
+        var values = new Dictionary<string, string>
+        {
+            [RuntimeSettings.Challenge] = wanted.Challenge.ToString(),
+            [RuntimeSettings.Decoys] = wanted.Decoys.ToString(),
+        };
+
+        foreach (var (key, value) in values)
+        {
+            var row = await db.AppSettings.SingleOrDefaultAsync(s => s.Key == key, cancellationToken);
+            if (row is null)
+            {
+                db.AppSettings.Add(new AppSetting { Key = key, Value = value });
+            }
+            else
+            {
+                row.Value = value;
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        settings.Apply(values);
     }
 
     public async Task<AdminWorld> WorldAsync(CancellationToken cancellationToken) =>
@@ -444,6 +471,17 @@ internal sealed class AdminService(
 
         // Saves all of the above with the new stamp, which is what ends the sessions already open:
         // the check of the cookie looks at the stamp and not at the lockout.
+        return Result(await users.UpdateSecurityStampAsync(user));
+    }
+
+    public async Task<AccountResult> SignOutAsync(Guid userId)
+    {
+        if (await users.FindByIdAsync(userId.ToString()) is not { } user)
+        {
+            return AccountResult.Failed("NotFound");
+        }
+
+        // The stamp is checked on every request, so the open sessions end at once.
         return Result(await users.UpdateSecurityStampAsync(user));
     }
 

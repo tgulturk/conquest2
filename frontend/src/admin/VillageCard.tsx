@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { errorText } from '../errorText'
-import { resources } from '../format'
+import { army, resources } from '../format'
 import { tr } from '../i18n/tr'
 import { getVillage, setBuildings, setResources, setUnits, type VillageDetail } from './api'
 import { useLive } from './hooks'
+import { VillageLink } from './shared'
 
 const buildingIds = Object.keys(tr.buildingNames).map(Number)
 const unitIds = Object.keys(tr.unitNames).map(Number)
@@ -135,6 +136,29 @@ function Editor({ village, reload }: { village: VillageDetail; reload: () => voi
         reload={reload}
         save={async (counts) => setUnits(id, counts)}
       />
+      <section className="admin-readonly">
+        <h4>{tr.admin.troopsOutside}</h4>
+        <p>
+          <small>{tr.admin.readOnly}</small>
+        </p>
+        <p>
+          {tr.admin.marching}: {army(village.marching)}
+        </p>
+        {village.abroad.length === 0 ? (
+          <p>
+            {tr.admin.abroad}: {tr.none}
+          </p>
+        ) : (
+          <ul className="admin-list">
+            {village.abroad.map((stay) => (
+              <li key={stay.id}>
+                <VillageLink village={stay.village} />
+                <span>{army(stay.units)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <Section
         title={tr.admin.buildingLevels}
         labels={buildingIds.map((buildingId) => tr.buildingNames[buildingId as keyof typeof tr.buildingNames])}

@@ -10,6 +10,9 @@ public interface IAdminService
 
     Task<AccountResult> UnbanAsync(Guid userId);
 
+    /// <summary>Ends every session of the player, who has to sign in again. Nothing else changes.</summary>
+    Task<AccountResult> SignOutAsync(Guid userId);
+
     /// <summary>Null when there is no such player.</summary>
     Task<AdminPlayerDetail?> PlayerAsync(Guid userId, CancellationToken cancellationToken);
 
@@ -38,6 +41,11 @@ public interface IAdminService
 
     /// <summary>What players sent in through the bug button, the newest first.</summary>
     Task<AdminFeedbackPage> FeedbackAsync(int page, CancellationToken cancellationToken);
+
+    Task<AdminBotSettings> BotSettingsAsync();
+
+    /// <summary>Takes hold at once on this server and within seconds on any other.</summary>
+    Task SetBotSettingsAsync(AdminBotSettings settings, CancellationToken cancellationToken);
 
     Task<AdminWorld> WorldAsync(CancellationToken cancellationToken);
 

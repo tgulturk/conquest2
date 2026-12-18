@@ -50,6 +50,34 @@ public sealed class Feedback
     public DateTimeOffset CreatedAt { get; set; }
 }
 
+/// <summary>A switch the admin sets in the panel. What is not here falls back to the configuration.</summary>
+public sealed class AppSetting
+{
+    public const int MaxKeyLength = 50;
+    public const int MaxValueLength = 200;
+
+    public required string Key { get; set; }
+    public required string Value { get; set; }
+}
+
+/// <summary>One request of a signed-in player, kept for a few days to tell people from programs.</summary>
+public sealed class RequestLog
+{
+    public const int MaxPathLength = 100;
+    public const int MaxUserAgentLength = 200;
+
+    public long Id { get; set; }
+    public Guid UserId { get; set; }
+    public DateTimeOffset At { get; set; }
+    public Conquest.Domain.SampleKind Kind { get; set; }
+    public required string Method { get; set; }
+    public required string Path { get; set; }
+    public string? Address { get; set; }
+    public string? UserAgent { get; set; }
+    public bool BrowserHeaders { get; set; }
+    public bool ScriptAgent { get; set; }
+}
+
 public sealed class LoginRecord
 {
     public long Id { get; set; }

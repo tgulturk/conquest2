@@ -11,6 +11,7 @@ export default function Login({ onSignedIn }: { onSignedIn: () => Promise<void> 
 
   return (
     <AuthForm
+      captcha
       title={tr.login}
       submit={tr.login}
       fields={[
@@ -18,7 +19,7 @@ export default function Login({ onSignedIn }: { onSignedIn: () => Promise<void> 
         { name: 'password', label: tr.password, type: 'password', autoComplete: 'current-password' },
       ]}
       onSubmit={async (v) => {
-        await login({ userNameOrEmail: v.userNameOrEmail, password: v.password })
+        await login({ userNameOrEmail: v.userNameOrEmail, password: v.password }, v.turnstile)
         await onSignedIn()
       }}
       errorAction={(codes, v) => {

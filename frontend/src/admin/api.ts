@@ -13,6 +13,8 @@ export type Report = Schemas['AdminReport']
 export type ReportPage = Schemas['AdminReportPage']
 export type Resources = Schemas['AdminResources']
 export type FeedbackPage = Schemas['AdminFeedbackPage']
+export type BotPage = Schemas['AdminBotPage']
+export type BotDetail = Schemas['AdminBotDetail']
 type World = Schemas['AdminWorld']
 
 const root = '/api/catalkopru'
@@ -79,6 +81,7 @@ export const getPlayers = (search: string, page: number) =>
 export const getPlayer = (id: string) => get<PlayerDetail>(`/players/${id}`)
 export const ban = (id: string, reason: string) => post(`/players/${id}/ban`, { reason: reason || null })
 export const unban = (id: string) => post(`/players/${id}/unban`)
+export const signOutPlayer = (id: string) => post(`/players/${id}/logout`)
 
 export const getVillage = (id: string) => get<VillageDetail>(`/villages/${id}`)
 export const setResources = (id: string, resources: Resources) => post(`/villages/${id}/resources`, resources)
@@ -96,6 +99,13 @@ export const getReports = (kind: string, player: string, page: number) =>
   get<ReportPage>(`/reports?${new URLSearchParams({ kind, player, page: String(page) })}`)
 
 export const getFeedback = (page: number) => get<FeedbackPage>(`/feedback?page=${page}`)
+
+export const getBots = (page: number) => get<BotPage>(`/bots?page=${page}`)
+export const getBot = (id: string) => get<BotDetail>(`/bots/${id}`)
+
+export type BotSettings = Schemas['AdminBotSettings']
+export const getBotSettings = () => get<BotSettings>('/bot-settings')
+export const setBotSettings = (settings: BotSettings) => post('/bot-settings', settings)
 
 export const getWorld = () => get<World>('/world')
 export const setSpeed = (speed: number) => post('/world/speed', { speed })

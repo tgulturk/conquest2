@@ -6,6 +6,7 @@ import { errorText } from '../errorText'
 import { tr } from '../i18n/tr'
 import Splash from '../Splash'
 import { getWorld, hasSession, login, logout, onSignedOut, setSpeed } from './api'
+import { BotList, BotPage } from './Bots'
 import Feedback from './Feedback'
 import Movements from './Movements'
 import Reports from './Reports'
@@ -19,6 +20,7 @@ const icons = {
   movements: 'M5 21V4m0 0h11l-2 4 2 4H5',
   reports: 'M7 3h8l4 4v14H7zM14 3v5h5M10 12h6M10 16h6',
   feedback: 'M4 5h16v11H9l-5 4z',
+  bots: 'M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6zM9 12l2 2 4-4',
   world: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.500 5.600 12 3',
 }
 
@@ -135,6 +137,10 @@ export default function AdminApp() {
               <Icon name="feedback" />
               {tr.admin.feedback}
             </NavLink>
+            <NavLink to="/botlar">
+              <Icon name="bots" />
+              {tr.admin.bots}
+            </NavLink>
             <NavLink to="/dunya">
               <Icon name="world" />
               {tr.admin.world}
@@ -168,6 +174,8 @@ export default function AdminApp() {
               <Route path="/hareketler" element={<Movements />} />
               <Route path="/raporlar" element={<Reports />} />
               <Route path="/bildirimler" element={<Feedback />} />
+              <Route path="/botlar" element={<BotList />} />
+              <Route path="/botlar/:id" element={<BotPage />} />
               <Route path="/dunya" element={<World />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

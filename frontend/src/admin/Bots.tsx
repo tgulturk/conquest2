@@ -1,0 +1,215 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import Empty from '../Empty'
+import { tr } from '../i18n/tr'
+import { confirm } from '../confirm'
+import { getBot, getBots, getBotSettings, setBotSettings, type BotSettings } from './api'
+import { dateTime, useCommand, useLive } from './hooks'
+import { Badge, PageHead, Pager } from './shared'
+
+const tone = (value: number | string) => {
+  const score = Number(value)
+  return score >= 60 ? 'bad' : score >= 30 ? 'warn' : 'neutral'
+}
+
+function Reasons({ codes }: { codes: string[] }) {
+  if (codes.length === 0) return <>{tr.admin.botNone}</>
+  return (
+    <ul>
+      {codes.map((code) => (
+        <li key={code}>{tr.admin.botReason[code] ?? code}</li>
+      ))}
+    </ul>
+  )
+}
+
+function Switches() {
+  const { data, error: loadError, reload } = useLive(getBotSettings, 'bot-settings')
+  const { error, busy, run } = useCommand(reload)
+
+  if (!data) return loadError ? <p className="error">{loadError}</p> : null
+
+  const change = async (next: BotSettings) => {
+    if (next.decoys && !data.decoys && !(await confirm(tr.admin.confirmDecoysOn))) return
+    await run(() => setBotSettings(next))
+  }
+
+  return (
+    <div className="admin-card">
+      <h3>{tr.admin.botSettings}</h3>
+      <label>
+        <input
+          type="checkbox"
+          checked={data.challenge}
+          disabled={busy}
+          onChange={(event) => change({ ...data, challenge: event.target.checked })}
+        />{' '}
+        {tr.admin.botChallenge}
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={data.decoys}
+          disabled={busy}
+          onChange={(event) => change({ ...data, decoys: event.target.checked })}
+        />{' '}
+        {tr.admin.botDecoys}
+      </label>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function BotList() {
+  const [page, setPage] = useState(1)
+  const { data, error } = useLive(() => getBots(page), `bots ${page}`)
+
+  return (
+    <>
+      <PageHead title={tr.admin.bots} total={data?.total} hint={tr.admin.botHint} />
+      <Switches />
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {data?.items.length === 0 && <Empty text={tr.admin.noBots} />}
+      {data && data.items.length > 0 && (
+        <>
+          <div className="admin-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>{tr.player}</th>
+                  <th>{tr.admin.botScore}</th>
+                  <th>{tr.admin.botReasons}</th>
+                  <th>{tr.admin.botCommands}</th>
+                  <th>{tr.admin.botPerHour}</th>
+                  <th>{tr.admin.botAttacks}</th>
+                  <th>{tr.admin.botBeats}</th>
+                  <th>{tr.admin.botHours}</th>
+                  <th>{tr.admin.botLastSeen}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((bot) => (
+                  <tr key={bot.playerId}>
+                    <td data-label={tr.player}>
+                      <Link to={`/botlar/${bot.playerId}`}>{bot.player}</Link>
+                    </td>
+                    <td data-label={tr.admin.botScore}>
+                      <Badge tone={tone(bot.score)}>{bot.score}</Badge>
+                    </td>
+                    <td data-label={tr.admin.botReasons}>
+                      <Reasons codes={bot.reasons} />
+                    </td>
+                    <td data-label={tr.admin.botCommands}>{bot.commands}</td>
+                    <td data-label={tr.admin.botPerHour}>
+                      {bot.commandsPerHour} ({bot.peakPerHour})
+                    </td>
+                    <td data-label={tr.admin.botAttacks}>
+                      {bot.attacks} ({bot.targets})
+                    </td>
+                    <td data-label={tr.admin.botBeats}>{bot.beats}</td>
+                    <td data-label={tr.admin.botHours}>{bot.activeHours}</td>
+                    <td data-label={tr.admin.botLastSeen}>{dateTime(bot.lastSeen)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} total={data.total} pageSize={data.pageSize} onChange={setPage} />
+        </>
+      )}
+    </>
+  )
+}
+
+export function BotPage() {
+  const { id = '' } = useParams()
+  const { data, error } = useLive(() => getBot(id), `bot ${id}`)
+
+  return (
+    <>
+      <PageHead title={data?.bot.player ?? tr.admin.bots} />
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {data && (
+        <>
+          <p>
+            <Badge tone={tone(data.bot.score)}>{data.bot.score}</Badge>{' '}
+            <Link to={`/oyuncular/${data.bot.playerId}`}>{tr.admin.openPlayer}</Link>
+          </p>
+          <Reasons codes={data.bot.reasons} />
+          <h3>{tr.admin.botHourly}</h3>
+          <Hourly utc={data.hourly.map(Number)} />
+          <h3>{tr.admin.botEvents}</h3>
+          {data.events.length === 0 ? (
+            <p>{tr.admin.botNoEvents}</p>
+          ) : (
+            <div className="admin-scroll">
+              <table className="admin-table">
+                <tbody>
+                  {data.events.map((event, index) => (
+                    <tr key={index}>
+                      <td>{dateTime(event.at)}</td>
+                      <td>{tr.admin.botEventKinds[event.kind] ?? event.kind}</td>
+                      <td>{event.path}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <h3>{tr.admin.botAddresses}</h3>
+          <ValueTable values={data.addresses} />
+          <h3>{tr.admin.botAgents}</h3>
+          <ValueTable values={data.userAgents} />
+        </>
+      )}
+    </>
+  )
+}
+
+const shift = -new Date().getTimezoneOffset() / 60
+
+/** Commands per hour of the day as bars. The server counts by UTC hour; this turns them to the admin's clock. */
+function Hourly({ utc }: { utc: number[] }) {
+  const local = utc.map((_, hour) => utc[(((hour - shift) % 24) + 24) % 24])
+  const top = Math.max(1, ...local)
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 90 }}>
+      {local.map((count, hour) => (
+        <div key={hour} title={`${hour}:00 — ${count}`} style={{ flex: 1, textAlign: 'center', fontSize: 10 }}>
+          <div style={{ height: Math.max(1, (count / top) * 70), background: count ? '#c9a24a' : '#444' }} />
+          {hour}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ValueTable({ values }: { values: { value: string; count: number | string }[] }) {
+  return (
+    <div className="admin-scroll">
+      <table className="admin-table">
+        <tbody>
+          {values.map((v) => (
+            <tr key={v.value}>
+              <td>{v.value || tr.admin.botNone}</td>
+              <td>{v.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

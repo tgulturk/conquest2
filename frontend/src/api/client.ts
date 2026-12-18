@@ -32,12 +32,23 @@ export class ApiError extends Error {
   }
 }
 
+// The game was closed for maintenance while this page was open: a reload lands on the countdown.
+// Once per ten seconds at most, so that a closed game without a launch time cannot make a loop.
+function reloadOnClosedGame() {
+  const last = Number(sessionStorage.getItem('closedReloadAt') ?? 0)
+  if (Date.now() - last < 10_000) return
+  sessionStorage.setItem('closedReloadAt', String(Date.now()))
+  window.location.reload()
+}
+
 async function read<T>(response: Response): Promise<T> {
   if (response.status === 429) throw new ApiError(['TooManyRequests'])
 
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as Partial<Schemas['ErrorResponse']> | null
-    throw new ApiError(body?.errors ?? ['Unknown'])
+    const errors = body?.errors ?? ['Unknown']
+    if (errors.includes('NotLaunched')) reloadOnClosedGame()
+    throw new ApiError(errors)
   }
 
   return (response.status === 204 ? undefined : await response.json()) as T

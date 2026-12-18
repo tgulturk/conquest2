@@ -199,10 +199,10 @@ public sealed class PushTests : ConstructionTest
         var (other, away) = await Player("Other");
         await Succeeds(Subscribe(deniz, Browser()));
         await With(db => db.Villages.Where(v => v.Id == away.Id)
-            .ExecuteUpdateAsync(set => set.SetProperty(v => v.Units, new[] { 10, 0, 0, 0, 0, 0, 0, 0, 0 })));
+            .ExecuteUpdateAsync(set => set.SetProperty(v => v.Units, new[] { 10, 0, 0, 0, 0, 0, 0, 0, 0, 0 })));
 
         await Succeeds(Post(other, $"/api/villages/{away.Id}/attacks",
-            new { x = home.X, y = home.Y, units = new[] { 10, 0, 0, 0, 0, 0, 0, 0, 0 } }));
+            new { x = home.X, y = home.Y, units = new[] { 10, 0, 0, 0, 0, 0, 0, 0, 0, 0 } }));
         Assert.Equal(["Saldırı geliyor!"], await Queued());
     }
 
@@ -218,7 +218,7 @@ public sealed class PushTests : ConstructionTest
             db.Movements.Add(new ArmyMovement
             {
                 VillageId = away.Id, TargetVillageId = home.Id, Support = true,
-                Units = [5, 0, 0, 0, 0, 0, 0, 0, 0], SentAt = due.AddMinutes(-5), DueAt = due, TravelSeconds = 300,
+                Units = [5, 0, 0, 0, 0, 0, 0, 0, 0, 0], SentAt = due.AddMinutes(-5), DueAt = due, TravelSeconds = 300,
             });
             return await db.SaveChangesAsync();
         });

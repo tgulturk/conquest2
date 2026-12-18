@@ -45,8 +45,11 @@ public sealed class ConquestTests : ConstructionTest
             var taken = (await db.Villages.Select(v => new { v.X, v.Y }).ToListAsync())
                 .Select(v => (v.X, v.Y)).ToHashSet();
             var x = Enumerable.Range(0, 50).First(x => !taken.Contains((x, 49)));
-            db.Villages.Add(Village.Found(World.DefaultId, owner, "İkinci", x, 49, Clock.GetUtcNow()));
+            // The new village is the capital, so that the first one can be taken like any other.
+            db.Villages.Add(Village.Found(World.DefaultId, owner, "İkinci", x, 49, Clock.GetUtcNow(), capital: true));
             await db.SaveChangesAsync();
+            await db.Villages.Where(v => v.Id == first.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(v => v.IsCapital, false));
         });
     }
 
@@ -112,6 +115,32 @@ public sealed class ConquestTests : ConstructionTest
         await March();
 
         Assert.Equal(1, (await VillageOf(other)).Loyalty);
+        Assert.Single(await Villages(deniz));
+    }
+
+    [Fact]
+    public async Task A_capital_cannot_be_taken_however_many_villages_the_owner_has()
+    {
+        var (deniz, home) = await Player("Deniz");
+        var (other, away) = await Player("Other");
+        await Garrison(home, (UnitIds.Axeman, 50), (UnitIds.Missionary, 1));
+        await Disloyal(away);
+        await Db(async db =>
+        {
+            var taken = (await db.Villages.Select(v => new { v.X, v.Y }).ToListAsync())
+                .Select(v => (v.X, v.Y)).ToHashSet();
+            var x = Enumerable.Range(0, 50).First(x => !taken.Contains((x, 49)));
+            var owner = (await db.Villages.SingleAsync(v => v.Id == away.Id)).OwnerId!.Value;
+            db.Villages.Add(Village.Found(World.DefaultId, owner, "İkinci", x, 49, Clock.GetUtcNow()));
+            await db.SaveChangesAsync();
+        });
+
+        await Succeeds(Attack(deniz, home, away, (UnitIds.Axeman, 50), (UnitIds.Missionary, 1)));
+        await March();
+
+        var theirs = await Villages(other);
+        Assert.Equal(2, theirs.Count);
+        Assert.Equal(1, theirs.Single(v => v.Id == away.Id).Loyalty);
         Assert.Single(await Villages(deniz));
     }
 

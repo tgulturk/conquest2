@@ -269,15 +269,18 @@ public sealed class SupportTests : ConstructionTest
         var (deniz, home) = await Player("Deniz");
         var (kaya, away) = await Player("Kaya");
         var (_, camp) = await Player("Boss");
-        // Kaya needs a second village, or hers could not be taken.
+        // Kaya's capital is another village, or this one could not be taken.
         var kayaId = Guid.Empty;
         await Db(async db =>
         {
             kayaId = (await db.Villages.SingleAsync(v => v.Id == away.Id)).OwnerId!.Value;
             var taken = (await db.Villages.Select(v => new { v.X, v.Y }).ToListAsync()).Select(v => (v.X, v.Y)).ToHashSet();
             var x = Enumerable.Range(0, 50).First(x => !taken.Contains((x, 49)));
-            db.Villages.Add(Village.Found(Conquest.Domain.World.DefaultId, kayaId, "İkinci", x, 49, Clock.GetUtcNow()));
+            db.Villages.Add(Village.Found(
+                Conquest.Domain.World.DefaultId, kayaId, "İkinci", x, 49, Clock.GetUtcNow(), capital: true));
             await db.SaveChangesAsync();
+            await db.Villages.Where(v => v.Id == away.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(v => v.IsCapital, false));
         });
         await SetUnits(away, (UnitIds.Spearman, 6));
         await Station(kaya, away, camp, (UnitIds.Spearman, 5));

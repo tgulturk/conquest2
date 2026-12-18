@@ -76,8 +76,10 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             village.Ignore(v => v.Merchants);
             village.Ignore(v => v.PopulationCapacity);
             // Villages founded before there were units start with none of each.
-            village.Property(v => v.Units).HasDefaultValueSql("'{0,0,0,0,0,0,0,0,0}'");
+            village.Property(v => v.Units).HasDefaultValueSql("'{0,0,0,0,0,0,0,0,0,0}'");
             village.Property(v => v.Researched).HasDefaultValueSql("'{}'");
+            village.Property(v => v.IsCapital).HasDefaultValue(false);
+            village.Property(v => v.HasFounded).HasDefaultValue(false);
             village.HasIndex(v => new { v.WorldId, v.X, v.Y }).IsUnique();
             village.HasIndex(v => v.OwnerId);
             village.HasOne<World>().WithMany().HasForeignKey(v => v.WorldId).OnDelete(DeleteBehavior.Restrict);
@@ -116,6 +118,7 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             movement.Property(m => m.TargetVillageId).HasColumnName("TargetVillageId");
             movement.Property(m => m.Returning).HasColumnName("Returning");
             movement.Property(m => m.Support).HasDefaultValue(false);
+            movement.Property(m => m.Founding).HasDefaultValue(false);
             movement.Property(m => m.SentAt).HasColumnName("SentAt");
             movement.Property(m => m.TravelSeconds).HasColumnName("TravelSeconds");
             movement.Property(m => m.Wood).HasColumnName("ArmyMovement_Wood");

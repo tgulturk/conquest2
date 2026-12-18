@@ -1723,6 +1723,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/villages/{villageId}/foundings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    villageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FoundRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/villages/{villageId}/stationed/{stationedId}": {
         parameters: {
             query?: never;
@@ -5611,6 +5677,12 @@ export interface components {
             kind: string;
             body: string;
         };
+        FoundRequest: {
+            /** Format: int32 */
+            x: number | string;
+            /** Format: int32 */
+            y: number | string;
+        };
         HealthResponse: {
             status: string;
             database: string;
@@ -5710,6 +5782,8 @@ export interface components {
             /** Format: double */
             recallSecondsLeft: number | string;
             support: boolean;
+            /** @default false */
+            founding: boolean;
         };
         NewsItem: {
             /** Format: int64 */
@@ -6114,6 +6188,10 @@ export interface components {
             merchants: components["schemas"]["MerchantsResponse"];
             trades: components["schemas"]["TradeResponse"][];
             stock?: null | components["schemas"]["ResourcesResponse"];
+            /** @default false */
+            capital: boolean;
+            /** @default false */
+            founded: boolean;
         };
     };
     responses: never;

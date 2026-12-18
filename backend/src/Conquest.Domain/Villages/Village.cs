@@ -41,6 +41,18 @@ public sealed partial class Village
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    /// <summary>
+    /// A player's first village. Nobody can take it: a missionary that gets through only moves its loyalty.
+    /// Villages the player founds or conquers later are not capitals.
+    /// </summary>
+    public bool IsCapital { get; set; }
+
+    /// <summary>
+    /// This village has founded a village, and cannot found another. The right stays spent whatever happens to
+    /// the new village, and it stays with the village if somebody takes it.
+    /// </summary>
+    public bool HasFounded { get; set; }
+
     /// <summary>Optimistic concurrency token, so the same resources cannot be spent twice.</summary>
     public uint Version { get; set; }
 
@@ -231,7 +243,8 @@ public sealed partial class Village
         }
     }
 
-    public static Village Found(int worldId, Guid ownerId, string name, int x, int y, DateTimeOffset now)
+    public static Village Found(
+        int worldId, Guid ownerId, string name, int x, int y, DateTimeOffset now, bool capital = false)
     {
         var id = Guid.CreateVersion7(now);
 
@@ -245,6 +258,7 @@ public sealed partial class Village
             Y = y,
             Loyalty = StartingLoyalty,
             LoyaltyChangedAt = now,
+            IsCapital = capital,
             Wood = StartingResource,
             Clay = StartingResource,
             Iron = StartingResource,
@@ -292,6 +306,8 @@ public sealed partial class Village
         }
 
         OwnerId = newOwnerId;
+        // Only a bandit village can be a former capital here: the capital of a living player is never taken.
+        IsCapital = false;
         Loyalty = ConqueredLoyalty;
         LoyaltyChangedAt = at;
         Units = Army.None();

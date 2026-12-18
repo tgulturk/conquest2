@@ -57,6 +57,7 @@ export const unitPictures: Record<number, Picture> = {
   7: unit('missionary'),
   8: unit('ram'),
   9: unit('catapult'),
+  10: unit('settler'),
 }
 
 export const navPictures = {

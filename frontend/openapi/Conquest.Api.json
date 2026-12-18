@@ -1303,6 +1303,69 @@
         }
       }
     },
+    "/api/villages/{villageId}/foundings": {
+      "post": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/villages/{villageId}/stationed/{stationedId}": {
       "delete": {
         "tags": [
@@ -6312,6 +6375,31 @@
           }
         }
       },
+      "FoundRequest": {
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "y": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "HealthResponse": {
         "required": [
           "status",
@@ -6742,6 +6830,10 @@
           },
           "support": {
             "type": "boolean"
+          },
+          "founding": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -8603,6 +8695,14 @@
                 "$ref": "#/components/schemas/ResourcesResponse"
               }
             ]
+          },
+          "capital": {
+            "type": "boolean",
+            "default": false
+          },
+          "founded": {
+            "type": "boolean",
+            "default": false
           }
         }
       }

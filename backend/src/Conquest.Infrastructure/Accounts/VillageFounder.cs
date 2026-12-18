@@ -50,7 +50,7 @@ internal sealed class VillageFounder(ConquestDbContext db, TimeProvider time)
             }
 
             var (cellX, cellY) = ChooseSlot(free, world.MapSize);
-            db.Villages.Add(Village.Found(world.Id, ownerId, $"{ownerName} köyü", cellX, cellY, time.GetUtcNow()));
+            db.Villages.Add(Village.Found(world.Id, ownerId, $"{ownerName} köyü", cellX, cellY, time.GetUtcNow(), capital: true));
 
             try
             {

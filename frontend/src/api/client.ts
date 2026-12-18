@@ -159,6 +159,9 @@ export const attack = (villageId: string, request: Schemas['AttackRequest']) =>
   post(`/api/villages/${villageId}/attacks`, request)
 export const recall = (villageId: string, movementId: number) =>
   send('DELETE', `/api/villages/${villageId}/attacks/${movementId}`)
+/** Sends the village's settler to found a village on the empty clearing at (x, y). */
+export const foundVillage = (villageId: string, request: Schemas['FoundRequest']) =>
+  post(`/api/villages/${villageId}/foundings`, request)
 export const simulate = (request: Schemas['SimulationRequest']) =>
   send<Schemas['SimulationResponse']>('POST', '/api/simulations', request)
 export const support = (villageId: string, request: Schemas['SupportRequest']) =>

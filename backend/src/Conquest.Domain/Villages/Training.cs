@@ -26,6 +26,8 @@ public enum TrainError
     NotEnoughPopulation,
     MissionaryLimit,
     NotResearched,
+    SettlerLimit,
+    SettlerSpent,
 }
 
 public sealed partial class Village
@@ -91,7 +93,17 @@ public sealed partial class Village
             return (null, TrainError.NotResearched);
         }
 
+        if (unitId == UnitIds.Settler && HasFounded)
+        {
+            return (null, TrainError.SettlerSpent);
+        }
+
         var owned = Owned(marching, training, abroad);
+        if (unitId == UnitIds.Settler && (long)owned[unitId - 1] + count > 1)
+        {
+            return (null, TrainError.SettlerLimit);
+        }
+
         if (unitId == UnitIds.Missionary && (long)owned[unitId - 1] + count > MaxMissionaries)
         {
             return (null, TrainError.MissionaryLimit);

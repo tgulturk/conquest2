@@ -193,6 +193,18 @@ Testler:
 
 **Bitti:** oyuncular klan kurar, davetle büyütür, diplomasi kurar; harita, rapor ve sıralama klanı doğru gösterir; aynı klana saldırı engellenir.
 
+## Aşama 11: Göçmen (boş araziye yeni köy)
+
+Karar: köy kurmak için özel bir birim (10, "Göçmen"), Ana Binadan yetiştirilir. Haritadaki boş araziye yürür ve orada sıfırdan bir köy kurar. Harita küçük (58 arazi), bu yüzden köy sayısı tavanı yok; fren maliyet ve kural.
+
+- [x] Şartlar: Ana Bina 15, Demirci 15, Pazar 10, Hammadde Deposu 15 (depo, 15k'lık birim ve 10k'lık araştırma için gerekli). Araştırma her köyde ayrı: 10.000 / 10.000 / 10.000, 59400 sn (1x dünyada 16,5 sa; 3x dünyada 5,5 sa).
+- [x] Birim: 15.000 / 15.000 / 15.000, nüfus 80, taban eğitim süresi 32400 sn, hız 3240 (1x dünyada kare başına 9 dk; 3x dünyada kare başına 3 dk, 20 kare 1 saat, yetişme 1 sa 26 dk), saldırıya ve desteğe katılamaz.
+- [x] Köy başına ömür boyu tek hak (`HasFounded`). Aynı anda tek Göçmen olabilir (köyde, yolda ya da yetişiyor). Hak yalnız köy gerçekten kurulunca harcanır: yolda geri çağrılan ya da arazi dolu çıkıp dönen birim hakkı geri getirir. Kurulan köyü sonra biri alsa da hak geri gelmez. Ele geçirilen köyün kullanılmamış hakkı yeni sahibine geçer.
+- [x] Yürüyüş `ArmyMovement` üzerinde (`Founding`, `TargetX`, `TargetY`; `TargetVillageId` kurucu köyün kendisi). Aynı araziye giden başka bir Göçmen varken gönderilemez. Varınca arazi doluysa geri döner.
+- [x] Ana köy (`IsCapital`): oyuncunun ilk köyü, hiçbir zaman ele geçirilemez. Eski "son köy alınamaz" kuralının yerini aldı. Göç, her oyuncunun en eski köyünü ana köy sayar.
+- [x] Arayüz: Ana Binada yetiştirme, haritada boş araziye dokununca "Köy kur" penceresi (yalnız Göçmeni evde olan köyde).
+- [x] Testler: etki alanı (`SettlerTests`), uçtan uca (köy kurulur, arazi dolu, geri çağırma, saldırı/destek reddi, ana köy alınamaz).
+
 ## Sonrası
 
 Görevler, klan başvuru sistemi, genel sohbet, klan içi köy görünürlüğü ve ortak sefer planı.

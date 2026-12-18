@@ -115,7 +115,7 @@ public static class Raid
     /// The target has to be settled up to the arrival.
     /// </summary>
     /// <param name="loyaltyDrop">What a surviving missionary takes off, once per attack.</param>
-    /// <param name="conquerable">False for a player's last village, which cannot be taken.</param>
+    /// <param name="conquerable">False for a player's capital, which cannot be taken.</param>
     public static BattleReport Resolve(
         ArmyMovement movement, Village source, Village target, int[] targetOutside, int luck,
         int loyaltyDrop, bool conquerable, double speed) =>

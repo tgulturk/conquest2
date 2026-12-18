@@ -15,6 +15,14 @@ public sealed class ArmyMovement : GameEvent
 
     /// <summary>The army goes to stand in the target and defend it, not to fight it.</summary>
     public bool Support { get; set; }
+
+    /// <summary>
+    /// A settler on its way to an empty clearing, <see cref="TargetX"/> and <see cref="TargetY"/>. There is no
+    /// village there to name, so <see cref="TargetVillageId"/> holds the sender's own.
+    /// </summary>
+    public bool Founding { get; set; }
+    public int? TargetX { get; set; }
+    public int? TargetY { get; set; }
     public DateTimeOffset SentAt { get; set; }
 
     /// <summary>Length of one way, which the way back takes again.</summary>
@@ -35,6 +43,16 @@ public enum AttackError
     OwnVillage,
     InvalidTarget,
     NoRallyPoint,
+    SettlerSent,
+}
+
+public enum FoundError
+{
+    NoRallyPoint,
+    NoSettler,
+    AlreadyFounded,
+    NotAClearing,
+    ClearingTaken,
 }
 
 public enum RecallError
@@ -55,7 +73,10 @@ public sealed partial class Village
     }
 
     /// <summary>The army walks at the pace of its slowest unit. Null when it is empty.</summary>
-    public static int? TravelSeconds(Village from, Village to, int[] army, double speed)
+    public static int? TravelSeconds(Village from, Village to, int[] army, double speed) =>
+        TravelSeconds(from.X, from.Y, to.X, to.Y, army, speed);
+
+    public static int? TravelSeconds(int fromX, int fromY, int toX, int toY, int[] army, double speed)
     {
         var slowest = GameRules.Units.Where(u => army[u.Id - 1] > 0).Select(u => u.Speed).DefaultIfEmpty().Max();
         if (slowest == 0)
@@ -63,8 +84,62 @@ public sealed partial class Village
             return null;
         }
 
-        double dx = from.X - to.X, dy = from.Y - to.Y;
+        double dx = fromX - toX, dy = fromY - toY;
         return Math.Max(1, (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy) * slowest / 6.0 / speed));
+    }
+
+    /// <summary>The clearing is one of the map's, inside the world's edge.</summary>
+    public static bool IsClearing(int x, int y, int mapSize) =>
+        x < mapSize && y < mapSize && MapSlots.Cells.Contains((x, y));
+
+    /// <summary>
+    /// Sends the settler to found a village on the clearing. The caller says whether somebody stands or is
+    /// already heading there. The settler leaves the village at once; the right to found is spent only when
+    /// the village stands, so a settler turned back or lost gives it back.
+    /// </summary>
+    public (ArmyMovement? Movement, FoundError? Error) SendSettler(
+        int x, int y, int mapSize, bool occupied, DateTimeOffset now, double speed)
+    {
+        if (LevelOf(BuildingIds.RallyPoint) == 0)
+        {
+            return (null, FoundError.NoRallyPoint);
+        }
+
+        if (HasFounded)
+        {
+            return (null, FoundError.AlreadyFounded);
+        }
+
+        if (Units[UnitIds.Settler - 1] < 1)
+        {
+            return (null, FoundError.NoSettler);
+        }
+
+        if (!IsClearing(x, y, mapSize))
+        {
+            return (null, FoundError.NotAClearing);
+        }
+
+        if (occupied)
+        {
+            return (null, FoundError.ClearingTaken);
+        }
+
+        var army = Army.Of((UnitIds.Settler, 1));
+        var seconds = TravelSeconds(X, Y, x, y, army, speed)!.Value;
+        Units = Army.Subtract(Units, army);
+        return (new ArmyMovement
+        {
+            VillageId = Id,
+            TargetVillageId = Id,
+            Units = army,
+            Founding = true,
+            TargetX = x,
+            TargetY = y,
+            SentAt = now,
+            TravelSeconds = seconds,
+            DueAt = now.AddSeconds(seconds),
+        }, null);
     }
 
     /// <summary>Buildings the catapults may aim at: not the main building, the workshop or the hidden store.</summary>
@@ -84,6 +159,11 @@ public sealed partial class Village
         if (LevelOf(BuildingIds.RallyPoint) == 0)
         {
             return (null, AttackError.NoRallyPoint);
+        }
+
+        if (army[UnitIds.Settler - 1] > 0)
+        {
+            return (null, AttackError.SettlerSent);
         }
 
         var shooting = army[UnitIds.Catapult - 1] > 0;

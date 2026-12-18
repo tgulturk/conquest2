@@ -36,7 +36,7 @@ export default function MarchSection({ village, elapsed, reload }: Props) {
                 <img className="march-icon" src={`/assets/panel/movement-${march.kind.toLowerCase()}.webp`} alt={kind} title={kind} />
                 <div className="march-body">
                   <span className="march-name">
-                    {march.villageName}
+                    {march.founding ? tr.foundingTo : march.villageName}
                     <small>
                       {march.x} | {march.y}{march.support && ` · ${kind}`}
                     </small>

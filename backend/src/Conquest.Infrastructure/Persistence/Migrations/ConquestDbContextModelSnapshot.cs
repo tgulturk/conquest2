@@ -598,8 +598,18 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("HasFounded")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<double>("Iron")
                         .HasColumnType("double precision");
+
+                    b.Property<bool>("IsCapital")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<int>("Loyalty")
                         .HasColumnType("integer");
@@ -630,7 +640,7 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer[]")
-                        .HasDefaultValueSql("'{0,0,0,0,0,0,0,0,0}'");
+                        .HasDefaultValueSql("'{0,0,0,0,0,0,0,0,0,0}'");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -1174,6 +1184,11 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("ArmyMovement_Clay");
 
+                    b.Property<bool>("Founding")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<double>("Iron")
                         .ValueGeneratedOnUpdateSometimes()
                         .HasColumnType("double precision")
@@ -1201,6 +1216,12 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnUpdateSometimes()
                         .HasColumnType("uuid")
                         .HasColumnName("TargetVillageId");
+
+                    b.Property<int?>("TargetX")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TargetY")
+                        .HasColumnType("integer");
 
                     b.Property<int>("TravelSeconds")
                         .ValueGeneratedOnUpdateSometimes()

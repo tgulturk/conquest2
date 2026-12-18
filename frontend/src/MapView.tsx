@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { getMap, type MapState, type MapVillage, type Village } from './api/client'
+import { foundVillage, getMap, type MapState, type MapVillage, type Village } from './api/client'
 import AttackForm from './AttackForm'
 import { errorText } from './errorText'
+import { duration } from './format'
 import { tr } from './i18n/tr'
 import { createMapScene, RELATION_COLORS, type MapScene, type Relation } from './mapScene'
 import Popup from './Popup'
 import Notice from './Notice'
 import TradeForm from './TradeForm'
+import { useAction } from './useAction'
+
+/** Goes only to an empty clearing, never in an attack. */
+const SETTLER = 10
 
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
@@ -45,6 +50,9 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
 
   const current = villages.find((village) => village.id === currentId) ?? villages[0]
   const selected = map?.villages.find((village) => Number(village.x) === tile?.x && Number(village.y) === tile?.y)
+  // An empty clearing has something to offer only to a village that holds its settler.
+  const settlerHome = Number(current?.units.find((unit) => Number(unit.id) === SETTLER)?.home ?? 0) > 0
+  const clearing = tile && map && !selected && settlerHome && !current?.founded ? tile : null
 
   useEffect(() => {
     let cancelled = false
@@ -123,6 +131,9 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
           reload={reload}
           onClose={() => setTile(null)}
         />
+      ) : null}
+      {clearing && current ? (
+        <Clearing key={`${current.id}:${clearing.x}:${clearing.y}`} current={current} tile={clearing} reload={reload} onClose={() => setTile(null)} />
       ) : null}
       <div className="map-tools">
         {villages.length > 1 && (
@@ -228,6 +239,54 @@ function VillageTip({ village, x, y }: { village: MapVillage; x: number; y: numb
   )
 }
 
+/** An empty clearing: where the village's settler can be sent to found a new village. */
+function Clearing({ current, tile, reload, onClose }: { current: Village; tile: { x: number; y: number }; reload: () => Promise<void>; onClose: () => void }) {
+  const { error, busy, run, clear } = useAction(reload)
+  const distance = Math.hypot(tile.x - Number(current.x), tile.y - Number(current.y))
+  const settler = current.units.find((unit) => Number(unit.id) === SETTLER)
+  // For display only; the server counts the real time.
+  const seconds = Math.ceil(distance * Number(settler?.secondsPerField ?? 0))
+  const rallyPoint = current.buildings.some((building) => Number(building.id) === 6 && Number(building.level) > 0)
+
+  return (
+    <Popup title={tr.foundTitle} narrow onClose={onClose}>
+      <dl className="village-facts">
+        {(
+          [
+            [tr.coordinates, `(${tile.x} | ${tile.y})`],
+            [tr.distance, distance.toFixed(1)],
+            [tr.foundTravel, duration(seconds)],
+          ] as [string, string][]
+        ).map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {error && <Notice message={error} onClose={clear} />}
+      <p>{tr.foundHint}</p>
+      {rallyPoint ? (
+        <button
+          type="button"
+          className="primary"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              await foundVillage(current.id, { x: tile.x, y: tile.y })
+              onClose()
+            })
+          }
+        >
+          {tr.foundButton}
+        </button>
+      ) : (
+        <p>{tr.noRallyPoint}</p>
+      )}
+    </Popup>
+  )
+}
+
 interface SelectedProps {
   village: MapVillage
   current: Village
@@ -289,14 +348,14 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
       {(tab === 'attack' || tab === 'support') && !rallyPoint && <p>{tr.noRallyPoint}</p>}
       {tab === 'attack' &&
         rallyPoint &&
-        (current.units.some((unit) => Number(unit.home) > 0) ? (
+        (current.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== SETTLER) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} />
         ) : (
           <p>{tr.noUnitsHome}</p>
         ))}
       {tab === 'support' &&
         rallyPoint &&
-        (current.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== 7) ? (
+        (current.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== 7 && Number(unit.id) !== SETTLER) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} stand />
         ) : (
           <p>{tr.noUnitsHome}</p>

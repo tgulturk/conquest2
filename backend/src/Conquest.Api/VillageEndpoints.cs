@@ -68,7 +68,8 @@ public sealed record MovementResponse(
     ResourcesResponse? Loot,
     double SecondsLeft,
     double RecallSecondsLeft,
-    bool Support);
+    bool Support,
+    bool Founding = false);
 
 /// <summary>
 /// Troops standing in a village. For one of this village's own armies abroad it names the host; for another
@@ -138,7 +139,9 @@ public sealed record VillageResponse(
     ResearchOrderResponse? Research,
     MerchantsResponse Merchants,
     IReadOnlyList<TradeResponse> Trades,
-    ResourcesResponse? Stock = null);
+    ResourcesResponse? Stock = null,
+    bool Capital = false,
+    bool Founded = false);
 
 /// <summary><paramref name="Clan"/> is the tag of the owner's clan now, which a report does not keep.</summary>
 public sealed record ReportVillageResponse(string Name, int X, int Y, string? Clan = null);
@@ -185,6 +188,8 @@ public sealed record ResearchRequest(int UnitId);
 /// <param name="TargetBuildingId">What the catapults aim at; needed when any go, ignored otherwise.</param>
 public sealed record AttackRequest(int X, int Y, int[] Units, int? TargetBuildingId = null);
 public sealed record SupportRequest(int X, int Y, int[] Units);
+/// <summary>The clearing the settler is sent to.</summary>
+public sealed record FoundRequest(int X, int Y);
 public sealed record TradeRequest(int X, int Y, int Wood, int Clay, int Iron);
 public sealed record SwapRequest(string Give, string Want, int WantAmount);
 public sealed record TradeOfferRequest(string Give, int GiveAmount, string Want, int WantAmount);
@@ -248,6 +253,12 @@ public static class VillageEndpoints
         villages.MapPost("/{villageId:guid}/supports", async (
             Guid villageId, SupportRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             ToResult(await service.SupportAsync(UserId(user), villageId, request.X, request.Y, request.Units ?? [], ct)))
+            .AddEndpointFilter<ChallengeFilter>();
+
+        // The settler sets out for an empty clearing. It can be called back like an attack: DELETE on /attacks.
+        villages.MapPost("/{villageId:guid}/foundings", async (
+            Guid villageId, FoundRequest request, ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            ToResult(await service.FoundAsync(UserId(user), villageId, request.X, request.Y, ct)))
             .AddEndpointFilter<ChallengeFilter>();
 
         // The home village calls its troops back.
@@ -499,7 +510,9 @@ public static class VillageEndpoints
                 Village.MerchantSecondsPerField / speed,
                 new ExchangeResponse(
                     exchange.Enabled, exchange.Rate, exchange.Minimum, Village.ExchangeSeconds(exchange, speed))),
-            state.Trades.Select(trip => ToResponse(trip, state)).ToList());
+            state.Trades.Select(trip => ToResponse(trip, state)).ToList(),
+            Capital: village.IsCapital,
+            Founded: village.HasFounded);
     }
 
     private static UpgradeResponse ToResponse(Upgrade next, Village village, VillageState state)
@@ -537,22 +550,35 @@ public static class VillageEndpoints
     private static MovementResponse ToResponse(ArmyMovement movement, VillageState state)
     {
         var own = movement.VillageId == state.Village.Id;
-        var other = state.Others[own ? movement.TargetVillageId : movement.VillageId];
         var kind = !own ? MovementKind.Incoming
             : movement.Returning ? MovementKind.Returning
             : MovementKind.Outgoing;
 
+        // A settler heads for a clearing, where there is no village to name.
+        string name;
+        int x, y;
+        if (movement.Founding)
+        {
+            (name, x, y) = ("", movement.TargetX!.Value, movement.TargetY!.Value);
+        }
+        else
+        {
+            var other = state.Others[own ? movement.TargetVillageId : movement.VillageId];
+            (name, x, y) = (other.Name, other.X, other.Y);
+        }
+
         return new MovementResponse(
             movement.Id,
             kind.ToString(),
-            other.Name,
-            other.X,
-            other.Y,
+            name,
+            x,
+            y,
             own ? movement.Units : null,
             kind == MovementKind.Returning ? new ResourcesResponse(movement.Wood, movement.Clay, movement.Iron) : null,
             SecondsUntil(movement.DueAt, state.Now),
             kind == MovementKind.Outgoing ? SecondsUntil(movement.SentAt + Village.RecallWindow(movement.TravelSeconds), state.Now) : 0,
-            movement.Support);
+            movement.Support,
+            movement.Founding);
     }
 
     private static StationedResponse ToResponse(Stationed stationed, Village other) =>

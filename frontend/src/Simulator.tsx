@@ -30,10 +30,13 @@ export default function Simulator({ village }: { village: Village }) {
   // Kept with the numbers it was worked out from, so editing a field does not relabel an old result.
   const [shown, setShown] = useState<{ result: Result; attacker: number[]; defender: number[]; wall: number; aim: string; level: number }>()
 
-  const ids = village.units.map((unit) => Number(unit.id))
-  const army = (counts: Counts) => ids.map((id) => Number(counts[id] ?? 0))
+  // The settler fights nothing, so it has no column; the army still counts it, as none.
+  const ids = village.units.map((unit) => Number(unit.id)).filter((id) => id !== 10)
+  const army = (counts: Counts) => village.units.map((unit) => Number(counts[Number(unit.id)] ?? 0))
   const home = () =>
-    Object.fromEntries(village.units.map((unit) => [Number(unit.id), Number(unit.home) > 0 ? String(unit.home) : '']))
+    Object.fromEntries(
+      village.units.filter((unit) => ids.includes(Number(unit.id))).map((unit) => [Number(unit.id), Number(unit.home) > 0 ? String(unit.home) : '']),
+    )
 
   // A result belongs to the numbers it was worked out from; changing any of them takes it away.
   const edit =

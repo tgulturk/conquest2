@@ -30,7 +30,7 @@ const supportKinds: Record<string, string> = {
   Incoming: tr.incomingSupport,
 }
 
-const unitIds = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+const unitIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 /** A panel that slides out of the screen's edge; its brass tab on the inner side opens and closes it. */
 function Drawer({ side, className = '', title, tip, badge, counts = [], open, onToggle, children }: { side: 'left' | 'right'; className?: string; title: string; tip: string; badge: ReactNode; counts?: { count: number; label: string; tone?: string }[]; open: boolean; onToggle: () => void; children: ReactNode }) {
@@ -147,7 +147,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
               <li key={march.id} data-tone={march.kind === 'Incoming' ? (march.support ? 'returning' : 'incoming') : march.kind.toLowerCase()} className={`drawer-row march${march.kind === 'Incoming' && !march.support ? ' alarm' : ''}`}>
                 <img className="drawer-icon" src={`/assets/panel/movement-${march.kind.toLowerCase()}.webp`} alt={(march.support ? supportKinds : movementKinds)[march.kind]} title={(march.support ? supportKinds : movementKinds)[march.kind]} />
                 <div className="drawer-name">
-                  <span>{march.villageName}</span>
+                  <span>{march.founding ? tr.foundingTo : march.villageName}</span>
                   <small>
                     {march.x} | {march.y}{march.support && ` · ${supportKinds[march.kind]}`}
                   </small>
@@ -158,7 +158,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
                     type="button"
                     className="drawer-cancel"
                     title={tr.recall}
-                    aria-label={`${march.villageName}: ${tr.recall}`}
+                    aria-label={`${march.founding ? tr.foundingTo : march.villageName}: ${tr.recall}`}
                     disabled={recalling.busy}
                     onClick={() => recalling.run(() => recall(village.id, Number(march.id)))}
                   >

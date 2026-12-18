@@ -24,6 +24,7 @@ public enum SupportError
     NoVillageThere,
     SameVillage,
     MissionarySent,
+    SettlerSent,
     NotFound,
     NoRallyPoint,
 }
@@ -55,6 +56,11 @@ public sealed partial class Village
         if (army[UnitIds.Missionary - 1] > 0)
         {
             return (null, SupportError.MissionarySent);
+        }
+
+        if (army[UnitIds.Settler - 1] > 0)
+        {
+            return (null, SupportError.SettlerSent);
         }
 
         if (TravelSeconds(this, target, army, speed) is not { } seconds)

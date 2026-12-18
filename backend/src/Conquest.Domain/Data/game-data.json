@@ -10195,6 +10195,26 @@
    "uID": 9,
    "bID": 10,
    "bLevel": 12
+  },
+  {
+   "uID": 10,
+   "bID": 1,
+   "bLevel": 15
+  },
+  {
+   "uID": 10,
+   "bID": 10,
+   "bLevel": 15
+  },
+  {
+   "uID": 10,
+   "bID": 12,
+   "bLevel": 10
+  },
+  {
+   "uID": 10,
+   "bID": 7,
+   "bLevel": 15
   }
  ],
  "Units": [
@@ -10341,6 +10361,22 @@
    "uTime": 1656,
    "bId": 14,
    "unitType": 0
+  },
+  {
+   "uID": 10,
+   "uName": "Göçmen",
+   "u1price": 15000,
+   "u2price": 15000,
+   "u3price": 15000,
+   "uPopulation": 80,
+   "uAttack": 0,
+   "uGDefense": 5,
+   "uCDefense": 5,
+   "uSpeed": 3240,
+   "uCarry": 0,
+   "uTime": 32400,
+   "bId": 1,
+   "unitType": 0
   }
  ],
  "WallDefense": [
@@ -10467,6 +10503,13 @@
    "clay": 2000,
    "iron": 1200,
    "time": 19800
+  },
+  {
+   "uID": 10,
+   "wood": 10000,
+   "clay": 10000,
+   "iron": 10000,
+   "time": 59400
   }
  ],
  "SiegeRams": [

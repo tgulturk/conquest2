@@ -12,7 +12,7 @@ import MarchSection from './MarchSection'
 import MarketSection from './MarketSection'
 import Simulator from './Simulator'
 import StationedSection from './StationedSection'
-import { Garrison, Research, Training } from './Units'
+import { Garrison, Research, Settler, Training } from './Units'
 import { useAction } from './useAction'
 import Notice from './Notice'
 
@@ -25,6 +25,27 @@ interface Props {
   elapsed: number
   reload: () => Promise<void>
   show: (id: number | null) => void
+}
+
+/** The headquarters: the buildings, and the settler, one tab each. */
+function Headquarters({ buildings, settler }: { buildings: React.ReactNode; settler: React.ReactNode }) {
+  const [tab, setTab] = useState<'buildings' | 'settler'>('buildings')
+  const tabs = [
+    ['buildings', tr.buildings],
+    ['settler', tr.unitNames[10]],
+  ] as const
+  return (
+    <>
+      <div className="subtabs">
+        {tabs.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'buildings' ? buildings : settler}
+    </>
+  )
 }
 
 /** The rally point: what the village has and where, the two ways of sending it out, and the battle simulator, one tab each. */
@@ -46,7 +67,8 @@ function Command({
     ['support', tr.supportTab],
     ['simulator', tr.simulatorTab],
   ] as const
-  const home = village.units.some((unit) => Number(unit.home) > 0)
+  // The settler goes from the map, not in an army.
+  const home = village.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== 10)
   return (
     <>
       <div className="subtabs">
@@ -90,9 +112,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
 
   /** When production will have paid for a level, or why it never will. */
   const affordable = (next: NonNullable<Building['next']>) =>
-    next.affordableAt
-      ? `${tr.affordableAt}: ${dateTime(next.affordableAt)}`
-      : (tr.affordableNever[next.blocker ?? ''] ?? '')
+    next.affordableAt ? `${tr.affordableAt}: ${dateTime(next.affordableAt)}` : (tr.affordableNever[next.blocker ?? ''] ?? '')
 
   /** The price of the next level, what stands in the way of it, and the button. */
   const upgrade = (target: Building) => {
@@ -145,53 +165,59 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
     switch (id) {
       case 1:
         return (
-          <>
-            <h3>{tr.construction}</h3>
-            {village.queue.length === 0 ? (
-              <Empty text={tr.queueEmpty} />
-            ) : (
-              <ul className="rows">
-                {village.queue.map((order, index) => {
-                  // Only the first order is being built; the rest wait, so their own time does not run yet.
-                  const ahead = index === 0 ? 0 : Number(village.queue[index - 1].secondsLeft)
-                  const left = Number(order.secondsLeft) - Math.max(elapsed, ahead)
-                  return (
-                    <li key={order.id}>
+          <Headquarters
+            settler={<Settler {...units} />}
+            buildings={
+              <>
+                {village.capital && <p className="note">{tr.capitalVillage}</p>}
+                <h3>{tr.construction}</h3>
+                {village.queue.length === 0 ? (
+                  <Empty text={tr.queueEmpty} />
+                ) : (
+                  <ul className="rows">
+                    {village.queue.map((order, index) => {
+                      // Only the first order is being built; the rest wait, so their own time does not run yet.
+                      const ahead = index === 0 ? 0 : Number(village.queue[index - 1].secondsLeft)
+                      const left = Number(order.secondsLeft) - Math.max(elapsed, ahead)
+                      return (
+                        <li key={order.id}>
+                          <span>
+                            {tr.buildingNames[Number(order.buildingId)]} · {tr.level} {order.level}
+                          </span>
+                          <time>{duration(Math.max(0, left))}</time>
+                          <button
+                            type="button"
+                            title={tr.cancelHint}
+                            disabled={busy || !order.cancellable}
+                            onClick={() => run(() => cancelConstruction(village.id, Number(order.id)))}
+                          >
+                            {tr.cancel}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+                <h3>{tr.buildings}</h3>
+                <ul className="rows buildings">
+                  {village.buildings.map((other) => (
+                    <li key={other.id}>
+                      <Asset picture={buildingPictures[Number(other.id)]} className="thumb">
+                        {buildingIcons[Number(other.id)]}
+                      </Asset>
                       <span>
-                        {tr.buildingNames[Number(order.buildingId)]} · {tr.level} {order.level}
+                        <button type="button" className="link" onClick={() => show(Number(other.id))}>
+                          {tr.buildingNames[Number(other.id)]}
+                        </button>{' '}
+                        · {tr.level} {other.level}
                       </span>
-                      <time>{duration(Math.max(0, left))}</time>
-                      <button
-                        type="button"
-                        title={tr.cancelHint}
-                        disabled={busy || !order.cancellable}
-                        onClick={() => run(() => cancelConstruction(village.id, Number(order.id)))}
-                      >
-                        {tr.cancel}
-                      </button>
+                      {upgrade(other)}
                     </li>
-                  )
-                })}
-              </ul>
-            )}
-            <h3>{tr.buildings}</h3>
-            <ul className="rows buildings">
-              {village.buildings.map((other) => (
-                <li key={other.id}>
-                  <Asset picture={buildingPictures[Number(other.id)]} className="thumb">
-                    {buildingIcons[Number(other.id)]}
-                  </Asset>
-                  <span>
-                    <button type="button" className="link" onClick={() => show(Number(other.id))}>
-                      {tr.buildingNames[Number(other.id)]}
-                    </button>{' '}
-                    · {tr.level} {other.level}
-                  </span>
-                  {upgrade(other)}
-                </li>
-              ))}
-            </ul>
-          </>
+                  ))}
+                </ul>
+              </>
+            }
+          />
         )
       case 6:
         return <Command {...units} others={others} />
@@ -243,9 +269,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
       </header>
       {/* The headquarters lists every building below, itself included. */}
       {(id !== 1 || !built) && <div className="upgrade-card">{upgrade(building)}</div>}
-      {error && (
-        <Notice message={error} onClose={clear} />
-      )}
+      {error && <Notice message={error} onClose={clear} />}
       {built && room()}
     </article>
   )

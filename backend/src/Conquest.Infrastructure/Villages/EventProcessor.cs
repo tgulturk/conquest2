@@ -4,6 +4,7 @@ using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace Conquest.Infrastructure.Villages;
 
@@ -48,6 +49,15 @@ internal sealed class EventProcessor(
             {
                 // Someone else changed a village or the event, and may have applied it already. Look again.
                 logger.LogDebug("Event {EventId} changed while being processed", next.Id);
+                continue;
+            }
+            catch (DbUpdateException exception) when (
+                next is ArmyMovement { Founding: true }
+                && exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                // Somebody took the clearing between the check and the write. Look again: it is taken now,
+                // and the settler turns back.
+                logger.LogDebug("Clearing of event {EventId} was taken while being processed", next.Id);
                 continue;
             }
 
@@ -99,6 +109,9 @@ internal sealed class EventProcessor(
                 db.Remove(movement);
                 return [Changed(home)];
             }
+
+            case ArmyMovement { Founding: true } founding:
+                return await ArriveFoundingAsync(founding, cancellationToken);
 
             // Before the general case: support is not a fight, not even towards a village of the sender.
             case ArmyMovement { Support: true } support:
@@ -166,6 +179,41 @@ internal sealed class EventProcessor(
         return [Changed(home), Changed(host)];
     }
 
+    /// <summary>
+    /// A settler has reached its clearing. If somebody stands there by now, it turns back and the right to
+    /// found stays unspent; otherwise the village is founded, and the right is spent for good.
+    /// </summary>
+    private async Task<List<(Guid? Owner, Guid Village)>> ArriveFoundingAsync(
+        ArmyMovement movement, CancellationToken cancellationToken)
+    {
+        var home = await SettleAsync(movement.VillageId, movement.DueAt, cancellationToken);
+        if (home.OwnerId is not { } owner)
+        {
+            // The account was deleted while the settler walked: nobody is left to found for.
+            db.Remove(movement);
+            return [Changed(home)];
+        }
+
+        var mapSize = await db.Worlds.Where(w => w.Id == home.WorldId).Select(w => w.MapSize)
+            .SingleAsync(cancellationToken);
+        var (x, y) = (movement.TargetX!.Value, movement.TargetY!.Value);
+        if (!Village.IsClearing(x, y, mapSize)
+            || await db.Villages.AnyAsync(v => v.WorldId == home.WorldId && v.X == x && v.Y == y, cancellationToken))
+        {
+            Village.TurnBack(movement);
+            return [Changed(home)];
+        }
+
+        var userName = await db.Users.Where(u => u.Id == owner).Select(u => u.UserName).SingleAsync(cancellationToken);
+        var owned = await db.Villages.CountAsync(v => v.OwnerId == owner, cancellationToken);
+        var name = owned == 0 ? $"{userName} köyü" : $"{userName} köyü {owned + 1}";
+        var founded = Village.Found(home.WorldId, owner, name, x, y, movement.DueAt);
+        home.HasFounded = true;
+        db.Villages.Add(founded);
+        db.Remove(movement);
+        return [Changed(home), Changed(founded)];
+    }
+
     private async Task<List<(Guid? Owner, Guid Village)>> ArriveAsync(
         ArmyMovement movement, CancellationToken cancellationToken)
     {
@@ -209,12 +257,6 @@ internal sealed class EventProcessor(
             }
         }
 
-        // A player's last village cannot be taken. Bandits have no such protection.
-        var others = defender is null
-            ? []
-            : await db.Villages.Include(v => v.Buildings)
-                .Where(v => v.OwnerId == defender && v.Id != target.Id)
-                .ToListAsync(cancellationToken);
         var speed = await db.Worlds.Where(w => w.Id == target.WorldId).Select(w => w.Speed)
             .SingleAsync(cancellationToken);
 
@@ -222,7 +264,7 @@ internal sealed class EventProcessor(
         var drop = Random.Shared.Next(Raid.MinLoyaltyDrop, Raid.MaxLoyaltyDrop + 1);
         var arrivedAt = movement.DueAt;
         var result = Raid.ResolveWithSupport(
-            movement, source, target, supporting, outside, luck, drop, defender is null || others.Count > 0, speed);
+            movement, source, target, supporting, outside, luck, drop, defender is null || !target.IsCapital, speed);
         var report = result.Report;
         db.BattleReports.Add(report);
         var changed = new List<(Guid? Owner, Guid Village)> { Changed(source), Changed(target), (defender, target.Id) };
@@ -259,13 +301,6 @@ internal sealed class EventProcessor(
             {
                 db.Movements.Add(Village.Dismiss(row, home, target, arrivedAt, speed));
                 db.Stationed.Remove(row);
-            }
-
-            // Writing the loser's other villages too makes two conquests at once collide, so that
-            // neither takes what has just become the last one.
-            foreach (var other in others)
-            {
-                db.Entry(other).Property(v => v.ResourcesUpdatedAt).IsModified = true;
             }
         }
 

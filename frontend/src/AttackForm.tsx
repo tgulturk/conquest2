@@ -25,6 +25,8 @@ const shootable = Object.keys(tr.buildingNames)
 
 const catapult = 9
 const missionary = 7
+/** Goes only to an empty clearing, from the map. */
+const settler = 10
 
 export default function AttackForm({ village, target, others = [], reload, submitLabel = tr.send, stand = false }: Props) {
   const { error, busy, run, clear } = useAction(reload)
@@ -35,7 +37,9 @@ export default function AttackForm({ village, target, others = [], reload, submi
   const [sent, setSent] = useState(false)
 
   const to = target ?? { x: Number(x), y: Number(y) }
-  const available = village.units.filter((unit) => Number(unit.home) > 0 && !(stand && Number(unit.id) === missionary))
+  const available = village.units.filter(
+    (unit) => Number(unit.home) > 0 && Number(unit.id) !== settler && !(stand && Number(unit.id) === missionary),
+  )
   const chosen = village.units.map((unit) => Number(counts[Number(unit.id)] ?? 0))
   // The army walks with its slowest unit. For display only; the server computes the real time.
   const slowest = Math.max(0, ...village.units.map((unit, i) => (chosen[i] > 0 ? Number(unit.secondsPerField) : 0)))

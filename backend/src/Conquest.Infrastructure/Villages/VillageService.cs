@@ -391,6 +391,25 @@ internal sealed class VillageService(
         return error;
     }
 
+    /// <summary>Sends the village's settler to found a village on an empty clearing.</summary>
+    public Task<string?> FoundAsync(Guid userId, Guid villageId, int x, int y, CancellationToken cancellationToken) =>
+        ChangeAsync(userId, villageId, context =>
+        {
+            var worldId = context.Village.WorldId;
+            var mapSize = db.Worlds.Where(w => w.Id == worldId).Select(w => w.MapSize).Single();
+            // A clearing is taken by a village, and also by a settler already on its way there.
+            var occupied = db.Villages.Any(v => v.WorldId == worldId && v.X == x && v.Y == y)
+                || db.Movements.Any(m => m.Founding && !m.Returning && m.TargetX == x && m.TargetY == y);
+
+            var (movement, error) = context.Village.SendSettler(x, y, mapSize, occupied, context.Now, context.Speed);
+            if (movement is not null)
+            {
+                db.Movements.Add(movement);
+            }
+
+            return error?.ToString();
+        }, cancellationToken);
+
     public async Task<string?> RecallAsync(
         Guid userId, Guid villageId, long movementId, CancellationToken cancellationToken)
     {

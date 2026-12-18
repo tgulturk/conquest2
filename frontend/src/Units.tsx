@@ -37,6 +37,9 @@ export function Garrison({ village }: { village: Village }) {
           ))}
         </ul>
       )}
+      {!village.founded && village.units.some((unit) => Number(unit.id) === 10 && Number(unit.home) > 0) && (
+        <p className="note">{tr.settlerHere}</p>
+      )}
     </>
   )
 }
@@ -48,12 +51,127 @@ function Picker({ units, selected, onSelect }: { units: Village['units']; select
       {units.map((unit) => {
         const id = Number(unit.id)
         return (
-          <button key={id} type="button" className={unit.research ? 'locked' : undefined} aria-pressed={id === selected} onClick={() => onSelect(id)}>
+          <button
+            key={id}
+            type="button"
+            className={unit.research ? 'locked' : undefined}
+            aria-pressed={id === selected}
+            onClick={() => onSelect(id)}
+          >
             {face(id)}
             <span>{tr.unitNames[id]}</span>
           </button>
         )
       })}
+    </div>
+  )
+}
+
+const SETTLER = 10
+
+/** The settler's limits, one small card each so they read at a glance. */
+function SettlerRules() {
+  return (
+    <section className="settler-rules" aria-label={tr.settlerRulesTitle}>
+      <h4>{tr.settlerRulesTitle}</h4>
+      <ul>
+        {tr.settlerRules.map(([title, text], index) => (
+          <li key={title}>
+            <span className="rule-number">{index + 1}</span>
+            <div>
+              <b>{title}</b>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * The settler's own tab: one per village for life, so no picker and no count, just where it stands and one button.
+ * Spent, it is one full panel saying so.
+ */
+export function Settler({ village, elapsed, reload }: Props) {
+  const { error, busy, run, clear } = useAction(reload)
+  const unit = village.units.find((u) => Number(u.id) === SETTLER)
+  const order = village.training.find((o) => Number(o.unitId) === SETTLER)
+  const walking = village.movements.some((march) => march.founding)
+  const stock = (key: (typeof resources)[number][0]) => stockAt(village, key, elapsed)
+  if (!unit) return null
+
+  // The panel icon is 71 px; this one is cut larger so it stays sharp at this size.
+  const picture = <img className="settler-face" src={`/assets/panel/unit-${SETTLER}-large.webp`} alt="" />
+
+  if (village.founded) {
+    return (
+      <div className="settler-panel used">
+        {picture}
+        <b className="settler-title">{tr.settlerUsedTitle}</b>
+        <p className="settler-lead">{tr.settlerUsedText}</p>
+        <SettlerRules />
+      </div>
+    )
+  }
+
+  const left = order ? Math.max(0, Number(order.secondsLeft) - elapsed) : 0
+  const state = unit.research ? (
+    <em className="bad">{tr.researchFirst}</em>
+  ) : unit.missing.length > 0 ? (
+    <em>{needs(unit.missing)}</em>
+  ) : Number(unit.home) > 0 ? (
+    <div className="settler-state">
+      <b>{tr.settlerReadyTitle}</b>
+      <span>{tr.settlerState.home}</span>
+    </div>
+  ) : walking ? (
+    <div className="settler-state">
+      <b>{tr.settlerWalkingTitle}</b>
+      <span>{tr.settlerState.walking}</span>
+    </div>
+  ) : order ? (
+    <div className="settler-state">
+      <b>{tr.settlerTrainingTitle}</b>
+      <span>{tr.settlerState.training}</span>
+      <div className="settler-wait">
+        <time>{duration(left)}</time>
+        <button type="button" disabled={busy} title={tr.cancelHint} onClick={() => run(() => cancelTraining(village.id, Number(order.id)))}>
+          {tr.cancel}
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div className="settler-buy">
+      <Cost cost={unit.cost} seconds={unit.trainSeconds} population={unit.population} stock={stock} />
+      <button type="button" className="primary" disabled={busy} onClick={() => run(() => train(village.id, SETTLER, 1))}>
+        {tr.settlerTrain}
+      </button>
+    </div>
+  )
+
+  return (
+    <div className="settler-panel">
+      {error && <Notice message={error} onClose={clear} />}
+      {picture}
+      <b className="settler-title">{tr.unitNames[SETTLER]}</b>
+      <p className="settler-lead">{tr.settlerLead}</p>
+      <ul className="settler-facts">
+        <li>
+          <span>{tr.unitStats.speed}</span>
+          <b>{duration(Math.round(Number(unit.secondsPerField))) + tr.perField}</b>
+        </li>
+        <li>
+          <span>{tr.population}</span>
+          <b>{unit.population}</b>
+        </li>
+        <li>
+          <span>{tr.settlerTrainTime}</span>
+          <b>{duration(Number(unit.trainSeconds))}</b>
+        </li>
+      </ul>
+      {state}
+      <SettlerRules />
     </div>
   )
 }
@@ -83,9 +201,7 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
   return (
     <>
       <h3>{tr.trainTitle}</h3>
-      {error && (
-        <Notice message={error} onClose={clear} />
-      )}
+      {error && <Notice message={error} onClose={clear} />}
       {unit && (
         <>
           <Picker units={units} selected={id} onSelect={setSelected} />
@@ -123,7 +239,11 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
                     value={counts[id] ?? ''}
                     onChange={(event) => setCounts((old) => ({ ...old, [id]: event.target.value }))}
                   />
-                  <button type="button" disabled={most(unit) === 0} onClick={() => setCounts((old) => ({ ...old, [id]: String(most(unit)) }))}>
+                  <button
+                    type="button"
+                    disabled={most(unit) === 0}
+                    onClick={() => setCounts((old) => ({ ...old, [id]: String(most(unit)) }))}
+                  >
                     {tr.max}
                   </button>
                 </span>
@@ -177,9 +297,7 @@ export function Research({ village, elapsed, reload }: Props) {
   return (
     <>
       <h3>{tr.research}</h3>
-      {error && (
-        <Notice message={error} onClose={clear} />
-      )}
+      {error && <Notice message={error} onClose={clear} />}
       {open.length === 0 ? (
         <Empty icon="troops" text={tr.allResearched} />
       ) : (
@@ -196,7 +314,11 @@ export function Research({ village, elapsed, reload }: Props) {
                   <span>{tr.researching}</span>
                   <time>{duration(left)}</time>
                 </div>
-                <progress max={Number(research!.seconds)} value={Math.max(0, Number(research!.seconds) - left)} aria-label={tr.researching} />
+                <progress
+                  max={Number(research!.seconds)}
+                  value={Math.max(0, Number(research!.seconds) - left)}
+                  aria-label={tr.researching}
+                />
               </div>
             ) : (
               <Cost cost={research!.cost} seconds={research!.seconds} stock={(key) => stockAt(village, key, elapsed)} />

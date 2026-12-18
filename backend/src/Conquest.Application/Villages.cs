@@ -88,6 +88,9 @@ public interface IVillageService
         Guid userId, Guid villageId, int x, int y, int[] units, int? targetBuildingId,
         CancellationToken cancellationToken);
 
+    /// <summary>Sends the village's settler to found a village on the empty clearing at (x, y).</summary>
+    Task<string?> FoundAsync(Guid userId, Guid villageId, int x, int y, CancellationToken cancellationToken);
+
     Task<string?> RecallAsync(Guid userId, Guid villageId, long movementId, CancellationToken cancellationToken);
 
     /// <summary>Sends troops to stand in the village at (x, y), whoever holds it.</summary>

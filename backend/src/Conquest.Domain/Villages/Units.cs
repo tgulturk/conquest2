@@ -13,7 +13,10 @@ public static class UnitIds
     public const int Ram = 8;
     public const int Catapult = 9;
 
-    public const int Count = 9;
+    /// <summary>Founds a village on an empty clearing; a village can send one in its whole life.</summary>
+    public const int Settler = 10;
+
+    public const int Count = 10;
 }
 
 /// <summary>An army is a count per unit, unit 1 first.</summary>

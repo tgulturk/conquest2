@@ -266,10 +266,12 @@ public sealed class TradeOfferTests : ConstructionTest
                 .ExecuteUpdateAsync(set => set.SetProperty(v => v.Units, army));
             await db.Villages.Where(v => v.Id == away.Id).ExecuteUpdateAsync(set => set
                 .SetProperty(v => v.Loyalty, 1).SetProperty(v => v.LoyaltyChangedAt, later));
-            // A last village cannot be taken.
+            // A capital cannot be taken: the owner's capital is another village.
             var owner = (await db.Villages.SingleAsync(v => v.Id == away.Id)).OwnerId!.Value;
-            db.Villages.Add(Village.Found(World.DefaultId, owner, "İkinci", 49, 49, Clock.GetUtcNow()));
+            db.Villages.Add(Village.Found(World.DefaultId, owner, "İkinci", 49, 49, Clock.GetUtcNow(), capital: true));
             await db.SaveChangesAsync();
+            await db.Villages.Where(v => v.Id == away.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(v => v.IsCapital, false));
         });
 
         await Succeeds(Post(deniz, $"/api/villages/{home.Id}/attacks", new AttackRequest(away.X, away.Y, army)));

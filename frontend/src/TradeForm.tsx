@@ -3,6 +3,7 @@ import { sendResources, type Village } from './api/client'
 import { duration, resources } from './format'
 import { tr } from './i18n/tr'
 import TargetFields, { type Target } from './TargetFields'
+import Notice from './Notice'
 import { useAction } from './useAction'
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
 const empty = { wood: '', clay: '', iron: '' }
 
 export default function TradeForm({ village, target, others = [], reload, submitLabel = tr.send }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [x, setX] = useState('')
   const [y, setY] = useState('')
   const [load, setLoad] = useState(empty)
@@ -48,11 +49,7 @@ export default function TradeForm({ village, target, others = [], reload, submit
         })
       }}
     >
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Notice message={error} onClose={clear} />}
       {!target && (
         <fieldset className="market-card">
           <legend>{tr.sendWhere}</legend>
@@ -117,21 +114,28 @@ export default function TradeForm({ village, target, others = [], reload, submit
         ))}
       </fieldset>
       {total > 0 && (
-        <p className="market-summary">
-          <span>
-            {tr.merchants}: <b>{needed}</b> / {village.merchants.free}
+        <div className="trip-info">
+          <span className={needed > Number(village.merchants.free) ? 'trip-merchants short' : 'trip-merchants'}>
+            <small>{tr.merchants}</small>
+            <b>{needed}</b>
+            <span> / {village.merchants.free}</span>
           </span>
           {(target || (x !== '' && y !== '')) && distance > 0 && (
-            <span>
-              {tr.travelTime}: <b>{duration(Math.ceil(distance * Number(village.merchants.secondsPerField)))}</b>
+            <span className="trip-time">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <small>{tr.travelTime}</small>
+              <b>{duration(Math.ceil(distance * Number(village.merchants.secondsPerField)))}</b>
             </span>
           )}
-        </p>
+        </div>
       )}
       <button type="submit" disabled={busy}>
         {submitLabel}
       </button>
-      {sent && <p role="status">{tr.sentOff}</p>}
+      {sent && <Notice tone="good" message={tr.sentOff} onClose={() => setSent(false)} seconds={5} />}
     </form>
   )
 }

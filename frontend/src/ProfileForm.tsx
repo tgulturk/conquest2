@@ -4,6 +4,7 @@ import Avatar from './Avatar'
 import { errorText } from './errorText'
 import { tr } from './i18n/tr'
 import { useData } from './useData'
+import Notice from './Notice'
 
 const size = 128
 const maxAbout = 500
@@ -33,9 +34,7 @@ export default function ProfileForm({ account, ranking }: { account: Account; ra
   const [status, setStatus] = useState('')
   if (error)
     return (
-      <p className="error" role="alert">
-        {error}
-      </p>
+      <Notice message={error} />
     )
   return (
     <>
@@ -147,9 +146,7 @@ function Fields({ account, ranking, saved, setStatus, reload }: FieldsProps) {
         </div>
       </form>
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={() => setError('')} />
       )}
     </>
   )

@@ -14,6 +14,7 @@ import Simulator from './Simulator'
 import StationedSection from './StationedSection'
 import { Garrison, Research, Training } from './Units'
 import { useAction } from './useAction'
+import Notice from './Notice'
 
 type Building = Village['buildings'][number]
 
@@ -69,7 +70,7 @@ function Command({ village, elapsed, reload }: { village: Village; elapsed: numb
 
 /** Inside one building: its upgrade, and whatever only it can do. */
 export default function BuildingScreen({ village, others, building, elapsed, reload, show }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const id = Number(building.id)
   const level = Number(building.level)
   const built = level > 0
@@ -233,9 +234,7 @@ export default function BuildingScreen({ village, others, building, elapsed, rel
       {/* The headquarters lists every building below, itself included. */}
       {(id !== 1 || !built) && <div className="upgrade-card">{upgrade(building)}</div>}
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={clear} />
       )}
       {built && room()}
     </article>

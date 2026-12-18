@@ -18,5 +18,5 @@ export function useAction(reload: () => Promise<void>) {
     setBusy(false)
   }
 
-  return { error, busy, run }
+  return { error, busy, run, clear: () => setError('') }
 }

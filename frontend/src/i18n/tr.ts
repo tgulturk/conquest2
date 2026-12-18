@@ -345,6 +345,7 @@ export const tr = {
   noReports: 'Henüz rapor yok.',
   unreadCount: '{count} okunmamış',
   newReport: 'YENİ',
+  showOnMap: 'Haritada göster',
   archive: 'Arşiv',
   showMore: 'Daha fazla göster',
   attackerWon: 'Saldıran kazandı',

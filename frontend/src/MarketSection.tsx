@@ -3,6 +3,7 @@ import { recallTrade, type Village } from './api/client'
 import { duration, resources } from './format'
 import { tr } from './i18n/tr'
 import ExchangeForm from './ExchangeForm'
+import Notice from './Notice'
 import TradeForm from './TradeForm'
 import TradeOffers from './TradeOffers'
 import { useAction } from './useAction'
@@ -37,7 +38,7 @@ function Cargo({ cargo }: { cargo: Village['trades'][number]['cargo'] }) {
 }
 
 export default function MarketSection({ village, others, elapsed, reload }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const total = Number(village.merchants.total)
   const [tab, setTab] = useState<'send' | 'offers' | 'offer' | 'ministry'>('send')
   const tabs = [
@@ -50,11 +51,7 @@ export default function MarketSection({ village, others, elapsed, reload }: Prop
   return (
     <>
       <h3>{tr.merchantsTitle}</h3>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Notice message={error} onClose={clear} />}
       <div className="merchant-card">
         {total > 0 && (
           <>

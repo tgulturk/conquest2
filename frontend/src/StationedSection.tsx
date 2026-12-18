@@ -2,6 +2,7 @@ import { callBack, sendAway, type Village } from './api/client'
 import Empty from './Empty'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
+import Notice from './Notice'
 
 interface Props {
   village: Village
@@ -10,7 +11,7 @@ interface Props {
 
 /** Troops of this village standing in other villages, and other villages' troops standing in this one. */
 export default function StationedSection({ village, reload }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const list = (rows: Village['abroad'], action: string, act: (id: number) => Promise<void>) => (
     <ul className="marches">
       {rows.map((row) => (
@@ -48,9 +49,7 @@ export default function StationedSection({ village, reload }: Props) {
     <>
       <h3>{tr.troopsAbroad}</h3>
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={clear} />
       )}
       {village.abroad.length === 0 ? (
         <Empty text={tr.nothingAbroad} />

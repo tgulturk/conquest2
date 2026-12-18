@@ -4,6 +4,7 @@ import { getClanRankings, getMe, getMyClan, getRankings } from './api/client'
 import Avatar from './Avatar'
 import { tr } from './i18n/tr'
 import { useData } from './useData'
+import Notice from './Notice'
 
 export default function Rankings({ loadedAt }: { loadedAt: number | undefined }) {
   const rankings = useData(getRankings, 'rankings', loadedAt)
@@ -22,9 +23,7 @@ export default function Rankings({ loadedAt }: { loadedAt: number | undefined })
   return (
     <section>
       {message && (
-        <p className="error" role="alert">
-          {message}
-        </p>
+        <Notice message={message} />
       )}
       <div className="subtabs">
         <button type="button" aria-pressed={tab === 'players'} onClick={() => setTab('players')}>

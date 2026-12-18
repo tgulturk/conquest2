@@ -7,6 +7,7 @@ import PushSettings from './PushSettings'
 import { chooseQuality, detectedQuality, qualityChoice } from './quality'
 import { useAction } from './useAction'
 import { useData } from './useData'
+import Notice from './Notice'
 
 interface Props {
   tab: keyof typeof tr.settingsTabs
@@ -22,9 +23,7 @@ export default function Settings({ tab, loadedAt, reload }: Props) {
   return (
     <section>
       {account.error && (
-        <p className="error" role="alert">
-          {account.error}
-        </p>
+        <Notice message={account.error} />
       )}
       {tab === 'profil' && account.data && <ProfileForm account={account.data} ranking={own} />}
 
@@ -121,7 +120,7 @@ function Form({ title, hint, fields, check, submit, done, reload }: FormProps) {
   const [values, setValues] = useState<Record<string, string>>({})
   const [status, setStatus] = useState('')
   const [refused, setRefused] = useState('')
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
 
   const send = async (event: FormEvent) => {
     event.preventDefault()
@@ -154,9 +153,10 @@ function Form({ title, hint, fields, check, submit, done, reload }: FormProps) {
           </label>
         ))}
         {(refused || error) && (
-          <p className="error" role="alert">
-            {refused || error}
-          </p>
+          <Notice message={refused || error} onClose={() => {
+              clear()
+              setRefused('')
+            }} />
         )}
         {status && <p role="status">{status}</p>}
         <button type="submit" disabled={busy}>

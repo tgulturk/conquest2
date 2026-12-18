@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { simulate, type Village } from './api/client'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
+import Notice from './Notice'
 
 type Result = Awaited<ReturnType<typeof simulate>>
 type Counts = Record<number, string>
@@ -19,7 +20,7 @@ const reload = () => Promise.resolve()
 
 /** A battle worked out by the server with the rules of a real attack, between armies typed in here. */
 export default function Simulator({ village }: { village: Village }) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [attacker, setAttacker] = useState<Counts>({})
   const [defender, setDefender] = useState<Counts>({})
   const [wall, setWall] = useState('')
@@ -68,9 +69,7 @@ export default function Simulator({ village }: { village: Village }) {
       }}
     >
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={clear} />
       )}
       <div className="sim-grid">
         {ids.map((id, i) => (

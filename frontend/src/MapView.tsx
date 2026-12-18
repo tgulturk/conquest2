@@ -6,6 +6,7 @@ import { errorText } from './errorText'
 import { tr } from './i18n/tr'
 import { createMapScene, RELATION_COLORS, type MapScene, type Relation } from './mapScene'
 import Popup from './Popup'
+import Notice from './Notice'
 import TradeForm from './TradeForm'
 
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -109,9 +110,9 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
     <section className="map-screen" aria-label={tr.map}>
       <div ref={host} className="map" />
       {error && (
-        <p className="error map-error" role="alert">
-          {error}
-        </p>
+        <div className="map-error">
+          <Notice message={error} onClose={() => setError('')} />
+        </div>
       )}
       {tip && !selected && <VillageTip {...tip} />}
       {selected && current ? (
@@ -303,9 +304,16 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
       {tab === 'trade' &&
         (Number(current.merchants.total) > 0 ? (
           <>
-            <p>
-              {tr.merchants}: {current.merchants.free}/{current.merchants.total}
-            </p>
+            <div className="merchant-card popup-merchants">
+              <div className="merchant-count">
+                <span>
+                  <b>{current.merchants.free}</b> / {current.merchants.total} {tr.merchantsFree}
+                </span>
+              </div>
+              <div className="merchant-bar" aria-hidden="true">
+                <i style={{ width: `${(Number(current.merchants.free) / Number(current.merchants.total)) * 100}%` }} />
+              </div>
+            </div>
             <TradeForm village={current} target={target} reload={reload} submitLabel={tr.sendLoad} />
           </>
         ) : (

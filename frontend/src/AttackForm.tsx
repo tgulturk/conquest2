@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { attack, support, type Village } from './api/client'
-import { duration } from './format'
 import { tr } from './i18n/tr'
 import TargetFields, { type Target } from './TargetFields'
 import { useAction } from './useAction'
+import Notice from './Notice'
+import TripInfo from './TripInfo'
 
 interface Props {
   village: Village
@@ -24,7 +25,7 @@ const catapult = 9
 const missionary = 7
 
 export default function AttackForm({ village, target, reload, submitLabel = tr.send, stand = false }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [x, setX] = useState('')
   const [y, setY] = useState('')
   const [counts, setCounts] = useState<Record<number, string>>({})
@@ -60,9 +61,7 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
       }}
     >
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={clear} />
       )}
       <div className="fields">
         {!target && <TargetFields x={x} y={y} onX={setX} onY={setY} />}
@@ -106,14 +105,12 @@ export default function AttackForm({ village, target, reload, submitLabel = tr.s
         )}
       </div>
       {slowest > 0 && (target || (x !== '' && y !== '')) && distance > 0 && (
-        <p>
-          {tr.travelTime}: {duration(Math.ceil(distance * slowest))}
-        </p>
+        <TripInfo seconds={Math.ceil(distance * slowest)} />
       )}
       <button type="submit" disabled={busy}>
         {submitLabel}
       </button>
-      {sent && <p role="status">{tr.sentOff}</p>}
+      {sent && <Notice tone="good" message={tr.sentOff} onClose={() => setSent(false)} seconds={5} />}
     </form>
   )
 }

@@ -4,6 +4,7 @@ import { sendFeedback } from './api/client'
 import { errorText } from './errorText'
 import { tr } from './i18n/tr'
 import Popup from './Popup'
+import Notice from './Notice'
 
 const kinds = ['Bug', 'Suggestion']
 
@@ -85,9 +86,7 @@ export default function FeedbackButton() {
                 />
               </label>
               {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
+                <Notice message={error} onClose={() => setError('')} />
               )}
               {sent && <p role="status">{tr.feedback.sent}</p>}
               <button type="submit" disabled={busy}>

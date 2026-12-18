@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import {
   deleteReports,
   getReports,
@@ -7,32 +8,46 @@ import {
   type Report,
   type ReportKind,
   type TradeReport,
+  type Village,
 } from './api/client'
 import { resources } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 import { useData } from './useData'
+import Notice from './Notice'
 
 type Tab = 'attack' | 'defence' | 'trade'
 
 interface Props {
+  /** The player's own villages, which are not worth a link to the map. */
+  villages: Village[]
   loadedAt: number | undefined
   reload: () => Promise<void>
 }
 
 const ArchivePage = 20
 
-const place = (village: Report['attacker']) => `${village.name} (${village.x}|${village.y})`
 const when = (at: string) => new Date(at).toLocaleString('tr-TR')
 
-export default function Reports({ loadedAt, reload }: Props) {
+/** A village in a report; another player's village opens on the map. */
+function Place({ village, own }: { village: Report['attacker']; own: boolean }) {
+  const text = `${village.name} (${village.x}|${village.y})`
+  if (own) return <>{text}</>
+  return (
+    <Link className="place-link" to={`/harita?x=${village.x}&y=${village.y}`} title={tr.showOnMap}>
+      {text}
+    </Link>
+  )
+}
+
+export default function Reports({ villages, loadedAt, reload }: Props) {
   const [tab, setTab] = useState<Tab>('attack')
   const [picked, setPicked] = useState<number[]>([])
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [archiveShown, setArchiveShown] = useState(ArchivePage)
   const battles = useData(getReports, 'reports', loadedAt)
   const trades = useData(getTradeReports, 'trades', loadedAt)
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
 
   const kind: ReportKind = tab === 'trade' ? 'trade-reports' : 'reports'
   const shown: (Report | TradeReport)[] | undefined =
@@ -60,6 +75,9 @@ export default function Reports({ loadedAt, reload }: Props) {
   const oldUnread = old.filter((r) => !r.read).length
   const all = items.length > 0 && chosen.length === items.length
 
+  const isOwn = (village: Report['attacker']) =>
+    villages.some((mine) => Number(mine.x) === Number(village.x) && Number(mine.y) === Number(village.y))
+
   const row = (report: Report | TradeReport) => {
     const id = Number(report.id)
     const good = 'goods' in report || report.attacking === report.attackerWon
@@ -83,7 +101,7 @@ export default function Reports({ loadedAt, reload }: Props) {
             </span>
             <span className="mail-head">
               <b>
-                {place(from)} → {place(to)}
+                <Place village={from} own={isOwn(from)} /> → <Place village={to} own={isOwn(to)} />
               </b>
               <small>
                 {!('goods' in report) && (
@@ -130,9 +148,7 @@ export default function Reports({ loadedAt, reload }: Props) {
         ))}
       </div>
       {message && (
-        <p className="error" role="alert">
-          {message}
-        </p>
+        <Notice message={message} onClose={clear} />
       )}
       {shown?.length === 0 && (
         <div className="mail-empty">

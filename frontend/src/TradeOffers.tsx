@@ -11,6 +11,7 @@ import {
 import { errorText } from './errorText'
 import { duration } from './format'
 import { tr } from './i18n/tr'
+import Notice from './Notice'
 import { useAction } from './useAction'
 
 export type Kind = 'Wood' | 'Clay' | 'Iron'
@@ -98,7 +99,7 @@ export default function TradeOffers({ village, reload, making, onMake }: Props) 
   const [want, setWant] = useState<Kind>('Clay')
   const [giveAmount, setGiveAmount] = useState('')
   const [wantAmount, setWantAmount] = useState('')
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [pay, setPay] = useState<Kind | null>(null)
   const [get, setGet] = useState<Kind | null>(null)
   const [sort, setSort] = useState<Sort>('newest')
@@ -150,9 +151,13 @@ export default function TradeOffers({ village, reload, making, onMake }: Props) 
   return (
     <>
       {(error || loadError) && (
-        <p className="error" role="alert">
-          {error || loadError}
-        </p>
+        <Notice
+          message={error || loadError}
+          onClose={() => {
+            clear()
+            setLoadError('')
+          }}
+        />
       )}
       {making ? (
         <div className="market">

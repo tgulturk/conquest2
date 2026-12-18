@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { tr } from './i18n/tr'
 import { claimPush, disablePush, enablePush, pushSupported, setMutedPush, type PushKind } from './push'
 import { useAction } from './useAction'
+import Notice from './Notice'
 
 const kinds = Object.keys(tr.push.kinds) as PushKind[]
 
@@ -34,7 +35,7 @@ export default function PushSettings({ reload }: { reload: () => Promise<void> }
   // Undefined while finding out, null when notifications are off on this device.
   const [muted, setMuted] = useState<string[] | null>()
   const [denied, setDenied] = useState(false)
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
 
   useEffect(() => {
     claimPush().then(setMuted, () => setMuted(null))
@@ -71,9 +72,7 @@ export default function PushSettings({ reload }: { reload: () => Promise<void> }
       </label>
 
       {(denied || error) && (
-        <p className="error" role="alert">
-          {denied ? tr.push.denied : error}
-        </p>
+        <Notice message={denied ? tr.push.denied : error} onClose={clear} />
       )}
 
       <h3>{tr.push.which}</h3>

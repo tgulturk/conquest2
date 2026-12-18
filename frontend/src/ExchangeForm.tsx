@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { exchangeResources, type Village } from './api/client'
 import { duration } from './format'
 import { tr } from './i18n/tr'
+import Notice from './Notice'
 import { Filter, type Kind } from './TradeOffers'
 import { useAction } from './useAction'
 
@@ -12,7 +13,7 @@ interface Props {
 
 /** Swaps one resource for another with the trade ministry, at the rate the admin set. */
 export default function ExchangeForm({ village, reload }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [give, setGive] = useState<Kind>('Wood')
   const [want, setWant] = useState<Kind>('Iron')
   const [amount, setAmount] = useState('')
@@ -86,11 +87,7 @@ export default function ExchangeForm({ village, reload }: Props) {
             </span>
           </p>
         )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <Notice message={error} onClose={clear} />}
         <button type="submit" className="primary" disabled={busy || asked < minimum}>
           {tr.ministryExchange}
         </button>

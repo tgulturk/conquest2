@@ -5,6 +5,7 @@ import Empty from './Empty'
 import { duration, resources } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
+import Notice from './Notice'
 
 interface Props {
   village: Village
@@ -16,14 +17,12 @@ const kinds: Record<string, string> = { Outgoing: tr.outgoing, Returning: tr.ret
 const supportKinds: Record<string, string> = { ...kinds, Outgoing: tr.outgoingSupport, Incoming: tr.incomingSupport }
 
 export default function MarchSection({ village, elapsed, reload }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   return (
     <>
       <h3>{tr.movements}</h3>
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={clear} />
       )}
       {village.movements.length === 0 ? (
         <Empty icon="movements" text={tr.noMovements} />

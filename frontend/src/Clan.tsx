@@ -33,6 +33,7 @@ import { confirm } from './confirm'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
 import { useData } from './useData'
+import Notice from './Notice'
 
 interface Props {
   loadedAt: number | undefined
@@ -43,12 +44,8 @@ type Tab = 'general' | 'members' | 'diplomacy' | 'chat'
 
 const roleName = (role: number | string) => tr.clanRoles[Number(role)] ?? ''
 
-function Failure({ message }: { message: string }) {
-  return message ? (
-    <p className="error" role="alert">
-      {message}
-    </p>
-  ) : null
+function Failure({ message, onClose }: { message: string; onClose?: () => void }) {
+  return message ? <Notice message={message} onClose={onClose} /> : null
 }
 
 /** The pictures of players by name: the ranking is the one list that carries them. */
@@ -120,7 +117,7 @@ function Profile({ id, loadedAt }: { id: string; loadedAt: number | undefined })
 /** A player with no clan: found one, or answer an invitation. */
 function Without({ loadedAt, reload }: Props) {
   const invites = useData(getInvites, 'invites', loadedAt)
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [name, setName] = useState('')
   const [tag, setTag] = useState('')
 
@@ -135,7 +132,7 @@ function Without({ loadedAt, reload }: Props) {
         <h3>{tr.noClan}</h3>
         <p>{tr.noClanHint}</p>
       </header>
-      <Failure message={error || invites.error} />
+      <Failure message={error || invites.error} onClose={clear} />
       {invites.data && invites.data.length > 0 && (
         <>
           <h3>{tr.invitations}</h3>
@@ -184,14 +181,14 @@ function Without({ loadedAt, reload }: Props) {
 }
 
 function General({ clan, reload }: { clan: ClanDetails; reload: () => Promise<void> }) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [text, setText] = useState<string>()
   const role = Number(clan.role)
   const leader = role === ClanRole.Leader
 
   return (
     <>
-      <Failure message={error} />
+      <Failure message={error} onClose={clear} />
       {role >= ClanRole.Officer ? (
         <form
           onSubmit={(event) => {
@@ -243,13 +240,13 @@ function General({ clan, reload }: { clan: ClanDetails; reload: () => Promise<vo
 
 function Members({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number | undefined; reload: () => Promise<void> }) {
   const avatar = useAvatars(loadedAt)
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [player, setPlayer] = useState('')
   const me = Number(clan.role)
 
   return (
     <>
-      <Failure message={error} />
+      <Failure message={error} onClose={clear} />
       <div className="scroll">
         <table>
           <thead>
@@ -351,7 +348,7 @@ function Members({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: numb
 }
 
 function Relations({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number | undefined; reload: () => Promise<void> }) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const clans = useData(getClanRankings, 'clan-rankings', loadedAt)
   const [other, setOther] = useState('')
   const canManage = Number(clan.role) >= ClanRole.Officer
@@ -392,7 +389,7 @@ function Relations({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: nu
 
   return (
     <>
-      <Failure message={error || clans.error} />
+      <Failure message={error || clans.error} onClose={clear} />
       {clan.relations.length === 0 ? (
         <Empty text={tr.noRelations} />
       ) : (
@@ -439,7 +436,7 @@ function Relations({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: nu
 
 function Chat({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number | undefined; reload: () => Promise<void> }) {
   const chat = useData(getChat, `chat-${clan.id}`, loadedAt)
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const state = chat.data
@@ -457,7 +454,7 @@ function Chat({ clan, loadedAt, reload }: { clan: ClanDetails; loadedAt: number 
 
   return (
     <>
-      <Failure message={error || chat.error} />
+      <Failure message={error || chat.error} onClose={clear} />
       {state?.pinned && (
         <p className="chat-pinned">
           <b>{tr.announcement}:</b> {state.pinned.text}

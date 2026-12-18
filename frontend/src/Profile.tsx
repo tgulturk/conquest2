@@ -3,6 +3,7 @@ import { getPlayer } from './api/client'
 import Avatar from './Avatar'
 import { tr } from './i18n/tr'
 import { useData } from './useData'
+import Notice from './Notice'
 
 /** What anyone can see of a player. */
 export default function Profile({ name, loadedAt }: { name: string; loadedAt: number | undefined }) {
@@ -10,9 +11,7 @@ export default function Profile({ name, loadedAt }: { name: string; loadedAt: nu
 
   if (error)
     return (
-      <p className="error" role="alert">
-        {error}
-      </p>
+      <Notice message={error} />
     )
   if (!player) return <p>{tr.loading}</p>
 

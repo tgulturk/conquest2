@@ -6,6 +6,7 @@ import { duration, resources, stockAt } from './format'
 import { tr } from './i18n/tr'
 import UnitStats from './UnitStats'
 import { useAction } from './useAction'
+import Notice from './Notice'
 
 interface Props {
   village: Village
@@ -58,7 +59,7 @@ function Picker({ units, selected, onSelect }: { units: Village['units']; select
 }
 
 export function Training({ village, elapsed, reload, ids }: Props & { ids: number[] }) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const [counts, setCounts] = useState<Record<number, string>>({})
   const orders = village.training.filter((order) => ids.includes(Number(order.unitId)))
   const [selected, setSelected] = useState(0)
@@ -83,9 +84,7 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
     <>
       <h3>{tr.trainTitle}</h3>
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={clear} />
       )}
       {unit && (
         <>
@@ -165,7 +164,7 @@ export function Training({ village, elapsed, reload, ids }: Props & { ids: numbe
 }
 
 export function Research({ village, elapsed, reload }: Props) {
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const open = village.units.filter((unit) => unit.research)
   const [selected, setSelected] = useState(0)
   const unit = open.find((u) => Number(u.id) === selected) ?? open[0]
@@ -179,9 +178,7 @@ export function Research({ village, elapsed, reload }: Props) {
     <>
       <h3>{tr.research}</h3>
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <Notice message={error} onClose={clear} />
       )}
       {open.length === 0 ? (
         <Empty icon="troops" text={tr.allResearched} />

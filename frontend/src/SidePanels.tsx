@@ -6,6 +6,7 @@ import { buildingPictures } from './assets'
 import { duration, unitBuilding } from './format'
 import { tr } from './i18n/tr'
 import { useAction } from './useAction'
+import Notice from './Notice'
 
 interface Props {
   village: Village
@@ -76,7 +77,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
     query.addEventListener('change', shut)
     return () => query.removeEventListener('change', shut)
   }, [])
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const recalling = useAction(reload)
   const sending = useAction(reload)
   // Only the kinds there are any of.
@@ -133,9 +134,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
           </ul>
         )}
         {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
+          <Notice message={error} onClose={clear} />
         )}
       </Drawer>
 
@@ -171,9 +170,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
           </ul>
         )}
         {recalling.error && (
-          <p className="error" role="alert">
-            {recalling.error}
-          </p>
+          <Notice message={recalling.error} onClose={recalling.clear} />
         )}
       </Drawer>
 
@@ -230,9 +227,7 @@ export default function SidePanels({ village, elapsed, reload, onSelect }: Props
           </>
         )}
         {sending.error && (
-          <p className="error" role="alert">
-            {sending.error}
-          </p>
+          <Notice message={sending.error} onClose={sending.clear} />
         )}
         {village.training.length > 0 && (
           <>

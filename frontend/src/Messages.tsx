@@ -15,6 +15,7 @@ import { tr } from './i18n/tr'
 import PlayerInput from './PlayerInput'
 import { useAction } from './useAction'
 import { useData } from './useData'
+import Notice from './Notice'
 
 interface Props {
   loadedAt: number | undefined
@@ -46,7 +47,7 @@ export default function Messages({ loadedAt, reload }: Props) {
   const messages = boxes[box]
   // The ranking is the one list that carries the players' pictures.
   const rankings = useData(getRankings, 'rankings', loadedAt)
-  const { error, busy, run } = useAction(reload)
+  const { error, busy, run, clear } = useAction(reload)
   const chosen = picked.filter((id) => messages.data?.some((m) => Number(m.id) === id))
   const message = error || messages.error
 
@@ -97,9 +98,7 @@ export default function Messages({ loadedAt, reload }: Props) {
         </button>
       </div>
       {message && (
-        <p className="error" role="alert">
-          {message}
-        </p>
+        <Notice message={message} onClose={clear} />
       )}
       {sent && (
         <p className="profile-status" role="status">

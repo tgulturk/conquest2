@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'r
 import { ApiError, getTurnstileKey } from './api/client'
 import { errorText } from './errorText'
 import Turnstile, { type TurnstileHandle } from './Turnstile'
+import Notice from './Notice'
 
 export type Values = Record<string, string>
 
@@ -79,9 +80,7 @@ export default function AuthForm({ title, fields, submit, onSubmit, done, captch
             </label>
           ))}
           {error !== null && (
-            <p className="error" role="alert">
-              {errorText(error)}
-            </p>
+            <Notice message={errorText(error)} seconds={0} onClose={() => setError(null)} />
           )}
           {error instanceof ApiError && errorAction?.(error.codes, values)}
           {siteKey && <Turnstile ref={widget} siteKey={siteKey} onToken={setToken} />}

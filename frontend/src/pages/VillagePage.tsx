@@ -15,6 +15,7 @@ import Splash from '../Splash'
 import { useData } from '../useData'
 import { useVillages } from '../useVillages'
 import VillageView from '../VillageView'
+import Notice from '../Notice'
 
 const settingsTabs = ['profil', 'parola', 'eposta', 'girisler', 'goruntu', 'bildirim', 'hesap'] as const
 
@@ -81,9 +82,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
   return (
     <main className="shell immersive">
       {message && (
-        <p className="error" role="alert">
-          {message}
-        </p>
+        <Notice message={message} />
       )}
       {!villages && !message && <Splash message={tr.loading} />}
       {village && (
@@ -110,7 +109,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           onClose={closePage}
         >
           {page === '/genel-bakis' && <Overview villages={villages} elapsed={elapsed} />}
-          {page === '/raporlar' && <Reports loadedAt={loadedAt} reload={reload} />}
+          {page === '/raporlar' && <Reports villages={villages ?? []} loadedAt={loadedAt} reload={reload} />}
           {page === '/mesajlar' && <Messages loadedAt={loadedAt} reload={reload} />}
           {player && <Profile key={player} name={player} loadedAt={loadedAt} />}
           {page === '/siralama' && <Rankings loadedAt={loadedAt} />}
@@ -118,9 +117,7 @@ export default function VillagePage({ onLogout }: { onLogout: () => Promise<void
           {page === '/ayarlar' && (
             <>
               {logoutError && (
-                <p className="error" role="alert">
-                  {logoutError}
-                </p>
+                <Notice message={logoutError} onClose={() => setLogoutError('')} />
               )}
               <Settings tab={settingsTab} loadedAt={loadedAt} reload={reload} />
             </>

@@ -4484,6 +4484,152 @@
     border-color: #e6c98a;
   }
 
+  /* The window of the obelisk. */
+  .obelisk-hero {
+    aspect-ratio: 16 / 9;
+    margin: 0 0 0.6rem;
+    border: 1px solid rgb(240 198 116 / 0.45);
+    border-radius: 0.35rem;
+    background: url('/map/obelisk_banner.webp') center / cover no-repeat;
+  }
+
+  .bonus-pill {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #2a1b0e;
+    vertical-align: middle;
+    background: linear-gradient(180deg, #f3d68e, #d6a84e);
+    border-radius: 999px;
+  }
+
+  /* A resource that gains from the obelisk: the hourly figure turns gold. */
+  .hud-note.hud-boosted {
+    color: #f0c674;
+    font-weight: 700;
+  }
+
+  .obelisk-intro p {
+    margin: 0.5rem 0;
+    line-height: 1.5;
+  }
+
+  .obelisk-intro-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: 0.8rem;
+  }
+
+  .obelisk-holder {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    padding: 0.5rem;
+    text-align: center;
+    border: 1px solid rgb(240 198 116 / 0.35);
+    background: linear-gradient(180deg, rgb(240 198 116 / 0.12), rgb(0 0 0 / 0.2));
+  }
+
+  .obelisk-holder > small {
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .obelisk-holder > b {
+    font-size: 1.1rem;
+    color: #f0c674;
+  }
+
+  .obelisk-holder > b.bandits {
+    color: #b8b8b8;
+  }
+
+  .obelisk-holder > b span,
+  .obelisk-coords {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .obelisk-bonus {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    margin: 0.6rem 0 0.3rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .obelisk-bonus li {
+    display: grid;
+    justify-items: center;
+    padding: 0.4rem 0.2rem;
+    border: 1px solid rgb(214 170 105 / 0.35);
+    background: rgb(0 0 0 / 0.2);
+    opacity: 0.6;
+  }
+
+  .obelisk-bonus li.on {
+    opacity: 1;
+    border-color: #f0c674;
+    background: linear-gradient(180deg, rgb(240 198 116 / 0.2), rgb(0 0 0 / 0.2));
+  }
+
+  .obelisk-bonus b {
+    font-size: 1.05rem;
+    color: #f0c674;
+  }
+
+  .obelisk-bonus span {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .obelisk-note {
+    margin: 0.2rem 0 0.6rem;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--color-muted);
+  }
+
+  .obelisk-protect {
+    margin: 0.4rem 0;
+    padding: 0.4rem 0.7rem;
+    text-align: center;
+    border-left: 3px solid #7fb5ff;
+    background: rgb(127 181 255 / 0.12);
+  }
+
+  .obelisk-garrison h4 {
+    margin: 0.6rem 0 0.3rem;
+  }
+
+  .obelisk-garrison ul {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .obelisk-garrison p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  .obelisk-rules {
+    margin: 0.7rem 0;
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
   .village-tab-body {
     padding: 0.7rem;
     background: rgb(0 0 0 / 0.18);

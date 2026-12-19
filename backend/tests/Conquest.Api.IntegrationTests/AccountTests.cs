@@ -31,7 +31,7 @@ public sealed class AccountTests : ApiTest
 
         await Db(async db =>
         {
-            Assert.Equal(1, (await db.Villages.SingleAsync()).WorldId);
+            Assert.Equal(1, (await db.Villages.SingleAsync(v => !v.IsObelisk)).WorldId);
             var login = await db.LoginRecords.SingleAsync();
             Assert.True(login.Succeeded);
         });
@@ -63,7 +63,7 @@ public sealed class AccountTests : ApiTest
         await Succeeds(
             Post(client, "/api/auth/register", new RegisterRequest("Other", "deniz@example.test", Password)));
 
-        await Db(async db => Assert.Equal((1, 0), (await db.Users.CountAsync(), await db.Villages.CountAsync())));
+        await Db(async db => Assert.Equal((1, 0), (await db.Users.CountAsync(), await db.Villages.CountAsync(v => !v.IsObelisk))));
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class AccountTests : ApiTest
             await Succeeds(Register(_factory.CreateClient(), $"player{i}"));
         }
 
-        await Db(async db => Assert.Equal(0, await db.Villages.CountAsync()));
+        await Db(async db => Assert.Equal(0, await db.Villages.CountAsync(v => !v.IsObelisk)));
 
         var links = new List<(Guid UserId, string Token)>();
         for (var i = 0; i <= places; i++)
@@ -93,7 +93,7 @@ public sealed class AccountTests : ApiTest
 
         await Db(async db =>
         {
-            Assert.Equal(places, await db.Villages.Select(v => new { v.X, v.Y }).Distinct().CountAsync());
+            Assert.Equal(places, await db.Villages.Where(v => !v.IsObelisk).Select(v => new { v.X, v.Y }).Distinct().CountAsync());
         });
 
         // The link still works once there is room.
@@ -110,7 +110,7 @@ public sealed class AccountTests : ApiTest
         var responses = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Confirm(link)));
 
         Assert.Contains(responses, response => response.IsSuccessStatusCode);
-        await Db(async db => Assert.Equal(1, await db.Villages.CountAsync()));
+        await Db(async db => Assert.Equal(1, await db.Villages.CountAsync(v => !v.IsObelisk)));
     }
 
     private Task<HttpResponseMessage> Confirm((Guid UserId, string Token) link) =>
@@ -193,7 +193,7 @@ public sealed class AccountTests : ApiTest
         await Db(async db =>
         {
             Assert.Equal("Kaya", (await db.Users.SingleAsync()).UserName);
-            Assert.Equal(1, await db.Villages.CountAsync());
+            Assert.Equal(1, await db.Villages.CountAsync(v => !v.IsObelisk));
         });
 
         // The name is free again.

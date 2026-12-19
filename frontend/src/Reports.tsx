@@ -31,6 +31,8 @@ const when = (at: string) => new Date(at).toLocaleString('tr-TR')
 
 /** A village in a report; another player's village opens on the map. */
 function Place({ village, own }: { village: Report['attacker']; own: boolean }) {
+  // The server sends an empty name where it hides who attacked the obelisk.
+  if (village.name === '') return <>{tr.hiddenAttacker}</>
   const text = `${village.name} (${village.x}|${village.y})`
   if (own) return <>{text}</>
   return (
@@ -248,11 +250,18 @@ function Goods({ title, value }: { title: string; value: Amounts }) {
 function Battle({ report }: { report: Report }) {
   return (
     <>
-      <Side title={tr.attacker} units={report.attackerUnits} losses={report.attackerLosses} />
+      <Side title={tr.attacker} units={report.attackerUnits} losses={report.attackerLosses} bonus={Number(report.attackerBonus)} />
       {report.defenderUnits && report.defenderLosses ? (
-        <Side title={tr.defender} units={report.defenderUnits} losses={report.defenderLosses} />
+        <Side title={tr.defender} units={report.defenderUnits} losses={report.defenderLosses} bonus={Number(report.defenderBonus)} />
       ) : (
-        <p>{tr.unknownDefenders}</p>
+        <>
+          {Number(report.defenderBonus) > 0 && (
+            <h4>
+              {tr.defender} <Bonus percent={Number(report.defenderBonus)} />
+            </h4>
+          )}
+          <p>{tr.unknownDefenders}</p>
+        </>
       )}
       <Goods title={tr.loot} value={report.loot} />
       <Line title={tr.luck}>%{report.luck}</Line>
@@ -330,12 +339,26 @@ interface SideProps {
   title: string
   units: (number | string)[]
   losses: (number | string)[]
+  /** The obelisk bonus this side fought with, in percent. */
+  bonus?: number
 }
 
-function Side({ title, units, losses }: SideProps) {
+/** The sign of a side that fought with the bonus of the obelisk. */
+function Bonus({ percent }: { percent: number }) {
+  return (
+    <span className="bonus-pill" title={tr.obelisk.bonusTitle}>
+      {tr.obelisk.title} +%{percent}
+    </span>
+  )
+}
+
+function Side({ title, units, losses, bonus = 0 }: SideProps) {
   return (
     <div className="report-side">
-      <h4>{title}</h4>
+      <h4>
+        {title}
+        {bonus > 0 && <Bonus percent={bonus} />}
+      </h4>
       <Army units={units} losses={losses} />
     </div>
   )

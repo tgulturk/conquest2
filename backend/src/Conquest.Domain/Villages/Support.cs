@@ -27,6 +27,12 @@ public enum SupportError
     SettlerSent,
     NotFound,
     NoRallyPoint,
+
+    /// <summary>The bandits hold the obelisk: there is nobody to defend it for.</summary>
+    ObeliskNotHeld,
+
+    /// <summary>The obelisk is held by somebody outside the sender's clan.</summary>
+    ObeliskNotYours,
 }
 
 public sealed partial class Village
@@ -51,6 +57,11 @@ public sealed partial class Village
         if (target.Id == Id)
         {
             return (null, SupportError.SameVillage);
+        }
+
+        if (target.IsObelisk && target.ObeliskHolderId is null)
+        {
+            return (null, SupportError.ObeliskNotHeld);
         }
 
         if (army[UnitIds.Missionary - 1] > 0)

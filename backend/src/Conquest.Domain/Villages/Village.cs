@@ -53,6 +53,18 @@ public sealed partial class Village
     /// </summary>
     public bool HasFounded { get; set; }
 
+    /// <summary>
+    /// The obelisk in the middle of the map. It is a village row so that marches, support and battles reach it
+    /// like any other, but it has no owner, no buildings and no wall; see <see cref="ObeliskHolderId"/>.
+    /// </summary>
+    public bool IsObelisk { get; set; }
+
+    /// <summary>The player who holds the obelisk. Null while the bandits do.</summary>
+    public Guid? ObeliskHolderId { get; set; }
+
+    /// <summary>Nobody can attack the obelisk until this time; set when it changes hands.</summary>
+    public DateTimeOffset? ObeliskProtectedUntil { get; set; }
+
     /// <summary>Optimistic concurrency token, so the same resources cannot be spent twice.</summary>
     public uint Version { get; set; }
 
@@ -67,10 +79,30 @@ public sealed partial class Village
 
     public int LevelOf(int buildingId) => Buildings.SingleOrDefault(b => b.BuildingId == buildingId)?.Level ?? 0;
 
-    public ResourceAmounts HourlyProduction(double speed) => new(
-        GameRules.HourlyProduction(LevelOf(BuildingIds.Timber)) * speed,
-        GameRules.HourlyProduction(LevelOf(BuildingIds.Clay)) * speed,
-        GameRules.HourlyProduction(LevelOf(BuildingIds.Iron)) * speed);
+    /// <summary>
+    /// What the obelisk adds to the mines, in percent, while the owner is in the clan that holds it. Kept on the
+    /// village, and changed only by <see cref="ApplyProductionBonus"/>, which settles the village first so that
+    /// what was produced before the change keeps the old rate.
+    /// </summary>
+    public int ProductionBonusPercent { get; set; }
+
+    public ResourceAmounts HourlyProduction(double speed)
+    {
+        var factor = speed * (100 + ProductionBonusPercent) / 100;
+        return new(
+            GameRules.HourlyProduction(LevelOf(BuildingIds.Timber)) * factor,
+            GameRules.HourlyProduction(LevelOf(BuildingIds.Clay)) * factor,
+            GameRules.HourlyProduction(LevelOf(BuildingIds.Iron)) * factor);
+    }
+
+    /// <summary>Settles the village up to <paramref name="at"/> at the old rate, then changes the bonus. Returns the completed orders.</summary>
+    public IReadOnlyList<ConstructionOrder> ApplyProductionBonus(
+        int percent, IEnumerable<ConstructionOrder> pending, DateTimeOffset at, double speed)
+    {
+        var completed = Settle(pending, at, speed);
+        ProductionBonusPercent = percent;
+        return completed;
+    }
 
     /// <summary>
     /// Completes every order due by <paramref name="until"/>, each after producing with the levels
@@ -324,6 +356,13 @@ public sealed partial class Village
 
     private void Produce(DateTimeOffset until, double speed)
     {
+        // The obelisk has no mines and no warehouse: it produces nothing and stores nothing.
+        if (IsObelisk)
+        {
+            ResourcesUpdatedAt = until;
+            return;
+        }
+
         if (until <= ResourcesUpdatedAt)
         {
             return;

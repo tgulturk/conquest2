@@ -35,7 +35,6 @@ public static class MapSlots
         (55, 46),
         (68, 47),
         (93, 48),
-        (49, 51),
         (15, 52),
         (78, 52),
         (87, 53),
@@ -66,4 +65,7 @@ public static class MapSlots
         (21, 94),
         (50, 94),
     ];
+
+    /// <summary>The cell of the obelisk: a clearing in the middle of the map where no village can stand.</summary>
+    public static readonly (int X, int Y) Obelisk = (49, 51);
 }

@@ -24,12 +24,24 @@ public sealed record VillageState(
     DateTimeOffset Now,
     ExchangeSettings Exchange);
 
-/// <summary>A village as everyone sees it on the map. A null owner is a bandit village. <c>Relation</c> is the owner's to the viewer: Own, Clan, Ally, Enemy, Neutral or Bandit. The owner's points and villages are all they have in the world.</summary>
+/// <summary>A village as everyone sees it on the map. A null owner is a bandit village, except for the obelisk, whose <c>Owner</c> is its holder (null while the bandits hold it) and whose clan is the holder's. <c>Relation</c> is the owner's to the viewer: Own, Clan, Ally, Enemy, Neutral or Bandit. The owner's points and villages are all they have in the world.</summary>
 public sealed record MapVillage(
     Guid Id, string Name, int X, int Y, string? Owner, bool Own, int Points, int OwnerPoints, int OwnerVillages,
-    Guid? ClanId = null, string? ClanName = null, string? ClanTag = null, string Relation = "Neutral");
+    Guid? ClanId = null, string? ClanName = null, string? ClanTag = null, string Relation = "Neutral",
+    bool Obelisk = false);
 
 public sealed record MapState(int Size, IReadOnlyList<MapVillage> Villages);
+
+/// <summary>One player's troops standing in the obelisk, all villages together.</summary>
+public sealed record ObeliskSupporter(string Player, int[] Units);
+
+/// <summary>
+/// The obelisk as the viewer may know it. The garrison is for the holder and the clan of the holder only: anyone else,
+/// attackers above all, gets null. <c>Holder</c> is null while the bandits hold it.
+/// </summary>
+public sealed record ObeliskInfo(
+    string? Holder, string? ClanName, string? ClanTag, int BonusPercent, DateTimeOffset? ProtectedUntil,
+    bool GarrisonVisible, IReadOnlyList<ObeliskSupporter>? Supporters);
 
 /// <summary>
 /// The commands return null on success, otherwise an error code. "NotFound" also covers foreign villages.
@@ -132,6 +144,9 @@ public interface IVillageService
 
     /// <summary>Every village of the world the player plays in.</summary>
     Task<MapState> MapAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>The obelisk of the viewer's world, or null if the world has none.</summary>
+    Task<ObeliskInfo?> ObeliskAsync(Guid userId, CancellationToken cancellationToken);
 }
 
 /// <summary>A trade offer as one of the player's villages sees it.</summary>

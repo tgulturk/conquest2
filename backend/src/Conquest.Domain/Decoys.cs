@@ -64,7 +64,7 @@ public static class Decoys
         {
             var hash = Hash(player, "place" + attempt, slot);
             var cell = ((int)(hash % (ulong)Cells), (int)(hash / (ulong)Cells % (ulong)Cells));
-            if (!MapSlots.Cells.Contains(cell))
+            if (!MapSlots.Cells.Contains(cell) && cell != MapSlots.Obelisk)
             {
                 return cell;
             }

@@ -44,6 +44,12 @@ public enum AttackError
     InvalidTarget,
     NoRallyPoint,
     SettlerSent,
+
+    /// <summary>The obelisk cannot be spied on.</summary>
+    ObeliskSpy,
+
+    /// <summary>The obelisk has just changed hands and cannot be attacked yet.</summary>
+    ObeliskProtected,
 }
 
 public enum FoundError
@@ -166,7 +172,21 @@ public sealed partial class Village
             return (null, AttackError.SettlerSent);
         }
 
-        var shooting = army[UnitIds.Catapult - 1] > 0;
+        if (target.IsObelisk)
+        {
+            if (army[UnitIds.Spy - 1] > 0)
+            {
+                return (null, AttackError.ObeliskSpy);
+            }
+
+            if (target.ObeliskProtectedUntil is { } until && until > now)
+            {
+                return (null, AttackError.ObeliskProtected);
+            }
+        }
+
+        // The obelisk has no buildings to aim at.
+        var shooting = army[UnitIds.Catapult - 1] > 0 && !target.IsObelisk;
         if (shooting && (targetBuildingId is not { } aimed || !CanBeShot(aimed)))
         {
             return (null, AttackError.InvalidTarget);
@@ -174,7 +194,8 @@ public sealed partial class Village
 
         var aim = shooting ? targetBuildingId : null;
 
-        if (target.Id == Id || (target.OwnerId is not null && target.OwnerId == OwnerId))
+        if (target.Id == Id || (target.OwnerId is not null && target.OwnerId == OwnerId)
+            || (target.IsObelisk && target.ObeliskHolderId is not null && target.ObeliskHolderId == OwnerId))
         {
             return (null, AttackError.OwnVillage);
         }

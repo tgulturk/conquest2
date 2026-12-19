@@ -210,6 +210,9 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("At")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("AttackerBonus")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("AttackerDeleted")
                         .HasColumnType("boolean");
 
@@ -246,6 +249,9 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("Conquered")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("DefenderBonus")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("DefenderDeleted")
                         .HasColumnType("boolean");
@@ -289,6 +295,9 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Luck")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("Obelisk")
+                        .HasColumnType("boolean");
 
                     b.PrimitiveCollection<int[]>("SeenBuildings")
                         .HasColumnType("integer[]");
@@ -611,6 +620,11 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<bool>("IsObelisk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<int>("Loyalty")
                         .HasColumnType("integer");
 
@@ -624,8 +638,19 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<Guid?>("ObeliskHolderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ObeliskProtectedUntil")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("ProductionBonusPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.PrimitiveCollection<int[]>("Researched")
                         .IsRequired()
@@ -662,7 +687,13 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ObeliskHolderId");
+
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("WorldId")
+                        .IsUnique()
+                        .HasFilter("\"IsObelisk\"");
 
                     b.HasIndex("WorldId", "X", "Y")
                         .IsUnique();
@@ -702,6 +733,26 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int>("ObeliskBonusPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(25);
+
+                    b.Property<int>("ObeliskProtectionMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(30);
+
+                    b.Property<int>("ObeliskSpearmen")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(200);
+
+                    b.Property<int>("ObeliskSwordsmen")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(200);
+
                     b.Property<double>("Speed")
                         .HasColumnType("double precision");
 
@@ -715,6 +766,10 @@ namespace Conquest.Infrastructure.Persistence.Migrations
                             Id = 1,
                             MapSize = 100,
                             Name = "Dünya 1",
+                            ObeliskBonusPercent = 25,
+                            ObeliskProtectionMinutes = 30,
+                            ObeliskSpearmen = 200,
+                            ObeliskSwordsmen = 200,
                             Speed = 1.0
                         });
                 });
@@ -1524,6 +1579,11 @@ namespace Conquest.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Conquest.Domain.Villages.Village", b =>
                 {
+                    b.HasOne("Conquest.Infrastructure.Persistence.User", null)
+                        .WithMany()
+                        .HasForeignKey("ObeliskHolderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Conquest.Infrastructure.Persistence.User", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")

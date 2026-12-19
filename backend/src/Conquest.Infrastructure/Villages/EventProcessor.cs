@@ -36,6 +36,8 @@ internal sealed class EventProcessor(
                 .FirstOrDefaultAsync(cancellationToken);
             if (next is null)
             {
+                // Clan changes and the like move the obelisk bonus without any event of its own.
+                await ObeliskBonuses.RefreshAsync(db, until, cancellationToken);
                 return;
             }
 
@@ -59,6 +61,12 @@ internal sealed class EventProcessor(
                 // and the settler turns back.
                 logger.LogDebug("Clearing of event {EventId} was taken while being processed", next.Id);
                 continue;
+            }
+
+            // A battle may have changed hands of the obelisk: the bonus follows at the moment of the battle.
+            if (next is ArmyMovement { Support: false, Founding: false, Returning: false })
+            {
+                await ObeliskBonuses.RefreshAsync(db, next.DueAt, cancellationToken);
             }
 
             foreach (var (owner, village) in changed)
@@ -159,6 +167,15 @@ internal sealed class EventProcessor(
         var home = await db.Villages.AsNoTracking().SingleAsync(v => v.Id == movement.VillageId, cancellationToken);
         var host = await db.Villages.AsNoTracking().SingleAsync(v => v.Id == movement.TargetVillageId, cancellationToken);
 
+        // Only the holder and the holder's clan defend the obelisk; if it changed hands on the way, the troops go home.
+        if (host.IsObelisk
+            && (host.ObeliskHolderId is not { } holder
+                || (holder != home.OwnerId && !await SameClanAsync(home.OwnerId, holder, cancellationToken))))
+        {
+            Village.TurnBack(movement);
+            return [Changed(home)];
+        }
+
         var standing = await db.Stationed
             .SingleOrDefaultAsync(s => s.HomeVillageId == home.Id && s.HostVillageId == host.Id, cancellationToken);
         if (standing is null)
@@ -220,7 +237,15 @@ internal sealed class EventProcessor(
         var target = await SettleAsync(movement.TargetVillageId, movement.DueAt, cancellationToken);
         var source = await db.Villages.AsNoTracking()
             .SingleAsync(v => v.Id == movement.VillageId, cancellationToken);
-        var defender = target.OwnerId;
+        var defender = target.IsObelisk ? target.ObeliskHolderId : target.OwnerId;
+
+        // The obelisk is closed to attack for a while after it changes hands; an army that arrives then goes home.
+        if (target.IsObelisk && target.ObeliskProtectedUntil is { } protectedUntil && protectedUntil > movement.DueAt)
+        {
+            Village.TurnBack(movement);
+            return [Changed(source)];
+        }
+
         // Nobody fights their own village, nor a clanmate's: who left the clan to set out and came back
         // while the army walked gets the army back.
         if (defender is not null
@@ -263,8 +288,10 @@ internal sealed class EventProcessor(
         var luck = Random.Shared.Next(-Battle.MaxLuck, Battle.MaxLuck + 1);
         var drop = Random.Shared.Next(Raid.MinLoyaltyDrop, Raid.MaxLoyaltyDrop + 1);
         var arrivedAt = movement.DueAt;
+        var bonusOf = await ObeliskBonuses.OfAsync(db, target.WorldId, cancellationToken);
         var result = Raid.ResolveWithSupport(
-            movement, source, target, supporting, outside, luck, drop, defender is null || !target.IsCapital, speed);
+            movement, source, target, supporting, outside, luck, drop,
+            !target.IsObelisk && (defender is null || !target.IsCapital), speed, bonusOf);
         var report = result.Report;
         db.BattleReports.Add(report);
         var changed = new List<(Guid? Owner, Guid Village)> { Changed(source), Changed(target), (defender, target.Id) };
@@ -272,9 +299,10 @@ internal sealed class EventProcessor(
         // Every village that stood in the defence reads the battle as it went for its own troops.
         foreach (var army in result.Supporters)
         {
-            if (army.Home.OwnerId is { } owner)
+            // The holder of the obelisk already reads the battle as the defender; the garrison does not add a second copy.
+            if (army.Home.OwnerId is { } owner && !(target.IsObelisk && owner == defender))
             {
-                db.BattleReports.Add(report.ForSupporter(owner, army.Units, army.Losses));
+                db.BattleReports.Add(report.ForSupporter(owner, army.Units, army.Losses, bonusOf(owner)));
             }
 
             changed.Add(Changed(army.Home));
@@ -284,6 +312,29 @@ internal sealed class EventProcessor(
         {
             db.Stationed.Remove(row);
         }
+
+        // Whoever beats the garrison of the obelisk holds it, and the survivors stay to defend it.
+        if (target.IsObelisk && report.AttackerWon && source.OwnerId is { } taker)
+        {
+            var minutes = await db.Worlds.Where(w => w.Id == target.WorldId).Select(w => w.ObeliskProtectionMinutes)
+                .SingleAsync(cancellationToken);
+            target.ObeliskHolderId = taker;
+            target.ObeliskProtectedUntil = arrivedAt.AddMinutes(minutes);
+            target.Units = Army.None();
+            var own = await db.Stationed
+                .SingleOrDefaultAsync(s => s.HomeVillageId == source.Id && s.HostVillageId == target.Id, cancellationToken);
+            if (own is null)
+            {
+                db.Stationed.Add(new Stationed { HomeVillageId = source.Id, HostVillageId = target.Id, Units = movement.Units });
+            }
+            else
+            {
+                own.Units = Army.Add(own.Units, movement.Units);
+            }
+
+            movement.Units = Army.None();
+        }
+
         if (movement.Units.All(count => count == 0))
         {
             db.Remove(movement);
@@ -306,6 +357,11 @@ internal sealed class EventProcessor(
 
         return changed;
     }
+
+    private async Task<bool> SameClanAsync(Guid? first, Guid second, CancellationToken cancellationToken) =>
+        first is { } user
+        && await db.ClanMembers.AnyAsync(m => m.UserId == user
+            && db.ClanMembers.Any(o => o.UserId == second && o.ClanId == m.ClanId), cancellationToken);
 
     private async Task<Village> SettleAsync(Guid villageId, DateTimeOffset until, CancellationToken cancellationToken)
     {

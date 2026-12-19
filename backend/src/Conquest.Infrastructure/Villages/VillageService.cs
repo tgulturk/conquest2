@@ -355,7 +355,7 @@ internal sealed class VillageService(
                 return nameof(AttackError.NoVillageThere);
             }
 
-            if (target.OwnerId is { } defender && defender != userId
+            if ((target.IsObelisk ? target.ObeliskHolderId : target.OwnerId) is { } defender && defender != userId
                 && db.ClanMembers.Any(m => m.UserId == userId
                     && db.ClanMembers.Any(o => o.UserId == defender && o.ClanId == m.ClanId)))
             {
@@ -447,6 +447,13 @@ internal sealed class VillageService(
             if (target is null)
             {
                 return nameof(SupportError.NoVillageThere);
+            }
+
+            if (target.IsObelisk && target.ObeliskHolderId is { } holder && holder != userId
+                && !db.ClanMembers.Any(m => m.UserId == userId
+                    && db.ClanMembers.Any(o => o.UserId == holder && o.ClanId == m.ClanId)))
+            {
+                return nameof(SupportError.ObeliskNotYours);
             }
 
             var (movement, refused) = context.Village.Support(target, units, context.Now, context.Speed);
@@ -777,7 +784,7 @@ internal sealed class VillageService(
             .Where(v => v.WorldId == worldId)
             .ToListAsync(cancellationToken);
         var owners = await db.Users
-            .Where(u => db.Villages.Any(v => v.WorldId == worldId && v.OwnerId == u.Id))
+            .Where(u => db.Villages.Any(v => v.WorldId == worldId && (v.OwnerId == u.Id || v.ObeliskHolderId == u.Id)))
             .ToDictionaryAsync(u => u.Id, u => u.UserName!, cancellationToken);
 
         var totals = villages
@@ -796,8 +803,11 @@ internal sealed class VillageService(
                 .ToDictionary(r => r.ClanA == own ? r.ClanB : r.ClanA, r => r.Kind)
             : [];
 
+        // The obelisk answers to its holder.
+        static Guid? Holder(Village v) => v.IsObelisk ? v.ObeliskHolderId : v.OwnerId;
+
         string Relation(Village v, Clan? clan) =>
-            v.OwnerId is not { } owner ? "Bandit"
+            Holder(v) is not { } owner ? "Bandit"
             : owner == userId ? "Own"
             : clan is null ? "Neutral"
             : clan.Id == mine ? "Clan"
@@ -806,17 +816,66 @@ internal sealed class VillageService(
         return new MapState(size, villages
             .Select(v =>
             {
-                var clan = v.OwnerId is { } member ? memberships.GetValueOrDefault(member) : null;
+                var clan = Holder(v) is { } member ? memberships.GetValueOrDefault(member) : null;
                 return new MapVillage(
                     v.Id, v.Name, v.X, v.Y,
-                    v.OwnerId is { } owner ? owners.GetValueOrDefault(owner) : null,
+                    Holder(v) is { } owner ? owners.GetValueOrDefault(owner) : null,
                     v.OwnerId == userId,
                     v.Points,
                     v.OwnerId is { } o1 ? totals[o1].Points : 0,
                     v.OwnerId is { } o2 ? totals[o2].Count : 0,
-                    clan?.Id, clan?.Name, clan?.Tag, Relation(v, clan));
+                    clan?.Id, clan?.Name, clan?.Tag, Relation(v, clan), v.IsObelisk);
             })
             .ToList());
+    }
+
+    public async Task<ObeliskInfo?> ObeliskAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var worldId = await db.Villages
+            .Where(v => v.OwnerId == userId)
+            .Select(v => (int?)v.WorldId)
+            .FirstOrDefaultAsync(cancellationToken) ?? World.DefaultId;
+        var obelisk = await db.Villages.AsNoTracking()
+            .FirstOrDefaultAsync(v => v.WorldId == worldId && v.IsObelisk, cancellationToken);
+        if (obelisk is null)
+        {
+            return null;
+        }
+
+        var percent = await db.Worlds.Where(w => w.Id == worldId).Select(w => w.ObeliskBonusPercent)
+            .SingleAsync(cancellationToken);
+        var clanOf = async (Guid user) => await db.ClanMembers.AsNoTracking()
+            .Where(m => m.UserId == user)
+            .Join(db.Clans, m => m.ClanId, c => c.Id, (m, c) => c)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var holderId = obelisk.ObeliskHolderId;
+        var holder = holderId is { } h ? await db.Users.Where(u => u.Id == h).Select(u => u.UserName).SingleOrDefaultAsync(cancellationToken) : null;
+        var holderClan = holderId is { } hc ? await clanOf(hc) : null;
+        var viewerClan = await clanOf(userId);
+        var visible = holderId is not null && (holderId == userId || (holderClan is not null && holderClan.Id == viewerClan?.Id));
+
+        IReadOnlyList<ObeliskSupporter>? supporters = null;
+        if (visible)
+        {
+            var rows = await (
+                from s in db.Stationed.AsNoTracking()
+                join home in db.Villages.AsNoTracking() on s.HomeVillageId equals home.Id
+                join u in db.Users on home.OwnerId equals u.Id
+                where s.HostVillageId == obelisk.Id
+                select new { Player = u.UserName!, s.Units }).ToListAsync(cancellationToken);
+            supporters = rows
+                .GroupBy(r => r.Player)
+                .Select(g => new ObeliskSupporter(
+                    g.Key,
+                    g.Select(r => r.Units).Aggregate(Army.None(), (sum, units) => sum.Zip(units, (a, b) => a + b).ToArray())))
+                .Where(s => s.Units.Any(count => count > 0))
+                .OrderByDescending(s => s.Units.Sum())
+                .ToList();
+        }
+
+        return new ObeliskInfo(
+            holder, holderClan?.Name, holderClan?.Tag, percent, obelisk.ObeliskProtectedUntil, visible, supporters);
     }
 
     private sealed record CommandContext(

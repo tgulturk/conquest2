@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import ObeliskPopup from './ObeliskPopup'
 import { foundVillage, getMap, type MapState, type MapVillage, type Village } from './api/client'
 import AttackForm from './AttackForm'
+import Empty from './Empty'
 import { errorText } from './errorText'
 import { duration } from './format'
 import { tr } from './i18n/tr'
@@ -13,6 +15,8 @@ import { useAction } from './useAction'
 
 /** Goes only to an empty clearing, never in an attack. */
 const SETTLER = 10
+
+const INTRO_KEY = 'conquest.obeliskIntro'
 
 const icon = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
@@ -47,11 +51,28 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
   const centred = useRef(false)
   const [legendOpen, setLegendOpen] = useState(false)
   const [tip, setTip] = useState<{ village: MapVillage; x: number; y: number } | null>(null)
+  // The first time the map opens, the obelisk is announced; whoever has read it once is not shown it again.
+  const [intro, setIntro] = useState(() => {
+    try {
+      return localStorage.getItem(INTRO_KEY) === null
+    } catch {
+      return false
+    }
+  })
+  const closeIntro = () => {
+    setIntro(false)
+    try {
+      localStorage.setItem(INTRO_KEY, '1')
+    } catch {
+      // Without storage it shows again next time, which is harmless.
+    }
+  }
 
   const current = villages.find((village) => village.id === currentId) ?? villages[0]
   const selected = map?.villages.find((village) => Number(village.x) === tile?.x && Number(village.y) === tile?.y)
   // An empty clearing has something to offer only to a village that holds its settler.
   const settlerHome = Number(current?.units.find((unit) => Number(unit.id) === SETTLER)?.home ?? 0) > 0
+  const obelisk = map?.villages.find((village) => village.obelisk)
   const clearing = tile && map && !selected && settlerHome && !current?.founded ? tile : null
 
   useEffect(() => {
@@ -123,14 +144,48 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
         </div>
       )}
       {tip && !selected && <VillageTip {...tip} />}
+      {intro && map && obelisk && (
+        <Popup title={tr.obelisk.introTitle} narrow onClose={closeIntro}>
+          <div className="obelisk-hero" role="img" aria-label={tr.obelisk.title} />
+          <div className="obelisk-intro">
+            {tr.obelisk.introText.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <div className="obelisk-intro-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  closeIntro()
+                  scene?.centreOn(Number(obelisk.x), Number(obelisk.y))
+                }}
+              >
+                {tr.obelisk.introGo}
+              </button>
+              <button type="button" className="primary" onClick={closeIntro}>
+                {tr.obelisk.introClose}
+              </button>
+            </div>
+          </div>
+        </Popup>
+      )}
       {selected && current ? (
-        <Selected
-          key={`${current.id}:${selected.id}`}
-          village={selected}
-          current={current}
-          reload={reload}
-          onClose={() => setTile(null)}
-        />
+        selected.obelisk ? (
+          <ObeliskPopup
+            key={`${current.id}:${selected.id}`}
+            village={selected}
+            current={current}
+            reload={reload}
+            onClose={() => setTile(null)}
+          />
+        ) : (
+          <Selected
+            key={`${current.id}:${selected.id}`}
+            village={selected}
+            current={current}
+            reload={reload}
+            onClose={() => setTile(null)}
+          />
+        )
       ) : null}
       {clearing && current ? (
         <Clearing key={`${current.id}:${clearing.x}:${clearing.y}`} current={current} tile={clearing} reload={reload} onClose={() => setTile(null)} />
@@ -167,6 +222,20 @@ export default function MapView({ villages, loadedAt, reload, onBack }: Props) {
             <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
           </svg>
         </button>
+        {obelisk && (
+          <button
+            type="button"
+            className="map-square"
+            aria-label={tr.obelisk.shortcut}
+            title={tr.obelisk.shortcut}
+            onClick={() => scene?.centreOn(Number(obelisk.x), Number(obelisk.y))}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" {...icon}>
+              <path d="M12 2.5l2.4 3.5-1 11h-2.8l-1-11z" />
+              <path d="M6 21h12M8 17.5h8" />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
           className="map-square"
@@ -223,7 +292,9 @@ function VillageTip({ village, x, y }: { village: MapVillage; x: number; y: numb
         <dt>{tr.owner}</dt>
         <dd>
           {village.owner === null
-            ? tr.bandit
+            ? village.obelisk
+              ? tr.obeliskBandits
+              : tr.bandit
             : `${village.owner} (${village.ownerPoints} ${tr.points} | ${village.ownerVillages} ${tr.villagesShort})`}
         </dd>
         {village.clanTag && (
@@ -281,7 +352,7 @@ function Clearing({ current, tile, reload, onClose }: { current: Village; tile: 
           {tr.foundButton}
         </button>
       ) : (
-        <p>{tr.noRallyPoint}</p>
+        <Empty text={tr.noRallyPoint} />
       )}
     </Popup>
   )
@@ -345,20 +416,20 @@ function Selected({ village, current, reload, onClose }: SelectedProps) {
       )}
       {/* The player's own village has no tabs, and an empty panel would draw as an empty box. */}
       <div className="village-tab-body" role="tabpanel" hidden={tabs.length === 0}>
-      {(tab === 'attack' || tab === 'support') && !rallyPoint && <p>{tr.noRallyPoint}</p>}
+      {(tab === 'attack' || tab === 'support') && !rallyPoint && <Empty text={tr.noRallyPoint} />}
       {tab === 'attack' &&
         rallyPoint &&
         (current.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== SETTLER) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} />
         ) : (
-          <p>{tr.noUnitsHome}</p>
+          <Empty text={tr.noUnitsHome} />
         ))}
       {tab === 'support' &&
         rallyPoint &&
         (current.units.some((unit) => Number(unit.home) > 0 && Number(unit.id) !== 7 && Number(unit.id) !== SETTLER) ? (
           <AttackForm village={current} target={target} reload={reload} submitLabel={tr.sendTroops} stand />
         ) : (
-          <p>{tr.noUnitsHome}</p>
+          <Empty text={tr.noUnitsHome} />
         ))}
       {tab === 'trade' &&
         (Number(current.merchants.total) > 0 ? (

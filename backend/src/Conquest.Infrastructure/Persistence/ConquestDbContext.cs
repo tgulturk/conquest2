@@ -63,6 +63,11 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
         builder.Entity<World>(world =>
         {
             world.Property(w => w.Name).HasMaxLength(50);
+            // A world that was there before the obelisk gets the same defaults as a new one.
+            world.Property(w => w.ObeliskSpearmen).HasDefaultValue(200);
+            world.Property(w => w.ObeliskSwordsmen).HasDefaultValue(200);
+            world.Property(w => w.ObeliskProtectionMinutes).HasDefaultValue(30);
+            world.Property(w => w.ObeliskBonusPercent).HasDefaultValue(25);
             world.HasData(new World { Id = World.DefaultId, Name = "Dünya 1" });
         });
 
@@ -80,6 +85,10 @@ public sealed class ConquestDbContext(DbContextOptions<ConquestDbContext> option
             village.Property(v => v.Researched).HasDefaultValueSql("'{}'");
             village.Property(v => v.IsCapital).HasDefaultValue(false);
             village.Property(v => v.HasFounded).HasDefaultValue(false);
+            village.Property(v => v.IsObelisk).HasDefaultValue(false);
+            village.Property(v => v.ProductionBonusPercent).HasDefaultValue(0);
+            village.HasIndex(v => v.WorldId).HasFilter("\"IsObelisk\"").IsUnique();
+            village.HasOne<User>().WithMany().HasForeignKey(v => v.ObeliskHolderId).OnDelete(DeleteBehavior.SetNull);
             village.HasIndex(v => new { v.WorldId, v.X, v.Y }).IsUnique();
             village.HasIndex(v => v.OwnerId);
             village.HasOne<World>().WithMany().HasForeignKey(v => v.WorldId).OnDelete(DeleteBehavior.Restrict);

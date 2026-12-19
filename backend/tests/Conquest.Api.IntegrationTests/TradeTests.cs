@@ -166,10 +166,11 @@ public sealed class TradeTests : ConstructionTest
         var map = (await deniz.GetFromJsonAsync<MapState>("/api/map"))!;
 
         Assert.Equal(100, map.Size);
-        Assert.Equal(2, map.Villages.Count);
+        // The obelisk stands on the map too.
+        Assert.Equal(3, map.Villages.Count);
         var own = map.Villages.Single(v => v.Own);
         Assert.Equal((home.Id, "Deniz", home.Points), (own.Id, own.Owner, own.Points));
-        Assert.Equal((away.Id, "Other"), (map.Villages.Single(v => !v.Own).Id, map.Villages.Single(v => !v.Own).Owner));
+        Assert.Equal((away.Id, "Other"), (map.Villages.Single(v => v.Id == away.Id).Id, map.Villages.Single(v => v.Id == away.Id).Owner));
     }
 
     private static Task<HttpResponseMessage> Swap(

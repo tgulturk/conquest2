@@ -161,6 +161,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/obelisk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ObeliskInfo"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trade-reports": {
         parameters: {
             query?: never;
@@ -5763,6 +5805,8 @@ export interface components {
             clanTag?: null | string;
             /** @default Neutral */
             relation: string;
+            /** @default false */
+            obelisk: boolean;
         };
         MerchantsResponse: {
             /** Format: int32 */
@@ -5819,6 +5863,21 @@ export interface components {
              * @default 0
              */
             clan: number | string;
+        };
+        ObeliskInfo: {
+            holder: null | string;
+            clanName: null | string;
+            clanTag: null | string;
+            /** Format: int32 */
+            bonusPercent: number | string;
+            /** Format: date-time */
+            protectedUntil: null | string;
+            garrisonVisible: boolean;
+            supporters: null | components["schemas"]["ObeliskSupporter"][];
+        };
+        ObeliskSupporter: {
+            player: string;
+            units: (number | string)[];
         };
         OwnProfile: {
             about: string;
@@ -5922,6 +5981,16 @@ export interface components {
             targetBefore: null | number | string;
             /** Format: int32 */
             targetAfter: null | number | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            attackerBonus: number | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            defenderBonus: number | string;
         };
         ReportVillageResponse: {
             name: string;
@@ -6209,6 +6278,11 @@ export interface components {
             capital: boolean;
             /** @default false */
             founded: boolean;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            productionBonus: number | string;
         };
     };
     responses: never;

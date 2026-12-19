@@ -24,7 +24,15 @@ public static class Battle
     /// <param name="defender">Units defending the attacked village.</param>
     /// <param name="wallLevel">The wall as it stands when the army arrives; the rams work on it first.</param>
     /// <param name="luck">-25 to +25; positive favours the attacker by lowering the defense.</param>
-    public static BattleOutcome Fight(int[] attacker, int[] defender, int wallLevel, int luck)
+    /// <param name="attackBonus">Percent added to the attacking units' strength.</param>
+    /// <param name="defenseGroups">
+    /// The defenders as groups with their own bonus in percent (the units of a village in the obelisk's clan fight
+    /// stronger). Null means <paramref name="defender"/> as one group without a bonus. The bonus is on the units
+    /// only, not on the wall or the village's base defense.
+    /// </param>
+    public static BattleOutcome Fight(
+        int[] attacker, int[] defender, int wallLevel, int luck,
+        int attackBonus = 0, IReadOnlyList<(int[] Units, int Bonus)>? defenseGroups = null)
     {
         // Spies and missionaries add no attack; rams and catapults fight as infantry. Every unit at home defends.
         double infantry = 0, cavalry = 0, againstInfantry = 0, againstCavalry = 0;
@@ -33,15 +41,18 @@ public static class Battle
             var i = unit.Id - 1;
             if (unit.Id is <= UnitIds.Axeman or UnitIds.Ram or UnitIds.Catapult)
             {
-                infantry += (double)attacker[i] * unit.Attack;
+                infantry += (double)attacker[i] * unit.Attack * (100 + attackBonus) / 100;
             }
             else if (unit.Id is UnitIds.LightCavalry or UnitIds.HeavyCavalry)
             {
-                cavalry += (double)attacker[i] * unit.Attack;
+                cavalry += (double)attacker[i] * unit.Attack * (100 + attackBonus) / 100;
             }
 
-            againstInfantry += (double)defender[i] * unit.InfantryDefense;
-            againstCavalry += (double)defender[i] * unit.CavalryDefense;
+            foreach (var (units, bonus) in defenseGroups ?? [(defender, 0)])
+            {
+                againstInfantry += (double)units[i] * unit.InfantryDefense * (100 + bonus) / 100;
+                againstCavalry += (double)units[i] * unit.CavalryDefense * (100 + bonus) / 100;
+            }
         }
 
         var wall = GameRules.WallInBattle(wallLevel, attacker[UnitIds.Ram - 1]);

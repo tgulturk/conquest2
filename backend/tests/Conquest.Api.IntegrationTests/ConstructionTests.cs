@@ -59,7 +59,7 @@ public sealed class OfflineConstructionTests : ConstructionTest
 
         await Db(async db =>
         {
-            var stored = await db.Villages.Include(v => v.Buildings).SingleAsync();
+            var stored = await db.Villages.Include(v => v.Buildings).SingleAsync(v => !v.IsObelisk);
             Assert.Equal(2, stored.LevelOf(BuildingIds.Timber));
             Assert.Empty(await db.Events.ToListAsync());
 
@@ -96,7 +96,7 @@ public sealed class ConstructionTests : ConstructionTest
         await Db(async db =>
         {
             Assert.Single(await db.Events.ToListAsync());
-            Assert.Equal(0, (await db.Villages.SingleAsync()).Wood, 3);
+            Assert.Equal(0, (await db.Villages.SingleAsync(v => !v.IsObelisk)).Wood, 3);
         });
     }
 
@@ -107,8 +107,8 @@ public sealed class ConstructionTests : ConstructionTest
 
         await Db(async first => await Db(async second =>
         {
-            var one = await first.Villages.SingleAsync();
-            var other = await second.Villages.SingleAsync();
+            var one = await first.Villages.SingleAsync(v => !v.IsObelisk);
+            var other = await second.Villages.SingleAsync(v => !v.IsObelisk);
             one.Wood -= 700;
             other.Wood -= 700;
 

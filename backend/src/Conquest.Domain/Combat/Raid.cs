@@ -13,6 +13,17 @@ public sealed class BattleReport
     /// <summary>Null for a bandit village.</summary>
     public Guid? DefenderId { get; set; }
 
+    /// <summary>
+    /// The battle was for the obelisk: the defenders never learn who attacked, and the attacker never learns
+    /// who defended. The defender is then the holder of the obelisk.
+    /// </summary>
+    public bool Obelisk { get; set; }
+
+    /// <summary>The obelisk bonus, in percent, each side fought with; 0 for a side that had none.</summary>
+    public int AttackerBonus { get; set; }
+
+    public int DefenderBonus { get; set; }
+
     public required string AttackerVillage { get; set; }
     public int AttackerX { get; set; }
     public int AttackerY { get; set; }
@@ -69,10 +80,13 @@ public sealed class BattleReport
     /// The report a village that stood in the defence reads: the same battle, with its own troops as the
     /// defenders. It belongs to no attacker, so that the attacker's list does not show it twice.
     /// </summary>
-    public BattleReport ForSupporter(Guid owner, int[] units, int[] losses) => new()
+    public BattleReport ForSupporter(Guid owner, int[] units, int[] losses, int defenderBonus = 0) => new()
     {
         At = At,
         AttackerId = null,
+        Obelisk = Obelisk,
+        AttackerBonus = AttackerBonus,
+        DefenderBonus = defenderBonus,
         DefenderId = owner,
         AttackerVillage = AttackerVillage,
         AttackerX = AttackerX,
@@ -128,12 +142,18 @@ public static class Raid
     /// </summary>
     public static RaidResult ResolveWithSupport(
         ArmyMovement movement, Village source, Village target, IReadOnlyList<(Stationed Row, Village Home)> garrisons,
-        int[] targetOutside, int luck, int loyaltyDrop, bool conquerable, double speed)
+        int[] targetOutside, int luck, int loyaltyDrop, bool conquerable, double speed,
+        Func<Guid?, int>? bonusOf = null)
     {
         var sent = movement.Units;
         var atHome = target.Units;
         var defenders = garrisons.Aggregate(atHome, (sum, g) => Army.Add(sum, g.Row.Units));
-        var outcome = Battle.Fight(sent, defenders, target.LevelOf(BuildingIds.Wall), luck);
+
+        // Whoever is in the clan that holds the obelisk fights stronger, on either side. The bandits at home get nothing.
+        var bonus = bonusOf ?? (_ => 0);
+        var groups = new List<(int[] Units, int Bonus)> { (atHome, target.IsObelisk ? 0 : bonus(target.OwnerId)) };
+        groups.AddRange(garrisons.Select(g => (g.Row.Units, bonus(g.Home.OwnerId))));
+        var outcome = Battle.Fight(sent, defenders, target.LevelOf(BuildingIds.Wall), luck, bonus(source.OwnerId), groups);
         var survivors = Army.Subtract(sent, outcome.AttackerLosses);
         var loot = Loot.Split(Loot.Exposed(target), Loot.Capacity(sent, outcome));
 
@@ -163,7 +183,10 @@ public static class Raid
         {
             At = movement.DueAt,
             AttackerId = source.OwnerId,
-            DefenderId = target.OwnerId,
+            DefenderId = target.IsObelisk ? target.ObeliskHolderId : target.OwnerId,
+            Obelisk = target.IsObelisk,
+            AttackerBonus = bonus(source.OwnerId),
+            DefenderBonus = bonus(target.IsObelisk ? target.ObeliskHolderId : target.OwnerId),
             AttackerVillage = source.Name,
             AttackerX = source.X,
             AttackerY = source.Y,

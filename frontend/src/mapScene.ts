@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js'
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js'
 import type { MapVillage } from './api/client'
 import { MAP_PIXELS, slotAt, slotNear, tierOf } from './mapTiles'
 import { pictureSrc } from './quality'
@@ -15,6 +15,18 @@ const AXIS = 22
 // 1: the first 50x50 picture. 2: the 4096 px picture of four generated quadrants.
 const MAP_PICTURE_VERSION = 2
 const VILLAGE_CELLS = 4.5
+/**
+ * The obelisk is a sheet of animation frames, drawn one after another. Its frames sit in a grid, each with a margin
+ * of transparent pixels, given here as a share of the width of a cell.
+ */
+const OBELISK_CELLS = VILLAGE_CELLS
+const OBELISK_COLUMNS = 6
+const OBELISK_ROWS = 5
+const OBELISK_FRAMES = 30
+const OBELISK_MARGIN = 13 / 472
+const OBELISK_FRAME_MS = 100
+/** The sheet keeps its name between versions and the browser holds it for a day: bump this when it changes. */
+const OBELISK_VERSION = 4
 /** How close to a clearing a tap must land to pick it, in cells. */
 const TAP_REACH = 1.1
 
@@ -91,11 +103,29 @@ export async function createMapScene(
     texture.source.scaleMode = 'linear'
     return texture
   }
-  const [ground, ...villageTextures] = await Promise.all([
+  const [ground, obeliskSheet, ...villageTextures] = await Promise.all([
     // The picture keeps its name between versions and the browser holds it for a day: bump this when it changes.
     load(`${pictureSrc('/map/world.webp')}?v=${MAP_PICTURE_VERSION}`),
+    load(`${pictureSrc('/map/obelisk.webp')}?v=${OBELISK_VERSION}`),
     ...[1, 2, 3, 4].map((tier) => load(pictureSrc(`/map/village_t${tier}.webp`))),
   ])
+
+  /** The frames of the obelisk are cut out of its sheet once; each cell has a margin of transparent pixels around it. */
+  const obeliskFrames: Texture[] = []
+  {
+    const cellWidth = obeliskSheet.width / OBELISK_COLUMNS
+    const cellHeight = obeliskSheet.height / OBELISK_ROWS
+    const margin = cellWidth * OBELISK_MARGIN
+    for (let i = 0; i < OBELISK_FRAMES; i++) {
+      const frame = new Rectangle(
+        (i % OBELISK_COLUMNS) * cellWidth + margin,
+        Math.floor(i / OBELISK_COLUMNS) * cellHeight + margin,
+        cellWidth - 2 * margin,
+        cellHeight - 2 * margin,
+      )
+      obeliskFrames.push(new Texture({ source: obeliskSheet.source, frame }))
+    }
+  }
 
   const world = new Container()
   const background = new Sprite(ground)
@@ -126,10 +156,41 @@ export async function createMapScene(
 
   let size = 20
   let cell = MAP_PIXELS / size
-  let villages: { village: MapVillage; px: number; py: number; sprite: Sprite }[] = []
+  let villages: { village: MapVillage; px: number; py: number; sprite: Sprite; display: Container }[] = []
   let selected: { x: number; y: number } | null = null
   let hovered: string | null = null
   let activeId: string | undefined
+  /** The obelisk shows one frame after the other, on a clock of its own that runs only while it is on the map. */
+  let obelisk: Sprite | null = null
+  let animation = 0
+  let lastFrameAt = 0
+  const animate = (now: number) => {
+    // Nothing to animate any more: the clock stops until an obelisk is shown again.
+    if (!obelisk) {
+      animation = 0
+      return
+    }
+    animation = requestAnimationFrame(animate)
+    if (now - lastFrameAt < OBELISK_FRAME_MS) return
+    lastFrameAt = now
+    obelisk.texture = obeliskFrames[Math.floor(now / OBELISK_FRAME_MS) % OBELISK_FRAMES]
+    draw()
+  }
+  const startAnimation = () => {
+    if (animation || !obelisk) return
+    animation = requestAnimationFrame(animate)
+  }
+
+  /** The obelisk: a sprite that shows one frame of its sheet at a time. */
+  const placeObelisk = (village: MapVillage, px: number, py: number) => {
+    const sprite = new Sprite(obeliskFrames[0])
+    sprite.anchor.set(0.5)
+    sprite.width = cell * OBELISK_CELLS
+    sprite.height = (sprite.width * obeliskFrames[0].height) / obeliskFrames[0].width
+    sprite.position.set(px, py)
+    obelisk = sprite
+    return { village, px, py, sprite, display: sprite as Container }
+  }
 
   /** The faint resting glow under every village, coloured by how it relates to the player. */
   const paintAuras = () => {
@@ -394,22 +455,25 @@ export async function createMapScene(
       size = mapSize
       cell = MAP_PIXELS / size
       places.removeChildren().forEach((child) => child.destroy())
+      obelisk = null
       villages = list.map((village) => {
         const { px, py } = placeOf(Number(village.x), Number(village.y))
+        if (village.obelisk) return placeObelisk(village, px, py)
         const sprite = new Sprite(villageTextures[tierOf(Number(village.points)) - 1])
         sprite.anchor.set(0.5)
         sprite.width = sprite.height = cell * VILLAGE_CELLS
         sprite.position.set(px, py)
         // A bandit village is the same picture under a grey filter.
         if (village.owner === null) sprite.tint = 0x8c8c8c
-        return { village, px, py, sprite }
+        return { village, px, py, sprite, display: sprite }
       })
       // Lower villages are drawn over the ones above them, as they would overlap on the ground.
-      for (const { sprite } of [...villages].sort((a, b) => a.py - b.py)) places.addChild(sprite)
+      for (const { display } of [...villages].sort((a, b) => a.py - b.py)) places.addChild(display)
       hovered = null
       paintAuras()
       highlight()
       clamp()
+      startAnimation()
     },
 
     setActive(id) {
@@ -437,6 +501,7 @@ export async function createMapScene(
 
     destroy() {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(animation)
       resize.disconnect()
       host.removeEventListener('pointerdown', down)
       host.removeEventListener('pointermove', move)

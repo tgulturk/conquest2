@@ -141,7 +141,8 @@ public sealed record VillageResponse(
     IReadOnlyList<TradeResponse> Trades,
     ResourcesResponse? Stock = null,
     bool Capital = false,
-    bool Founded = false);
+    bool Founded = false,
+    int ProductionBonus = 0);
 
 /// <summary><paramref name="Clan"/> is the tag of the owner's clan now, which a report does not keep.</summary>
 public sealed record ReportVillageResponse(string Name, int X, int Y, string? Clan = null);
@@ -171,7 +172,9 @@ public sealed record ReportResponse(
     int? WallAfter,
     int? TargetBuildingId,
     int? TargetBefore,
-    int? TargetAfter);
+    int? TargetAfter,
+    int AttackerBonus = 0,
+    int DefenderBonus = 0);
 
 public sealed record TradeReportResponse(
     long Id,
@@ -343,6 +346,11 @@ public static class VillageEndpoints
         app.MapGet("/api/map", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
             TypedResults.Ok(await service.MapAsync(UserId(user), ct))).RequireAuthorization();
 
+        app.MapGet("/api/obelisk", async Task<Results<Ok<ObeliskInfo>, NotFound>> (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
+            await service.ObeliskAsync(UserId(user), ct) is { } info
+                ? TypedResults.Ok(info) : TypedResults.NotFound())
+            .RequireAuthorization();
+
         app.MapGet("/api/trade-reports", async (ClaimsPrincipal user, IVillageService service, CancellationToken ct) =>
         {
             var id = UserId(user);
@@ -512,7 +520,8 @@ public static class VillageEndpoints
                     exchange.Enabled, exchange.Rate, exchange.Minimum, Village.ExchangeSeconds(exchange, speed))),
             state.Trades.Select(trip => ToResponse(trip, state)).ToList(),
             Capital: village.IsCapital,
-            Founded: village.HasFounded);
+            Founded: village.HasFounded,
+            ProductionBonus: village.ProductionBonusPercent);
     }
 
     private static UpgradeResponse ToResponse(Upgrade next, Village village, VillageState state)
@@ -587,7 +596,9 @@ public static class VillageEndpoints
     private static ReportResponse ToResponse(BattleReport report, Guid userId, IReadOnlyDictionary<Guid, string> tags)
     {
         var attacking = report.AttackerId == userId;
-        var seesDefenders = !attacking || report.AttackerSawDefenders;
+        // The obelisk keeps both sides in the dark: nobody learns who attacked, and the attacker learns nothing of the garrison.
+        var seesDefenders = report.Obelisk ? !attacking : !attacking || report.AttackerSawDefenders;
+        var hidesAttacker = report.Obelisk && !attacking;
 
         return new ReportResponse(
             report.Id,
@@ -595,9 +606,11 @@ public static class VillageEndpoints
             attacking,
             report.AttackerWon,
             report.Luck,
-            new ReportVillageResponse(
-                report.AttackerVillage, report.AttackerX, report.AttackerY,
-                report.AttackerId is { } attacker ? tags.GetValueOrDefault(attacker) : null),
+            hidesAttacker
+                ? new ReportVillageResponse("", 0, 0, null)
+                : new ReportVillageResponse(
+                    report.AttackerVillage, report.AttackerX, report.AttackerY,
+                    report.AttackerId is { } attacker ? tags.GetValueOrDefault(attacker) : null),
             new ReportVillageResponse(
                 report.DefenderVillage, report.DefenderX, report.DefenderY,
                 report.DefenderId is { } defender ? tags.GetValueOrDefault(defender) : null),
@@ -619,7 +632,9 @@ public static class VillageEndpoints
             report.WallAfter,
             report.TargetBuildingId,
             report.TargetBefore,
-            report.TargetAfter);
+            report.TargetAfter,
+            hidesAttacker ? 0 : report.AttackerBonus,
+            report.DefenderBonus);
     }
 
     private static EffectResponse? Effect(VillageBuilding building, double speed)

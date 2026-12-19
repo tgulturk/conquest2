@@ -103,7 +103,7 @@ public sealed class BattleTests : ConstructionTest
         Clock.Advance(TimeSpan.FromHours(12));
         await ProcessEvents();
         Assert.Equal(1, await Cleanup());
-        await Db(async db => Assert.Equal(1, await db.Villages.CountAsync()));
+        await Db(async db => Assert.Equal(1, await db.Villages.CountAsync(v => !v.IsObelisk)));
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public sealed class BattleTests : ConstructionTest
         await Db(async db =>
         {
             Assert.Empty(await db.Stationed.ToListAsync());
-            Assert.Equal(1, (await db.Villages.SingleAsync()).Units[UnitIds.Spy - 1]);
+            Assert.Equal(1, (await db.Villages.SingleAsync(v => !v.IsObelisk)).Units[UnitIds.Spy - 1]);
         });
     }
 
@@ -146,7 +146,7 @@ public sealed class BattleTests : ConstructionTest
         await Db(async db =>
         {
             Assert.Empty(await db.Events.ToListAsync());
-            Assert.Equal(10, (await db.Villages.SingleAsync()).Units[UnitIds.Axeman - 1]);
+            Assert.Equal(10, (await db.Villages.SingleAsync(v => !v.IsObelisk)).Units[UnitIds.Axeman - 1]);
         });
     }
 

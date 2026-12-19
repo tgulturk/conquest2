@@ -1,4 +1,6 @@
 using Conquest.Application;
+using Conquest.Domain;
+using Conquest.Domain.Villages;
 using Conquest.Infrastructure.Accounts;
 using Conquest.Infrastructure.Clans;
 using Conquest.Infrastructure.Email;
@@ -79,6 +81,28 @@ public static class DependencyInjection
     public static async Task MigrateDatabaseAsync(this IServiceProvider services)
     {
         await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ConquestDbContext>().Database.MigrateAsync();
+        var db = scope.ServiceProvider.GetRequiredService<ConquestDbContext>();
+        await db.Database.MigrateAsync();
+        await SeedObelisksAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
+    }
+
+    /// <summary>Every world gets its obelisk on the middle clearing, once. A village already standing there stays.</summary>
+    internal static async Task SeedObelisksAsync(ConquestDbContext db, DateTimeOffset now)
+    {
+        var (x, y) = MapSlots.Obelisk;
+        var worlds = await db.Worlds
+            .Where(w => !db.Villages.Any(v => v.WorldId == w.Id && v.IsObelisk))
+            .ToListAsync();
+        foreach (var world in worlds)
+        {
+            if (await db.Villages.AnyAsync(v => v.WorldId == world.Id && v.X == x && v.Y == y))
+            {
+                continue;
+            }
+
+            db.Villages.Add(Village.CreateObelisk(world, x, y, now));
+        }
+
+        await db.SaveChangesAsync();
     }
 }

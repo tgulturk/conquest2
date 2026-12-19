@@ -135,6 +135,28 @@
         }
       }
     },
+    "/api/obelisk": {
+      "get": {
+        "tags": [
+          "Conquest.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObeliskInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/trade-reports": {
       "get": {
         "tags": [
@@ -6730,6 +6752,10 @@
           "relation": {
             "type": "string",
             "default": "Neutral"
+          },
+          "obelisk": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -6964,6 +6990,88 @@
             ],
             "format": "int32",
             "default": 0
+          }
+        }
+      },
+      "ObeliskInfo": {
+        "required": [
+          "holder",
+          "clanName",
+          "clanTag",
+          "bonusPercent",
+          "protectedUntil",
+          "garrisonVisible",
+          "supporters"
+        ],
+        "type": "object",
+        "properties": {
+          "holder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clanName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clanTag": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "bonusPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "protectedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "garrisonVisible": {
+            "type": "boolean"
+          },
+          "supporters": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ObeliskSupporter"
+            }
+          }
+        }
+      },
+      "ObeliskSupporter": {
+        "required": [
+          "player",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "player": {
+            "type": "string"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
           }
         }
       },
@@ -7489,6 +7597,24 @@
               "string"
             ],
             "format": "int32"
+          },
+          "attackerBonus": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "defenderBonus": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -8776,6 +8902,15 @@
           "founded": {
             "type": "boolean",
             "default": false
+          },
+          "productionBonus": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         }
       }

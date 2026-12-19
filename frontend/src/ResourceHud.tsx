@@ -55,14 +55,17 @@ function useStock(village: Village) {
 }
 
 /** A resource: what is in store, what it gains an hour and how much of the room it takes. */
-function Cell({ kind, label, value, perHour, capacity }: { kind: Key; label: string; value: number; perHour: number; capacity: number }) {
+function Cell({ kind, label, value, perHour, capacity, bonus }: { kind: Key; label: string; value: number; perHour: number; capacity: number; bonus: number }) {
   const share = capacity > 0 ? Math.min(1, value / capacity) : 0
   return (
-    <li className="hud-cell" title={`${label}: ${number(value)} / ${number(capacity)}`}>
+    <li
+      className="hud-cell"
+      title={`${label}: ${number(value)} / ${number(capacity)}` + (bonus > 0 ? `\n${tr.obelisk.hudTitle.replace('{percent}', String(bonus))}` : '')}
+    >
       <img className="hud-icon" src={icon(kind)} alt="" />
       <span className="hud-text">
         <b className={`hud-value res ${fill(share)}`}>{number(value)}</b>
-        <span className="hud-note">
+        <span className={bonus > 0 ? 'hud-note hud-boosted' : 'hud-note'}>
           +{number(Math.round(perHour))}
           {tr.perHour}
         </span>
@@ -81,7 +84,7 @@ export default function ResourceHud({ village }: Props) {
   return (
     <ul className="hud">
       {resources.map(([key, label]) => (
-        <Cell key={key} kind={key} label={label} value={amounts[key]} perHour={Number(village.perHour[key])} capacity={capacity} />
+        <Cell key={key} kind={key} label={label} value={amounts[key]} perHour={Number(village.perHour[key])} capacity={capacity} bonus={Number(village.productionBonus)} />
       ))}
       <li className="hud-cell" title={tr.depot}>
         <img className="hud-icon" src={icon('storage')} alt="" />

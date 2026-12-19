@@ -760,4 +760,30 @@ public class TrainingTests
 
         Assert.Equal(TrainError.MissionaryLimit, Refusal(UnitIds.Missionary, 2));
     }
+
+    [Fact]
+    public void An_attack_bonus_turns_a_narrow_loss_into_a_win()
+    {
+        // 110*40 = 4400 against 100*50 and the village's own 20 = 5020 loses; 25% more attack is 5500 and wins.
+        var attack = Army.Of((UnitIds.Axeman, 110));
+        var defense = Army.Of((UnitIds.Swordsman, 100));
+
+        Assert.Equal(100, Battle.Fight(attack, defense, 0, 0).AttackerLossPercent);
+        Assert.True(Battle.Fight(attack, defense, 0, 0, attackBonus: 25).AttackerLossPercent < 100);
+    }
+
+    [Fact]
+    public void A_defense_bonus_holds_what_would_have_fallen_and_applies_to_each_group_on_its_own()
+    {
+        // 130*40 = 5200 beats 100*50 + 20 = 5020, but not the same swordsmen at +25% (6270).
+        var attack = Army.Of((UnitIds.Axeman, 130));
+        var home = Army.Of((UnitIds.Swordsman, 50));
+        var guests = Army.Of((UnitIds.Swordsman, 50));
+
+        Assert.True(Battle.Fight(attack, Army.Add(home, guests), 0, 0).AttackerLossPercent < 100);
+        Assert.Equal(100, Battle.Fight(attack, Army.Add(home, guests), 0, 0, 0, [(home, 25), (guests, 25)]).AttackerLossPercent);
+
+        // Only half of them get the bonus: 50*50*1.25 + 50*50 + 20 = 5645 still beats 5200.
+        Assert.Equal(100, Battle.Fight(attack, Army.Add(home, guests), 0, 0, 0, [(home, 25), (guests, 0)]).AttackerLossPercent);
+    }
 }

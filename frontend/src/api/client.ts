@@ -8,6 +8,7 @@ export type TradeReport = Schemas['TradeReportResponse']
 export type TradeOffer = Schemas['TradeOfferResponse']
 export type MapState = Schemas['MapState']
 export type MapVillage = Schemas['MapVillage']
+export type ObeliskInfo = Schemas['ObeliskInfo']
 export type Ranking = Schemas['Ranking']
 export type PlayerProfile = Schemas['PlayerProfile']
 export type OwnProfile = Schemas['OwnProfile']
@@ -173,6 +174,7 @@ export const callBack = (villageId: string, stationedId: number) =>
 export const sendAway = (villageId: string, stationedId: number) =>
   post(`/api/villages/${villageId}/guests/${stationedId}/dismissals`)
 export const getMap = async () => read<MapState>(await fetch('/api/map'))
+export const getObelisk = async () => read<ObeliskInfo>(await fetch('/api/obelisk'))
 export const getTradeReports = async () => read<TradeReport[]>(await fetch('/api/trade-reports'))
 export const sendResources = (villageId: string, request: Schemas['TradeRequest']) =>
   post(`/api/villages/${villageId}/trades`, request)
